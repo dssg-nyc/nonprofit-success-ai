@@ -12,8 +12,6 @@ import { ScoutIntake, ScoutBucket, Engagement, EngagementStage, EngagementStatus
 import { deriveCurrentStage } from '../../lib/lifecycle';
 import { scoutIntakeFromRow } from '../../lib/scoutIntake';
 import { getOnboardingKitName } from '../../agents/scout/routing';
-import { demoAssessments, demoReviewedIntakes } from '../../lib/demoStore';
-import { DEMO_INTAKES, DEMO_USER } from '../demo/demoData';
 import { AnimatePresence } from 'motion/react';
 import {
   ClipboardList, CheckCircle2, Pencil, HelpCircle, XCircle, ArrowRight, MessageSquareText,
@@ -23,9 +21,6 @@ import { Badge, IntakeHeader, IntakeBody } from './IntakeCard';
 import { decisionErrorMessage, relativeTime } from './review';
 import { ReviewModal } from './ReviewModal';
 
-interface ScoutReviewQueueProps {
-  isDemo?: boolean;
-}
 
 /**
  * The decisions a reviewer can make. Approve and "edit intake card" both run the
@@ -82,7 +77,7 @@ const EMPTY_COPY: Record<ScoutTab, string> = {
 
 const BTN = 'py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all disabled:opacity-40 flex items-center justify-center gap-1.5';
 
-export default function ScoutReviewQueue({ isDemo }: ScoutReviewQueueProps) {
+export default function ScoutReviewQueue() {
   const navigate = useNavigate();
   const [intakes, setIntakes] = useState<ScoutIntake[]>([]);
   const [businesses, setBusinesses] = useState<BusinessRef[]>([]);
@@ -97,14 +92,6 @@ export default function ScoutReviewQueue({ isDemo }: ScoutReviewQueueProps) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isDemo) {
-      // Restore any decisions made earlier this demo session (module store
-      // survives navigation; component state doesn't).
-      setIntakes(DEMO_INTAKES.map(i => demoReviewedIntakes.get(i.id) ?? i));
-      setAssessedIds(new Set(demoAssessments.keys()));
-      setLoading(false);
-      return;
-    }
 
     const fail = (table: string, what: string) => (err: unknown) => {
       setLoading(false);
@@ -142,7 +129,7 @@ export default function ScoutReviewQueue({ isDemo }: ScoutReviewQueueProps) {
       ),
     ];
     return () => unsubs.forEach(u => u());
-  }, [isDemo]);
+  }, []);
 
   const count = (t: ScoutTab) => intakes.filter(i => tabOf(i) === t).length;
 
@@ -165,27 +152,8 @@ export default function ScoutReviewQueue({ isDemo }: ScoutReviewQueueProps) {
     return { businessId: business.id, current };
   };
 
-  const replaceLocal = (updated: ScoutIntake) => {
-    demoReviewedIntakes.set(updated.id, updated);
-    setIntakes(prev => prev.map(i => i.id === updated.id ? updated : i));
-  };
-
   /** Approve (or reopen), with Scout's bucket or the reviewer's: the intake enters the pipeline. */
   const approve = async (intake: ScoutIntake, finalBucket: ScoutBucket, reviewNotes?: string, reopen = false) => {
-    if (isDemo) {
-      replaceLocal({
-        ...intake,
-        reviewStatus: 'reviewed',
-        reviewAction: finalBucket === intake.bucket ? 'approved' : 'edited',
-        finalBucket,
-        onboardingKit: getOnboardingKitName(finalBucket),
-        reviewedBy: DEMO_USER.uid,
-        reviewedByEmail: DEMO_USER.email,
-        reviewNotes: reviewNotes || undefined,
-        reviewedAt: { seconds: Date.now() / 1000 },
-      });
-      return;
-    }
     // The Scout-approve command (lifecycle §4 row 1): one call reviews the intake, creates
     // its business and opens `initial_meeting`. The row itself is updated server-side by
     // approve_scout_intake(); liveQuery moves it to the Approved tab.
@@ -210,16 +178,6 @@ export default function ScoutReviewQueue({ isDemo }: ScoutReviewQueueProps) {
    * intake can only enter the pipeline by being reopened from the Declined tab.
    */
   const updateReview = async (intake: ScoutIntake, patch: Partial<ScoutIntake> & Record<string, unknown>) => {
-    if (isDemo) {
-      replaceLocal({
-        ...intake,
-        ...patch,
-        reviewedBy: DEMO_USER.uid,
-        reviewedByEmail: DEMO_USER.email,
-        reviewedAt: { seconds: Date.now() / 1000 },
-      } as ScoutIntake);
-      return;
-    }
     const { data: { user } } = await supabase.auth.getUser();
     const row = {
       ...patch,

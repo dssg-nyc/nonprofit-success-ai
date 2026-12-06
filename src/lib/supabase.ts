@@ -11,22 +11,20 @@ import {TEAM_EMAIL_DOMAIN, clearLoginIntent, writeLoginIntent} from './loginInte
 // (supabase/migrations/0001_init.sql). The service-role key bypasses RLS entirely and must
 // never appear in a VITE_-prefixed variable — Vite inlines those into the client bundle.
 
-export const isSupabaseConfigured = Boolean(
-  import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY,
-);
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-if (!isSupabaseConfigured) {
-  console.warn(
-    '[AI Studio] Supabase environment variables not configured. Operating in mock/demo mode.',
+// There is no offline or demo mode: without these the portal cannot sign anyone in, so it
+// stops here with a named error rather than rendering against a fake backend.
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  throw new Error(
+    'VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be set. See .env.example.',
   );
 }
 
 // Typed by src/lib/database.types.ts, generated from the local stack (`make db-types`).
 // Regenerate it in the same change as any migration.
-export const supabase = createClient<Database>(
-  import.meta.env.VITE_SUPABASE_URL || 'https://mock.supabase.co',
-  import.meta.env.VITE_SUPABASE_ANON_KEY || 'mock-anon-key',
-);
+export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // ---------------------------------------------------------------------------
 // Auth
@@ -71,65 +69,6 @@ const toAppUser = (
       }
     : null;
 
-export const LOCAL_USER_KEY = 'dssg_auth_user';
-export const LOCAL_ROLE_KEY = 'dssg_auth_role';
-export const LOCAL_PROVIDER_KEY = 'dssg_auth_provider';
-
-const authSubscribers = new Set<(user: AppUser | null) => void>();
-
-export function getStoredUser(): AppUser | null {
-  try {
-    const raw = localStorage.getItem(LOCAL_USER_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function getStoredRole(): AppRole | null {
-  try {
-    const raw = localStorage.getItem(LOCAL_ROLE_KEY);
-    return (raw as AppRole) || null;
-  } catch {
-    return null;
-  }
-}
-
-export function getStoredProvider(): string | null {
-  try {
-    return localStorage.getItem(LOCAL_PROVIDER_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function setStoredUser(
-  user: AppUser | null,
-  role: AppRole = 'admin',
-  provider: string = 'google',
-): void {
-  try {
-    if (user) {
-      localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(user));
-      localStorage.setItem(LOCAL_ROLE_KEY, role);
-      localStorage.setItem(LOCAL_PROVIDER_KEY, provider);
-    } else {
-      localStorage.removeItem(LOCAL_USER_KEY);
-      localStorage.removeItem(LOCAL_ROLE_KEY);
-      localStorage.removeItem(LOCAL_PROVIDER_KEY);
-    }
-  } catch {
-    // ignore
-  }
-  authSubscribers.forEach((cb) => {
-    try {
-      cb(user);
-    } catch {
-      // ignore
-    }
-  });
-}
-
 /**
  * Subscribe to session changes. Mirrors Firebase's onAuthStateChanged contract: fires with
  * the current user (or null) and returns an unsubscribe function.
@@ -140,18 +79,6 @@ export function setStoredUser(
  */
 export function onAuthChange(callback: (user: AppUser | null) => void): () => void {
   let active = true;
-
-  if (!isSupabaseConfigured) {
-    authSubscribers.add(callback);
-    const stored = getStoredUser();
-    setTimeout(() => {
-      if (active) callback(stored);
-    }, 0);
-    return () => {
-      active = false;
-      authSubscribers.delete(callback);
-    };
-  }
 
   supabase.auth.getSession().then(({data}) => {
     if (active) callback(toAppUser(data.session?.user ?? null));
@@ -175,11 +102,6 @@ export function onAuthChange(callback: (user: AppUser | null) => void): () => vo
  * null role fails closed everywhere it is checked rather than defaulting to admin.
  */
 export async function fetchRole(): Promise<AppRole | null> {
-  if (!isSupabaseConfigured) {
-    // Demo-only local session. It keeps whatever role it was stored with and never
-    // defaults to admin.
-    return getStoredRole();
-  }
   try {
     const {data, error} = await supabase.from('users').select('role').maybeSingle();
     if (error || !data) return null;
@@ -194,9 +116,6 @@ export async function fetchRole(): Promise<AppRole | null> {
  * session comes back to /login (App.tsx checks the tab's intent against the profile role).
  */
 export async function signInWithGoogle(intent: 'nonprofit' | 'diplomat'): Promise<void> {
-  if (!isSupabaseConfigured) {
-    throw new Error('Google sign-in needs the live database. Use Demo Mode to explore the portal.');
-  }
   writeLoginIntent(intent);
   const {error} = await supabase.auth.signInWithOAuth({
     provider: 'google',
@@ -213,9 +132,25 @@ export async function signInWithGoogle(intent: 'nonprofit' | 'diplomat'): Promis
   }
 }
 
+/**
+ * Emails a password-reset link. The link signs the person in with a recovery session and
+ * lands on /reset-password, where updatePassword() sets the new one. The hosted project's
+ * redirect allow-list must include that path for each deployed origin.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const {error} = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
+  if (error) throw error;
+}
+
+/** Sets a new password for the signed-in (recovery) session. */
+export async function updatePassword(password: string): Promise<void> {
+  const {error} = await supabase.auth.updateUser({password});
+  if (error) throw error;
+}
+
 export async function signOut(): Promise<void> {
-  setStoredUser(null);
-  if (!isSupabaseConfigured) return;
   try {
     await supabase.auth.signOut();
   } catch {
@@ -252,11 +187,6 @@ export function liveQuery<T>(
   onError: (error: unknown) => void,
   timestampFields: readonly string[] = [],
 ): () => void {
-  if (!isSupabaseConfigured) {
-    onData([]);
-    return () => {};
-  }
-
   let active = true;
 
   const run = () => {

@@ -22,7 +22,7 @@ Client organizations register their business/nonprofit profile, then move it thr
 
 ### Routing & Pages (`src/app/App.tsx`)
 
-`App.tsx` owns the top-level router, navbar, footer, and auth-state listener (`onAuthChange`). It also implements a client-side **Demo Mode** that fakes a signed-in user and routes all database reads/writes in child components to static mock data, so the product can be explored without a real account or live database writes.
+`App.tsx` owns the top-level router, navbar, footer, and auth-state listener (`onAuthChange`). There is no demo or offline mode: `src/lib/supabase.ts` throws at startup if `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are missing. Staff land on `/dashboard`; nonprofit clients land on `/journey`, behind the first-time onboarding gate.
 
 | Route | Component | Guard |
 |---|---|---|
@@ -35,11 +35,11 @@ Client organizations register their business/nonprofit profile, then move it thr
 | `/architect/plan/:intakeId` | [ArchitectPlan](src/components/architect/ArchitectPlan.tsx) | requires `user` and `role === 'admin'` |
 | `/` | — | redirects to `/dashboard` or `/login` |
 
-`App.tsx` fetches the signed-in user's `role` from `public.users` on auth-state change to gate the admin-only route. The read goes through RLS, so it returns the caller's own row and nothing else; a null role fails closed. Demo Mode grants `admin` locally so the review queue is explorable without a database.
+`App.tsx` fetches the signed-in user's `role` from `public.users` on auth-state change to gate the admin-only route. The read goes through RLS, so it returns the caller's own row and nothing else; a null role fails closed.
 
 ### Components (`src/components`)
 
-- **`auth/Login.tsx`** — email/password sign-in and registration, Google OAuth sign-in (a redirect, via `signInWithOAuth`), and a "Demo Mode" entry point. Registration does **not** write a profile row — the `on_auth_user_created` trigger (`supabase/migrations/0001_core.sql`) creates it with `role: 'client'`, so no signup path can skip it.
+- **`auth/Login.tsx`** — email/password sign-in and registration, Google OAuth sign-in (a redirect, via `signInWithOAuth`) and a "Forgot password?" reset link (landing page `auth/ResetPassword.tsx`). Registration does **not** write a profile row — the `on_auth_user_created` trigger (`supabase/migrations/0001_core.sql`) creates it with `role: 'client'`, so no signup path can skip it.
 - **`dashboard/Dashboard.tsx`** — lists the signed-in user's registered businesses/nonprofits (live query via `liveQuery`; scoping to the owner is enforced by RLS, not by a client-side filter), shows portfolio stats, and lets the user register a new business via a modal form.
 - **`business/BusinessPortal.tsx`** — the per-business workspace. Renders a bento-grid layout showing the business profile, a 6-stage engagement roadmap (`initial_meeting → budget_check → data_ethics_committee → scoping → hackathon_ready → membership`), a live activity feed of engagement records, and a notes box. Partners cannot write `engagements` (`0001_core`): a note is an append-only `note_added` row in `engagement_events`, and stages move only through `/api/engagement-transition` → `transition_engagement()` (`0005_lifecycle`).
 - **`scout/ScoutIntakeForm.tsx`** — a public, unauthenticated 10-question intake form for prospective nonprofits/small businesses (org info, mission, primary need, problem description, systems, timeline). On submit it posts to `/api/route-intake` (signing the visitor in anonymously for a bearer token), falls back to [`routeScoutIntake`](src/agents/scout/routing.ts) through `withFallback` if the route fails, and inserts one `scout_intakes` row with both the raw answers and the computed routing result; the applicant only ever sees a generic confirmation screen.
@@ -112,14 +112,14 @@ Access control is Postgres row-level security, enabled and forced on every table
 │   ├── _auth.ts / _env.ts / _http.ts  # Shared helpers (bearer auth, server env, body parsing)
 │   └── __tests__/
 ├── src/
-│   ├── app/                           # App.tsx (router, auth state, role, demo mode), main.tsx, index.css (@theme tokens)
+│   ├── app/                           # App.tsx (router, auth state, role), main.tsx, index.css (@theme tokens)
 │   ├── components/                    # One subdir per feature: auth, dashboard, business, scout, architect
 │   ├── agents/                        # scout, architect, envoy, chronicle, pulse — pure agent logic + fallbacks
 │   ├── model/gateway.ts               # The only place an agent calls a model
 │   ├── guardrails/hitl.ts             # Server-side HITL tier derivation
 │   ├── observability/                 # agent_runs recorder (service role, server-only), structured logs
 │   ├── evals/                         # Grading harness — see src/evals/README.md
-│   ├── lib/                           # supabase.ts, api.ts (postJson, withFallback), demoStore.ts, session.ts, …
+│   ├── lib/                           # supabase.ts, api.ts (postJson, withFallback), session.ts, …
 │   ├── schemas/                       # Versioned zod wire contracts crossing /api
 │   └── types/                         # Shared types, re-exported from index.ts
 ├── supabase/
@@ -164,4 +164,4 @@ Access control is Postgres row-level security, enabled and forced on every table
 
 Other scripts: `npm run build` (production build), `npm run preview` (preview the build), `npm run lint` (eslint), `npm run type-check` (`tsc --noEmit`), `npm run test` (Vitest).
 
-If you don't want to sign in with a real Supabase account, use **Enter Demo Mode** on the login screen — it populates the dashboard and business portal with static sample data and disables live database writes.
+The app needs a Supabase project to run. For local work, start the local stack (`supabase start`, see `supabase/README.md`) and point `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` at it.

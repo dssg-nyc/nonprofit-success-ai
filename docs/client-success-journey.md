@@ -85,8 +85,8 @@ The `/journey` map itself no longer expands steps in place: every row is a link 
 - `src/lib/clientJourney.test.ts` — Vitest coverage: new client, onboarding order, in-progress stage, journey ending at Hackathon Ready, and regression checks that no membership step exists.
 - `src/components/client/ClientJourney.tsx` — the map: progress + one link per step to that step's own page (no in-place expansions).
 - `src/components/client/ClientJourneyStepPage.tsx` — `/journey/:stepSlug`: one engagement step as its own page (purpose, client action, DSSG action, exit criteria, live stage state, prev/next).
-- `src/components/client/useClientJourney.ts` — shared data hook for the map and step pages (demo store in Demo Mode, Supabase live).
-- `src/components/client/ClientJourneyPage.tsx` — `/journey` page: door delineation banner, journey, Salesforce link status; works in Demo Mode from the shared demo store and live from Supabase.
+- `src/components/client/useClientJourney.ts` — shared data hook for the map and step pages (Supabase, RLS-scoped to the caller).
+- `src/components/client/ClientJourneyPage.tsx` — `/journey` page: door delineation banner, journey, Salesforce link status. A nonprofit client's home page after sign-in.
 - `src/app/App.tsx` — two new routes: `/journey` and `/journey/:stepSlug` (login required).
 
 ## 6. Follow-ups (in priority order)

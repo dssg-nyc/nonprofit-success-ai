@@ -9,7 +9,6 @@ import { motion } from 'motion/react';
 import { AlertCircle, CheckCircle2, Compass } from 'lucide-react';
 
 interface ScoutIntakeFormProps {
-  isDemo?: boolean;
   /** Instructional banner shown above the form — used by the post-login, first-time gate. */
   introNote?: string;
   /** When provided, the "thanks" screen offers a button to continue past this form. */
@@ -31,11 +30,10 @@ const initialForm = {
   referral_source: '',
 };
 
-export default function ScoutIntakeForm({ isDemo, introNote, onSubmitted }: ScoutIntakeFormProps) {
+export default function ScoutIntakeForm({ introNote, onSubmitted }: ScoutIntakeFormProps) {
   const [form, setForm] = useState(initialForm);
 
   useEffect(() => {
-    if (isDemo) return;
     let cancelled = false;
     void supabase.auth.getUser().then(({ data }) => {
       const email = data.user?.email;
@@ -45,7 +43,7 @@ export default function ScoutIntakeForm({ isDemo, introNote, onSubmitted }: Scou
     return () => {
       cancelled = true;
     };
-  }, [isDemo]);
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<{ message: string; requestId: string | null } | null>(null);
@@ -58,13 +56,6 @@ export default function ScoutIntakeForm({ isDemo, introNote, onSubmitted }: Scou
     e.preventDefault();
     setSubmitting(true);
     setError(null);
-
-    // Demo mode never calls the API — it works with no server and no model key.
-    if (isDemo) {
-      setSubmitting(false);
-      setSubmitted(true);
-      return;
-    }
 
     // The whole form goes to the route, which routes it (model, or the deterministic
     // heuristic when the model fails — the intake then carries a flag for the reviewer)

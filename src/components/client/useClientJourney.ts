@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase, rowToDomain } from '../../lib/supabase';
 import type { Business, Engagement } from '../../types';
-import { demoBusinesses, demoEngagements } from '../../lib/demoStore';
-import '../demo/demoData';
 import { buildClientJourney, type ClientJourneyContext, type ClientJourneyStepState } from '../../lib/clientJourney';
 
 export interface ClientJourneyData {
@@ -17,23 +15,15 @@ export interface ClientJourneyData {
 /**
  * The client's journey facts, shared by the /journey overview and the
  * per-step pages (/journey/:stepSlug) so both read the same source:
- * Demo Mode uses the shared demo store; live mode reads the client's own
- * businesses + engagements from Supabase (RLS scopes them to the caller).
+ * the client's own businesses + engagements from Supabase (RLS scopes them to the caller).
  */
-export function useClientJourney(isDemo?: boolean): ClientJourneyData {
+export function useClientJourney(): ClientJourneyData {
   const [business, setBusiness] = useState<Business | null>(null);
   const [engagements, setEngagements] = useState<Engagement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isDemo) {
-      const first = [...demoBusinesses.values()][0] ?? null;
-      setBusiness(first);
-      setEngagements(first ? (demoEngagements.get(first.id) ?? []) : []);
-      setLoading(false);
-      return;
-    }
 
     let cancelled = false;
     void (async () => {
@@ -56,7 +46,7 @@ export function useClientJourney(isDemo?: boolean): ClientJourneyData {
     return () => {
       cancelled = true;
     };
-  }, [isDemo]);
+  }, []);
 
   const ctx: ClientJourneyContext = {
     hasAccount: true, // these pages are behind login

@@ -16,7 +16,7 @@ src/
   schemas/       versioned wire contracts
   evals/         grading harness
   types/         shared types (barrel index.ts)
-  lib/           cross-cutting infra (supabase.ts, api.ts, session.ts, demoStore.ts,
+  lib/           cross-cutting infra (supabase.ts, api.ts, session.ts,
                  lessons.ts, lifecycle.ts, database.types.ts)
 ```
 

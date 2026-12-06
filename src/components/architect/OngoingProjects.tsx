@@ -2,16 +2,11 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase, liveQuery, handleSupabaseError, OperationType } from '../../lib/supabase';
 import { ArchitectAssessment } from '../../types';
-import { demoAssessments } from '../../lib/demoStore';
-import '../demo/demoData';
 import { businessIdForAssessment } from '../../lib/graduation';
 import {
   Rocket, Building2, CalendarRange, FileText, ArrowRight, UserSquare2,
 } from 'lucide-react';
 
-interface Props {
-  isDemo?: boolean;
-}
 
 const COMPOSITE_COLOR: Record<string, string> = {
   Foundational: 'bg-rose-50 text-rose-600 border-rose-100',
@@ -19,17 +14,12 @@ const COMPOSITE_COLOR: Record<string, string> = {
   Established: 'bg-emerald-50 text-emerald-600 border-emerald-100',
 };
 
-export default function OngoingProjects({ isDemo }: Props) {
+export default function OngoingProjects() {
   const navigate = useNavigate();
   const [projects, setProjects] = useState<ArchitectAssessment[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (isDemo) {
-      setProjects(Array.from(demoAssessments.values()));
-      setLoading(false);
-      return;
-    }
 
     // Admin-only at the database (architect_assessments policies check is_admin()).
     const unsubscribe = liveQuery<ArchitectAssessment>(
@@ -49,7 +39,7 @@ export default function OngoingProjects({ isDemo }: Props) {
     );
 
     return unsubscribe;
-  }, [isDemo]);
+  }, []);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

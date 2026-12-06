@@ -7,7 +7,6 @@ import { ArchitectAssessment } from '../../types';
 import { DIMENSION_LABELS, LEVEL_NAMES } from '../../agents/architect/scoring';
 import { approvalBadge } from '../../agents/architect/draft';
 import type { ApprovalBadge } from '../../agents/architect/draft';
-import { demoAssessments } from '../../lib/demoStore';
 import { motion } from 'motion/react';
 import {
   DraftingCompass, ChevronLeft, AlertTriangle, ShieldAlert, Flag,
@@ -15,9 +14,6 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-interface Props {
-  isDemo?: boolean;
-}
 
 type Tab = 'plan' | 'charter' | 'mou' | 'deck';
 
@@ -27,24 +23,19 @@ const COMPOSITE_COLOR: Record<string, string> = {
   Established: 'bg-emerald-50 text-emerald-600 border-emerald-100',
 };
 
-export default function ArchitectPlan({ isDemo }: Props) {
+export default function ArchitectPlan() {
   const { intakeId } = useParams();
   const navigate = useNavigate();
   const [assessment, setAssessment] = useState<ArchitectAssessment | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>('plan');
   const [error, setError] = useState<string | null>(null);
-  // null until loaded; demo mode has no approvals table and shows no badge.
+  // null until loaded.
   const [badge, setBadge] = useState<ApprovalBadge | null>(null);
 
   useEffect(() => {
     if (!intakeId) return;
 
-    if (isDemo) {
-      setAssessment(demoAssessments.get(intakeId) ?? null);
-      setLoading(false);
-      return;
-    }
 
     // `architect_assessments.id` IS the source intake id (a 1:1 with scout_intakes that
     // firestore.rules:200 also enforced), so this stays a primary-key lookup, not a filter
@@ -94,7 +85,7 @@ export default function ArchitectPlan({ isDemo }: Props) {
       setBadge(approvalBadge(approval, source));
     };
     void loadApproval();
-  }, [intakeId, isDemo]);
+  }, [intakeId]);
 
   if (loading) return <div className="h-screen flex items-center justify-center text-slate-400 text-sm font-medium">Loading plan…</div>;
 
@@ -105,7 +96,6 @@ export default function ArchitectPlan({ isDemo }: Props) {
         <h2 className="text-2xl font-display font-bold text-dssg-blue mb-3">No assessment found</h2>
         <p className="text-slate-500 text-sm mb-8">
           This organization hasn't been through the Architect assessment yet.
-          {isDemo && ' (Demo Mode data resets on page reload.)'}
         </p>
         <button onClick={() => navigate('/admin/assessments')} className="btn-primary">Go to Admin Review</button>
       </div>

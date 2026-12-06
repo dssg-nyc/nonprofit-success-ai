@@ -1,19 +1,11 @@
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import {
-  onAuthChange,
-  fetchRole,
-  signOut,
-  isSupabaseConfigured,
-  getStoredUser,
-  getStoredRole,
-  getStoredProvider,
-  setStoredUser,
-} from "../lib/supabase";
+import { onAuthChange, fetchRole, signOut } from "../lib/supabase";
 import { motion } from "motion/react";
 
 // Components
 import Login from "../components/auth/Login";
+import ResetPassword from "../components/auth/ResetPassword";
 import { GoogleLogo } from "../components/auth/GoogleLogo";
 import { admitSignIn, clearLoginIntent, readLoginIntent, setLoginNotice } from "../lib/loginIntent";
 import Dashboard from "../components/dashboard/Dashboard";
@@ -33,12 +25,11 @@ import SiteFooter from "../components/layout/SiteFooter";
 import type { AppUser, AppRole } from "../lib/supabase";
 
 export default function App() {
-  const initialUser = getStoredUser();
-  const [user, setUser] = useState<AppUser | null>(initialUser);
-  const [isDemo, setIsDemo] = useState(false);
-  const [role, setRole] = useState<AppRole | null>(getStoredRole());
-  const [provider, setProvider] = useState<string | null>(getStoredProvider());
-  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState<AppUser | null>(null);
+  const [role, setRole] = useState<AppRole | null>(null);
+  // True until Supabase reports the restored session (or its absence). Routing before then
+  // would bounce a signed-in user on a page reload to /login.
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const unsubscribe = onAuthChange(async (u) => {
@@ -54,7 +45,6 @@ export default function App() {
           void signOut();
           setUser(null);
           setRole(null);
-          setProvider(null);
           setLoading(false);
           return;
         }
@@ -64,46 +54,22 @@ export default function App() {
         setUser(null);
         setRole(null);
       }
-      setProvider(getStoredProvider());
       setLoading(false);
     });
     return unsubscribe;
   }, []);
 
-  const handleDemoMode = () => {
-    setIsDemo(true);
-    setProvider("demo");
-    const demoUser: AppUser = {
-      uid: "demo-user-123",
-      email: "demo@nyc-dssg.org",
-      displayName: "Demo Account",
-    };
-    setUser(demoUser);
-    setRole("admin");
-    setStoredUser(demoUser, "admin", "demo");
-  };
-
-  const handleLoginSuccess = (loggedInUser: AppUser, userRole: AppRole = "admin") => {
-    setIsDemo(false);
-    setUser(loggedInUser);
-    setRole(userRole);
-    setProvider(getStoredProvider() || "google");
-  };
-
   const handleLogout = () => {
-    setIsDemo(false);
     setUser(null);
     setRole(null);
-    setProvider(null);
     void signOut();
   };
 
   const isAdmin = role === "admin";
   // Only a session Supabase issued through Google counts as Google-verified.
-  const isGoogle = provider === "google" || user?.provider === "google";
-
-  // In preview environment without live Supabase, render with in-memory seeded store
-  const effectiveIsDemo = isDemo || !isSupabaseConfigured;
+  const isGoogle = user?.provider === "google";
+  // Staff land on the partner portfolio; a nonprofit client lands on its own journey.
+  const home = isAdmin ? "/dashboard" : "/journey";
 
   if (loading) {
     return (
@@ -121,21 +87,9 @@ export default function App() {
     <BrowserRouter>
       <div className="min-h-screen flex flex-col">
         {user && (
-          <div
-            className={`text-white text-[10px] font-bold uppercase tracking-[0.2em] py-1.5 text-center flex items-center justify-center gap-2 ${
-              isGoogle ? "bg-blue-600" : "bg-amber-500"
-            }`}
-          >
-            {isGoogle ? (
-              <>
-                <GoogleLogo className="w-3.5 h-3.5" />
-                <span>
-                  Google Authenticated ({user.email}) • DSSG NYC Partner Session
-                </span>
-              </>
-            ) : (
-              <span>Demo Mode Active • Live database writes are disabled</span>
-            )}
+          <div className="text-white text-[10px] font-bold uppercase tracking-[0.2em] py-1.5 px-3 text-center flex items-center justify-center gap-2 bg-blue-600">
+            {isGoogle && <GoogleLogo className="w-3.5 h-3.5 shrink-0" />}
+            <span className="truncate">Signed in as {user.email} • DSSG NYC Partner Session</span>
           </div>
         )}
         <SiteHeader
@@ -149,16 +103,11 @@ export default function App() {
             <Route
               path="/login"
               element={
-                user ? (
-                  <Navigate to="/dashboard" />
-                ) : (
-                  <Login
-                    onDemoMode={handleDemoMode}
-                    onLoginSuccess={handleLoginSuccess}
-                  />
-                )
+                user ? <Navigate to={home} /> : <Login />
               }
             />
+            {/* Outside the user check: the reset link arrives with a recovery session. */}
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route
               path="/dashboard"
               element={
@@ -167,21 +116,24 @@ export default function App() {
                 ) : isAdmin ? (
                   // Staff are not applicants: the 501(c)(3) check is the IRS registry block on
                   // each application in Admin Review, filed server-side with the Scout intake.
-                  <Dashboard isDemo={effectiveIsDemo} />
+                  <Dashboard />
                 ) : (
-                  <FirstTimeIntakeGate user={user} isDemo={effectiveIsDemo}>
-                    <Dashboard isDemo={effectiveIsDemo} />
-                  </FirstTimeIntakeGate>
+                  // The portfolio overview is a staff screen. A client's home is its journey.
+                  <Navigate to="/journey" replace />
                 )
               }
             />
             <Route
               path="/journey"
               element={
-                user ? (
-                  <ClientJourneyPage isDemo={effectiveIsDemo} />
-                ) : (
+                !user ? (
                   <Navigate to="/login" />
+                ) : isAdmin ? (
+                  <ClientJourneyPage />
+                ) : (
+                  <FirstTimeIntakeGate user={user}>
+                    <ClientJourneyPage />
+                  </FirstTimeIntakeGate>
                 )
               }
             />
@@ -189,7 +141,7 @@ export default function App() {
               path="/journey/:stepSlug"
               element={
                 user ? (
-                  <ClientJourneyStepPage isDemo={effectiveIsDemo} />
+                  <ClientJourneyStepPage />
                 ) : (
                   <Navigate to="/login" />
                 )
@@ -201,9 +153,8 @@ export default function App() {
                 user ? (
                   <NonprofitValidationGate
                     user={user}
-                    isDemo={effectiveIsDemo}
                     onComplete={() => {
-                      window.location.href = "/dashboard";
+                      window.location.href = home;
                     }}
                   />
                 ) : (
@@ -215,7 +166,7 @@ export default function App() {
               path="/business/:id"
               element={
                 user ? (
-                  <BusinessPortal isDemo={effectiveIsDemo} />
+                  <BusinessPortal />
                 ) : (
                   <Navigate to="/login" />
                 )
@@ -223,13 +174,13 @@ export default function App() {
             />
             <Route
               path="/apply"
-              element={<ScoutIntakeForm isDemo={effectiveIsDemo} />}
+              element={<ScoutIntakeForm />}
             />
             <Route
               path="/admin/:section?"
               element={
                 user && isAdmin ? (
-                  <AdminReview isDemo={effectiveIsDemo} />
+                  <AdminReview />
                 ) : (
                   <Navigate to={user ? "/dashboard" : "/login"} />
                 )
@@ -240,13 +191,13 @@ export default function App() {
             <Route path="/scout/decisions" element={<Navigate to="/admin/applications" replace />} />
             <Route
               path="/projects"
-              element={user && isAdmin ? <OngoingProjects isDemo={effectiveIsDemo} /> : <Navigate to={user ? "/dashboard" : "/login"} />}
+              element={user && isAdmin ? <OngoingProjects /> : <Navigate to={user ? "/dashboard" : "/login"} />}
             />
             <Route
               path="/architect/assess/:intakeId"
               element={
                 user && isAdmin ? (
-                  <ArchitectAssessment isDemo={effectiveIsDemo} />
+                  <ArchitectAssessment />
                 ) : (
                   <Navigate to={user ? "/dashboard" : "/login"} />
                 )
@@ -256,7 +207,7 @@ export default function App() {
               path="/architect/plan/:intakeId"
               element={
                 user && isAdmin ? (
-                  <ArchitectPlan isDemo={effectiveIsDemo} />
+                  <ArchitectPlan />
                 ) : (
                   <Navigate to={user ? "/dashboard" : "/login"} />
                 )
@@ -264,7 +215,7 @@ export default function App() {
             />
             <Route
               path="/"
-              element={<Navigate to={user ? "/dashboard" : "/login"} />}
+              element={<Navigate to={user ? home : "/login"} />}
             />
           </Routes>
         </main>

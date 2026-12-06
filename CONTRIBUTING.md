@@ -14,9 +14,8 @@ cp .env.example .env        # then fill in the Supabase values
 npm run dev                 # http://localhost:3000
 ```
 
-You do not need a Supabase account to look around — the login screen has a **Demo Mode**
-entry point that fakes a signed-in admin and serves static mock data, so every screen is
-explorable without a database.
+The app has no demo mode: it needs Supabase, local or hosted. The local stack
+(`supabase start`) is enough to sign in and walk every screen.
 
 For the local Postgres stack, per-environment variables, and how migrations move from
 local to staging to production, see [.claude/specs/stack/environments.md](.claude/specs/stack/environments.md).
