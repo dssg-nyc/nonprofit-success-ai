@@ -20,7 +20,6 @@ import type { AppUser } from '../../lib/supabase';
 interface NonprofitValidationGateProps {
   user: AppUser | null;
   onComplete: () => void;
-  isDemo?: boolean;
 }
 
 export default function NonprofitValidationGate({
@@ -28,11 +27,11 @@ export default function NonprofitValidationGate({
   onComplete,
 }: NonprofitValidationGateProps) {
   // Input fields
-  const [orgName, setOrgName] = useState('Uptown Youth Corps');
-  const [ein, setEin] = useState('11-3489201');
-  const [website, setWebsite] = useState('https://uptownyouthcorps.org');
-  const [contactName, setContactName] = useState(user?.displayName || 'Maria Gonzalez');
-  const [contactEmail, setContactEmail] = useState(user?.email || 'maria@uptownyouthcorps.org');
+  const [orgName, setOrgName] = useState('');
+  const [ein, setEin] = useState('');
+  const [website, setWebsite] = useState('');
+  const [contactName, setContactName] = useState(user?.displayName ?? '');
+  const [contactEmail, setContactEmail] = useState(user?.email ?? '');
 
   // Validation state
   const [validating, setValidating] = useState(false);
@@ -50,17 +49,6 @@ export default function NonprofitValidationGate({
   const [generatedLead, setGeneratedLead] = useState<SalesforceLead | null>(null);
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
   const [finishing, setFinishing] = useState(false);
-
-  // Quick preset test buttons
-  const handleQuickPreset = (presetName: string, presetEin: string, presetUrl: string) => {
-    setOrgName(presetName);
-    setEin(presetEin);
-    setWebsite(presetUrl);
-    setValidationAttempted(false);
-    setPropublicaMatch(null);
-    setScrapedData(null);
-    setGeneratedLead(null);
-  };
 
   const handleValidate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,36 +165,6 @@ export default function NonprofitValidationGate({
           <p className="text-slate-600 text-sm max-w-xl mx-auto leading-relaxed">
             We work with nonprofit charities and NGOs. If you are a registered 501(c)(3) Organization, please validate your organization by providing your organization name, EIN, and website.
           </p>
-        </div>
-
-        {/* Quick Test Presets */}
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <span className="font-bold text-slate-500 uppercase tracking-wider text-[10px]">
-            Test Sample Organizations:
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuickPreset('Museum of Modern Art', '13-1628186', 'https://moma.org')}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors"
-            >
-              MoMA (501c3 Hit)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickPreset('Harlem Children\'s Zone', '13-2679268', 'https://hcz.org')}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors"
-            >
-              HCZ (501c3 Hit)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickPreset('East River Community Action', '99-9999999', 'https://eastrivercommunity.org')}
-              className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium transition-colors border border-amber-200"
-            >
-              Grassroots NGO (Non-501c3)
-            </button>
-          </div>
         </div>
 
         {/* Step 1: Input Form */}

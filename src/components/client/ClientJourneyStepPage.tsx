@@ -17,10 +17,10 @@ import { useClientJourney } from './useClientJourney';
  * lives — the business portal (/business/:id) — and this page links to it
  * rather than duplicating it.
  */
-export default function ClientJourneyStepPage({ isDemo }: { isDemo?: boolean }) {
+export default function ClientJourneyStepPage() {
   const { stepSlug } = useParams();
   const stepId = stepSlug ? stepIdFromSlug(stepSlug) : null;
-  const { business, engagements, steps, loading, error } = useClientJourney(isDemo);
+  const { business, engagements, steps, loading, error } = useClientJourney();
 
   if (!stepId) return <Navigate to="/journey" replace />;
   if (loading) return <div className="h-screen flex items-center justify-center">Loading this step...</div>;

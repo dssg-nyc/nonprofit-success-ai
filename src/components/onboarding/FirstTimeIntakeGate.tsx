@@ -6,7 +6,6 @@ const gateKey = (uid: string) => `dssg_intake_gate_cleared_${uid}`;
 
 interface FirstTimeIntakeGateProps {
   user?: AppUser | null;
-  isDemo?: boolean;
   children: ReactNode;
 }
 
@@ -20,7 +19,6 @@ interface FirstTimeIntakeGateProps {
  */
 export default function FirstTimeIntakeGate({
   user,
-  isDemo,
   children,
 }: FirstTimeIntakeGateProps) {
   const [status, setStatus] = useState<'checking' | 'needs-validation' | 'cleared'>('checking');
@@ -50,7 +48,6 @@ export default function FirstTimeIntakeGate({
     return (
       <NonprofitValidationGate
         user={user || null}
-        isDemo={isDemo}
         onComplete={() => {
           const uid = user?.uid || 'guest';
           localStorage.setItem(gateKey(uid), 'true');

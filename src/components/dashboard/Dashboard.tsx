@@ -9,12 +9,10 @@ import { Business, BusinessType } from '../../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Building2, ChevronRight, Info, CheckCircle2, X, Layers, Database, Bot } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { demoBusinesses } from '../../lib/demoStore';
-import '../demo/demoData'; // seeds demoBusinesses with graduated partner orgs on first import
 import { getSalesforceLeads, type SalesforceLead } from '../../lib/salesforceLead';
 import SalesforceLeadModal from '../onboarding/SalesforceLeadModal';
 
-export default function Dashboard({ isDemo }: { isDemo?: boolean }) {
+export default function Dashboard() {
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -32,13 +30,6 @@ export default function Dashboard({ isDemo }: { isDemo?: boolean }) {
   }, []);
 
   useEffect(() => {
-    if (isDemo) {
-      // Same source as Review Queue / Ongoing Projects — every business here
-      // has a traceable Scout intake + Architect assessment behind it.
-      setBusinesses(Array.from(demoBusinesses.values()));
-      setLoading(false);
-      return;
-    }
 
     // No explicit owner filter: businesses_select_own already restricts SELECT to
     // `owner_id = auth.uid()`, so the database applies the scoping the Firestore `where`
@@ -61,7 +52,7 @@ export default function Dashboard({ isDemo }: { isDemo?: boolean }) {
     );
 
     return unsubscribe;
-  }, [isDemo]);
+  }, []);
 
   const handleAddBusiness = async (e: React.FormEvent) => {
     e.preventDefault();

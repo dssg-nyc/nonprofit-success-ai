@@ -21,8 +21,8 @@ import ClientJourney from './ClientJourney';
  *   Their project-management tools are a separate surface and are NOT part
  *   of this journey or this page.
  */
-export default function ClientJourneyPage({ isDemo }: { isDemo?: boolean }) {
-  const { business, steps, salesforceLinked, loading, error } = useClientJourney(isDemo);
+export default function ClientJourneyPage() {
+  const { business, steps, salesforceLinked, loading, error } = useClientJourney();
 
   if (loading) return <div className="h-screen flex items-center justify-center">Loading your journey...</div>;
 

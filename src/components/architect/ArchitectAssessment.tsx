@@ -11,21 +11,15 @@ import {
   CSA_OPTIONS, CSA_TOOL_OPTIONS, CsaTool, CsaFullAnswers, ScoutBucket,
 } from '../../types';
 import {
-  localDraft, nextAttempt, submitDraft, unsavedMessage,
+  nextAttempt, submitDraft, unsavedMessage,
 } from '../../agents/architect/draft';
 import type { DraftAttempt, LocalDraft } from '../../agents/architect/draft';
 import { suggestCsaAnswers } from '../../agents/architect/suggest';
 import type { SuggestableField, SuggestionSource } from '../../agents/architect/suggest';
-import { demoAssessments, demoBusinesses, demoEngagements, demoReviewedIntakes } from '../../lib/demoStore';
-import { businessIdForAssessment, buildGraduatedBusiness, buildGraduationEngagement } from '../../lib/graduation';
 import { motion } from 'motion/react';
 import { DraftingCompass, ChevronLeft, ArrowRight, RotateCcw, Sparkles, Check } from 'lucide-react';
 
-interface Props {
-  isDemo?: boolean;
-}
 
-const DEMO_USER = { uid: 'demo-user-123', email: 'demo@nyc-dssg.org' };
 
 const emptyAnswers = {
   q1_org_context: '', q2_org_size: '', q3_poc: '',
@@ -37,7 +31,7 @@ const emptyAnswers = {
   q17a_wish_list: '', q17b_biggest_worry: '', q18_past_blockers: '',
 };
 
-export default function ArchitectAssessment({ isDemo }: Props) {
+export default function ArchitectAssessment() {
   const { intakeId } = useParams();
   const navigate = useNavigate();
   const [intake, setIntake] = useState<ScoutIntake | null>(null);
@@ -76,16 +70,6 @@ export default function ArchitectAssessment({ isDemo }: Props) {
     if (!intakeId) return;
 
     const load = async () => {
-      if (isDemo) {
-        const demoIntake = demoReviewedIntakes.get(intakeId);
-        if (!demoIntake) { setNotFound(true); setLoading(false); return; }
-        setIntake(demoIntake);
-        const existing = demoAssessments.get(intakeId);
-        if (existing) setAnswers({ ...emptyAnswers, ...pickAnswers(existing) });
-        else startFromSuggestions(demoIntake);
-        setLoading(false);
-        return;
-      }
 
       try {
         const { data: intakeRow, error: intakeErr } = await supabase
@@ -136,7 +120,7 @@ export default function ArchitectAssessment({ isDemo }: Props) {
     };
 
     load();
-  }, [intakeId, isDemo]);
+  }, [intakeId]);
 
   const reviewed = (field: keyof typeof emptyAnswers) => {
     // Rebuilt without the field (a Map's mutating remove would read as a DB write to the
@@ -176,33 +160,6 @@ export default function ArchitectAssessment({ isDemo }: Props) {
     // The form's `required` fields guarantee every answer is filled before submit fires.
     const full = answers as CsaFullAnswers;
 
-    if (isDemo) {
-      const { maturity, charter, plan } = localDraft(full, intake.org_name, bucket);
-      const newAssessment = {
-        id: intakeId,
-        scoutIntakeId: intakeId,
-        org_name: intake.org_name,
-        scoutBucket: bucket,
-        scoutConfidence: intake.confidence,
-        scoutReadiness: intake.composite_signal,
-        ...answers,
-        ...maturity,
-        charter,
-        ninetyDayPlan: plan,
-        createdBy: DEMO_USER.uid,
-        createdAt: { seconds: Date.now() / 1000 },
-        updatedAt: { seconds: Date.now() / 1000 },
-      } as ArchitectAssessmentDoc;
-      demoAssessments.set(intakeId, newAssessment);
-
-      const businessId = businessIdForAssessment(intakeId);
-      if (!demoBusinesses.has(businessId)) {
-        demoBusinesses.set(businessId, buildGraduatedBusiness(newAssessment, DEMO_USER.uid));
-        demoEngagements.set(businessId, [buildGraduationEngagement(businessId, DEMO_USER.uid)]);
-      }
-      navigate(`/architect/plan/${intakeId}`);
-      return;
-    }
 
     const attempt = nextAttempt(attemptRef.current, full, () => crypto.randomUUID());
     attemptRef.current = attempt;
@@ -248,7 +205,7 @@ export default function ArchitectAssessment({ isDemo }: Props) {
         <ErrorBanner message={error} onDismiss={() => setError(null)} />
         <h2 className="text-2xl font-display font-bold text-dssg-blue mb-3">No reviewed intake found</h2>
         <p className="text-slate-500 text-sm mb-8">
-          Architect assessments start from an approved Scout intake. {isDemo && 'In Demo Mode, approve an application under Admin Review first (demo data resets on page reload).'}
+          Architect assessments start from an approved Scout intake.
         </p>
         <button onClick={() => navigate('/admin/applications')} className="btn-primary">Go to Admin Review</button>
       </div>

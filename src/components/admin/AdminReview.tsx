@@ -24,7 +24,7 @@ type Section = typeof SECTIONS[number]['key'];
 
 const isSection = (s: string | undefined): s is Section => SECTIONS.some(x => x.key === s);
 
-export default function AdminReview({ isDemo }: { isDemo?: boolean }) {
+export default function AdminReview() {
   const { section } = useParams();
   if (!isSection(section)) return <Navigate to="/admin/applications" replace />;
 
@@ -58,7 +58,7 @@ export default function AdminReview({ isDemo }: { isDemo?: boolean }) {
         </div>
       </div>
 
-      {section === 'applications' ? <ScoutReviewQueue isDemo={isDemo} /> : <ArchitectQueue isDemo={isDemo} />}
+      {section === 'applications' ? <ScoutReviewQueue /> : <ArchitectQueue />}
     </div>
   );
 }

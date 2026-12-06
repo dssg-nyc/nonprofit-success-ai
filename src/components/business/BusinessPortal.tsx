@@ -7,8 +7,6 @@ import {
 } from '../../lib/supabase';
 import type { TablesInsert } from '../../lib/database.types';
 import { Business, Engagement, EngagementStage, EngagementStatus, StageLog } from '../../types';
-import { demoBusinesses, demoEngagements } from '../../lib/demoStore';
-import '../demo/demoData';
 import { motion, AnimatePresence } from 'motion/react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -19,7 +17,6 @@ import {
   Code2,
   CheckCircle,
   ChevronLeft,
-  RefreshCcw,
   Building2
 } from 'lucide-react';
 
@@ -74,7 +71,7 @@ const STAGES: { id: EngagementStage; label: string; short: string; icon: LucideI
   { id: 'membership', label: 'Membership', short: 'Membership', icon: CheckCircle, color: 'text-purple-600 bg-purple-100' },
 ];
 
-export default function BusinessPortal({ isDemo }: { isDemo?: boolean }) {
+export default function BusinessPortal() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [business, setBusiness] = useState<Business | null>(null);
@@ -88,22 +85,6 @@ export default function BusinessPortal({ isDemo }: { isDemo?: boolean }) {
   const [feedDetail, setFeedDetail] = useState<FeedItem | null>(null);
 
   useEffect(() => {
-    if (isDemo && id) {
-      // Same shared store Dashboard reads from — every business here traces
-      // back to a real Scout intake + Architect assessment.
-      const biz = demoBusinesses.get(id);
-      if (!biz) { navigate('/dashboard'); return; }
-      setBusiness(biz);
-
-      const engs = demoEngagements.get(id) || [];
-      setEngagements(engs);
-      if (engs.length > 0) {
-        const inProgress = engs.find(e => e.status === 'in_progress');
-        setActiveStage(inProgress ? inProgress.stage : engs[engs.length - 1].stage);
-      }
-      setLoading(false);
-      return;
-    }
 
     if (!id) return;
 
@@ -158,7 +139,7 @@ export default function BusinessPortal({ isDemo }: { isDemo?: boolean }) {
     );
 
     return unsubscribe;
-  }, [id, isDemo, navigate]);
+  }, [id, navigate]);
 
   const getCurrentEngagement = () => engagements.find(e => e.stage === activeStage);
 
@@ -196,30 +177,6 @@ export default function BusinessPortal({ isDemo }: { isDemo?: boolean }) {
     const text = logText.trim();
     if (!text) return;
 
-    if (isDemo) {
-      setEngagements(prev => {
-        const existing = prev.find(e => e.stage === activeStage);
-        const next = existing
-          ? prev.map(e => e.id === existing.id ? {
-              ...e,
-              stageLogs: [...(existing.stageLogs || []), { text, timestamp: { seconds: Date.now() / 1000 } }],
-              updatedAt: { seconds: Date.now() / 1000 }
-            } : e)
-          : [...prev, {
-              id: `demo-${activeStage}`,
-              businessId: id!,
-              ownerId: 'demo-user-123',
-              stage: activeStage,
-              status: 'pending' as EngagementStatus,
-              stageLogs: [{ text, timestamp: { seconds: Date.now() / 1000 } }],
-              updatedAt: { seconds: Date.now() / 1000 }
-            }];
-        if (id) demoEngagements.set(id, next);
-        return next;
-      });
-      setNewLogEntry('');
-      return;
-    }
 
     const existing = getCurrentEngagement();
     if (!id || !existing) {
@@ -260,26 +217,6 @@ export default function BusinessPortal({ isDemo }: { isDemo?: boolean }) {
     } finally {
       setSaving(false);
     }
-  };
-
-  // Demo only. Live status changes go through /api/engagement-transition, not the browser.
-  const updateDemoStage = (status: EngagementStatus) => {
-    if (!isDemo) return;
-    setEngagements(prev => {
-      const existing = prev.find(e => e.stage === activeStage);
-      const next = existing
-        ? prev.map(e => e.id === existing.id ? { ...e, status, updatedAt: { seconds: Date.now() / 1000 } } : e)
-        : [...prev, {
-            id: `demo-${activeStage}`,
-            businessId: id!,
-            ownerId: 'demo-user-123',
-            stage: activeStage,
-            status,
-            updatedAt: { seconds: Date.now() / 1000 },
-          }];
-      if (id) demoEngagements.set(id, next);
-      return next;
-    });
   };
 
   if (loading) return <div className="h-screen flex items-center justify-center">Loading portal...</div>;
@@ -506,35 +443,6 @@ export default function BusinessPortal({ isDemo }: { isDemo?: boolean }) {
 
                 {stageLogTab === 'current' ? (
                   <div className="space-y-6">
-                    {isDemo && (
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-blue-600 group-hover:bg-blue-50 transition-colors">
-                        <RefreshCcw size={20} />
-                      </div>
-                      <div className="flex-grow">
-                        <p className="text-xs font-bold text-slate-700">Project Status</p>
-                        <div className="flex gap-2 mt-2">
-                          <button
-                            onClick={() => updateDemoStage('in_progress')}
-                            className={`flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${
-                              currentEngagement?.status === 'in_progress' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-                            }`}
-                          >
-                            In Progress
-                          </button>
-                          <button
-                            onClick={() => updateDemoStage('completed')}
-                            className={`flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${
-                              currentEngagement?.status === 'completed' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
-                            }`}
-                          >
-                            Complete
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    )}
-
                     <div className="space-y-2">
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">Stage Logs</p>
                       <div className="max-h-40 overflow-y-auto space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-100">

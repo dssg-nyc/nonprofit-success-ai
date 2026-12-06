@@ -6,7 +6,6 @@ import { supabase, liveQuery, OperationType } from '../../lib/supabase';
 import { scoutIntakeFromRow } from '../../lib/scoutIntake';
 import { deriveCurrentStage } from '../../lib/lifecycle';
 import { suggestCsaAnswers } from '../../agents/architect/suggest';
-import { demoAssessments, demoReviewedIntakes } from '../../lib/demoStore';
 import { ScoutIntake, Engagement, EngagementStage } from '../../types';
 import { DraftingCompass, CalendarRange, ArrowRight, Search } from 'lucide-react';
 import { Badge } from '../scout/IntakeCard';
@@ -20,9 +19,6 @@ import { relativeTime } from '../scout/review';
  * proposes, the queue shows it, a person decides.
  */
 
-interface Props {
-  isDemo?: boolean;
-}
 
 interface BusinessRow { id: string; name: string; scoutIntakeId: string | null }
 
@@ -42,7 +38,7 @@ const TABS: { key: AssessState; label: string }[] = [
   { key: 'assessed', label: 'Assessed' },
 ];
 
-export default function ArchitectQueue({ isDemo }: Props) {
+export default function ArchitectQueue() {
   const navigate = useNavigate();
   const [intakes, setIntakes] = useState<ScoutIntake[]>([]);
   const [businesses, setBusinesses] = useState<BusinessRow[]>([]);
@@ -54,12 +50,6 @@ export default function ArchitectQueue({ isDemo }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isDemo) {
-      setIntakes([...demoReviewedIntakes.values()].filter(i => i.reviewStatus === 'reviewed'));
-      setAssessedIds(new Set(demoAssessments.keys()));
-      setLoading(false);
-      return;
-    }
     const fail = (table: string, what: string) => (err: unknown) => {
       setLoading(false);
       setError(reportSupabaseError(err, OperationType.LIST, table, what));
@@ -94,7 +84,7 @@ export default function ArchitectQueue({ isDemo }: Props) {
       ),
     ];
     return () => unsubs.forEach(u => u());
-  }, [isDemo]);
+  }, []);
 
   const approved = intakes.filter(i => i.reviewAction === 'approved' || i.reviewAction === 'edited');
 
