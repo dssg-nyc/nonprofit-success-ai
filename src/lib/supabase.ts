@@ -150,6 +150,31 @@ export async function updatePassword(password: string): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * Whether the signed-in client has finished first-time onboarding (users.onboarded_at,
+ * 0008_onboarding). Kept on the account, not in the browser, so it holds across devices.
+ * A failed read reports false: the gate is shown again rather than skipped.
+ */
+export async function fetchOnboarded(): Promise<boolean> {
+  try {
+    const {data, error} = await supabase.from('users').select('onboarded_at').maybeSingle();
+    if (error || !data) return false;
+    return data.onboarded_at !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Records that the signed-in client finished onboarding. The database stamps the time. */
+export async function markOnboarded(uid: string): Promise<void> {
+  const {error} = await supabase
+    .from('users')
+    .update({onboarded_at: new Date().toISOString()})
+    .eq('id', uid)
+    .is('onboarded_at', null);
+  if (error) throw error;
+}
+
 export async function signOut(): Promise<void> {
   try {
     await supabase.auth.signOut();

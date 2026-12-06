@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import type { AppUser } from '../../lib/supabase';
+import { fetchOnboarded, markOnboarded, type AppUser } from '../../lib/supabase';
 import NonprofitValidationGate from './NonprofitValidationGate';
 
-const gateKey = (uid: string) => `dssg_intake_gate_cleared_${uid}`;
+// Before 0008_onboarding the flag lived only in this browser. Moved onto the account once,
+// so a client who already finished is not sent back through the intake.
+const legacyKey = (uid: string) => `dssg_intake_gate_cleared_${uid}`;
 
 interface FirstTimeIntakeGateProps {
   user?: AppUser | null;
@@ -10,31 +12,40 @@ interface FirstTimeIntakeGateProps {
 }
 
 /**
- * Post-Authentication Onboarding Gate:
- * Immediately after account creation (Google or credentials), intercepts
- * the user with the 501(c)(3) nonprofit validation stage.
- * If 501(c)(3) registered, pulls ProPublica IRS filing records to auto-fill the profile.
- * If non-501(c)(3), scrapes the website to extract mission & category.
- * Generates structured Salesforce Lead & Agentforce AI CRM records before granting access.
+ * Shows the 501(c)(3) organization intake the first time a client signs in, and the
+ * client's own pages after that. "Finished" is read from the account (users.onboarded_at),
+ * so signing in again, on any device, picks up where the client left off.
  */
-export default function FirstTimeIntakeGate({
-  user,
-  children,
-}: FirstTimeIntakeGateProps) {
+export default function FirstTimeIntakeGate({ user, children }: FirstTimeIntakeGateProps) {
   const [status, setStatus] = useState<'checking' | 'needs-validation' | 'cleared'>('checking');
 
   useEffect(() => {
-    const uid = user?.uid || 'guest';
-    const isCleared =
-      localStorage.getItem(gateKey(uid)) === 'true' ||
-      localStorage.getItem('dssg_onboarding_completed') === 'true';
-
-    if (isCleared) {
-      setStatus('cleared');
-    } else {
+    const uid = user?.uid;
+    if (!uid) {
       setStatus('needs-validation');
+      return;
     }
-  }, [user]);
+    let cancelled = false;
+    void (async () => {
+      let done = await fetchOnboarded();
+      if (!done && localStorage.getItem(legacyKey(uid)) === 'true') {
+        try {
+          await markOnboarded(uid);
+          done = true;
+        } catch {
+          // Leave the flag in place; the next sign-in tries again.
+        }
+      }
+      if (done) {
+        localStorage.removeItem(legacyKey(uid));
+        localStorage.removeItem('dssg_onboarding_completed');
+      }
+      if (!cancelled) setStatus(done ? 'cleared' : 'needs-validation');
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid]);
 
   if (status === 'checking') {
     return (
@@ -48,12 +59,7 @@ export default function FirstTimeIntakeGate({
     return (
       <NonprofitValidationGate
         user={user || null}
-        onComplete={() => {
-          const uid = user?.uid || 'guest';
-          localStorage.setItem(gateKey(uid), 'true');
-          localStorage.setItem('dssg_onboarding_completed', 'true');
-          setStatus('cleared');
-        }}
+        onComplete={() => setStatus('cleared')}
       />
     );
   }

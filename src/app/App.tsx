@@ -6,7 +6,6 @@ import { motion } from "motion/react";
 // Components
 import Login from "../components/auth/Login";
 import ResetPassword from "../components/auth/ResetPassword";
-import { GoogleLogo } from "../components/auth/GoogleLogo";
 import { admitSignIn, clearLoginIntent, readLoginIntent, setLoginNotice } from "../lib/loginIntent";
 import Dashboard from "../components/dashboard/Dashboard";
 import BusinessPortal from "../components/business/BusinessPortal";
@@ -86,12 +85,6 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen flex flex-col">
-        {user && (
-          <div className="text-white text-[10px] font-bold uppercase tracking-[0.2em] py-1.5 px-3 text-center flex items-center justify-center gap-2 bg-blue-600">
-            {isGoogle && <GoogleLogo className="w-3.5 h-3.5 shrink-0" />}
-            <span className="truncate">Signed in as {user.email} • DSSG NYC Partner Session</span>
-          </div>
-        )}
         <SiteHeader
           user={user}
           isAdmin={isAdmin}

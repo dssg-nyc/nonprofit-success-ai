@@ -1335,6 +1335,7 @@ export type Database = {
         Row: {
           created_at: string;
           id: string;
+          onboarded_at: string | null;
           role: Database["public"]["Enums"]["user_role"];
           salesforce_contact_id: string | null;
           updated_at: string;
@@ -1343,6 +1344,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           id: string;
+          onboarded_at?: string | null;
           role?: Database["public"]["Enums"]["user_role"];
           salesforce_contact_id?: string | null;
           updated_at?: string;
@@ -1350,6 +1352,7 @@ export type Database = {
         Update: {
           created_at?: string;
           id?: string;
+          onboarded_at?: string | null;
           role?: Database["public"]["Enums"]["user_role"];
           salesforce_contact_id?: string | null;
           updated_at?: string;

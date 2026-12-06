@@ -8,14 +8,11 @@ import {
   AlertCircle,
   ArrowRight,
   ExternalLink,
-  Database,
-  Bot,
 } from 'lucide-react';
 import { verifyNonprofit501c3, normalizeEin, type Nonprofit501c3VerificationResult } from '../../lib/propublicaClient';
 import { scrapeWebsiteContent, type WebsiteExtractionResult } from '../../lib/websiteScraper';
 import { buildSalesforceLead, saveSalesforceLead, type SalesforceLead } from '../../lib/salesforceLead';
-import SalesforceLeadModal from './SalesforceLeadModal';
-import type { AppUser } from '../../lib/supabase';
+import { markOnboarded, type AppUser } from '../../lib/supabase';
 
 interface NonprofitValidationGateProps {
   user: AppUser | null;
@@ -45,9 +42,8 @@ export default function NonprofitValidationGate({
   const [manualCategory, setManualCategory] = useState('');
   const [manualScale, setManualScale] = useState('');
 
-  // Salesforce & Agentforce state
+  // The lead record; validation is complete once it exists. Not shown to the applicant.
   const [generatedLead, setGeneratedLead] = useState<SalesforceLead | null>(null);
-  const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
   const [finishing, setFinishing] = useState(false);
 
   const handleValidate = async (e: React.FormEvent) => {
@@ -131,27 +127,25 @@ export default function NonprofitValidationGate({
     setGeneratedLead(updatedLead);
   };
 
-  const handleCompleteJourney = () => {
+  const [finishError, setFinishError] = useState('');
+
+  // Saved on the account (users.onboarded_at), so the next sign-in, on any device, skips
+  // the intake. If the write fails the client stays here and can retry.
+  const handleCompleteJourney = async () => {
+    if (!user?.uid) return;
     setFinishing(true);
-    setTimeout(() => {
-      // Mark gate cleared in local storage
-      if (user?.uid) {
-        localStorage.setItem(`dssg_intake_gate_cleared_${user.uid}`, 'true');
-      }
-      localStorage.setItem('dssg_onboarding_completed', 'true');
+    setFinishError('');
+    try {
+      await markOnboarded(user.uid);
       onComplete();
-    }, 400);
+    } catch {
+      setFinishError('Could not save your progress. Check your connection and try again.');
+      setFinishing(false);
+    }
   };
 
   return (
     <div className="min-h-[calc(100vh-80px)] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
-      {/* Salesforce Lead Payload Inspector Modal */}
-      <SalesforceLeadModal
-        isOpen={isLeadModalOpen}
-        onClose={() => setIsLeadModalOpen(false)}
-        lead={generatedLead}
-      />
-
       <div className="max-w-3xl mx-auto space-y-8">
         {/* Onboarding Header */}
         <div className="text-center space-y-3">
@@ -440,55 +434,12 @@ export default function NonprofitValidationGate({
                 </motion.div>
               )}
 
-              {/* Step 3: Salesforce & Agentforce Integration Card */}
-              {generatedLead && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="p-5 rounded-2xl bg-slate-900 text-white space-y-4"
-                >
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
-                        <Database size={20} />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-xs font-bold text-white">
-                            Structured Salesforce & Agentforce Lead Created
-                          </h3>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            Synced
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Lead ID: <span className="font-mono text-slate-300">{generatedLead.Id}</span> · Status: {generatedLead.Status}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setIsLeadModalOpen(true)}
-                      className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-300 hover:text-white transition-all flex items-center gap-1.5 border border-slate-700"
-                    >
-                      <Bot size={14} />
-                      <span>Inspect Payload & Test Webhook</span>
-                    </button>
-                  </div>
-
-                  <p className="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800 pt-3">
-                    This organization lead is saved in a structured schema database formatted for Salesforce Lead sObjects and Agentforce AI routing. It is linked to your partner profile.
-                  </p>
-                </motion.div>
-              )}
-
               {/* Complete Onboarding CTA */}
               {generatedLead && (
                 <div className="pt-2">
                   <button
                     type="button"
-                    onClick={handleCompleteJourney}
+                    onClick={() => void handleCompleteJourney()}
                     disabled={finishing}
                     className="w-full py-4 px-6 bg-dssg-orange text-white rounded-xl text-xs font-bold hover:bg-dssg-orange-light transition-all flex items-center justify-center gap-2 shadow-lg shadow-orange-900/10 active:scale-[0.99]"
                   >
@@ -501,6 +452,11 @@ export default function NonprofitValidationGate({
                       </>
                     )}
                   </button>
+                  {finishError && (
+                    <p role="alert" className="mt-3 text-xs font-bold text-red-600 text-center">
+                      {finishError}
+                    </p>
+                  )}
                 </div>
               )}
             </div>

@@ -166,6 +166,7 @@ out of the schema; the originals are in `reference/archived/`.
 | `0005_lifecycle.sql` | `current_engagement_stage()`, `transition_engagement()` — the only stage writer; guards, L3 approval row, `stage_advanced` / `stage_reverted` events |
 | `0006_views.sql` | `agent_run_metrics` (Q5 errors, latency, cost, override rate per agent per day), `provenance_chain` — the §7 reconstruction query |
 | `0007_scout.sql` | `submit_scout_intake()` — the only writer of `scout_intakes`, derives `hitl_tier` from the Scout run, files the registry record and the applicant's Salesforce ids; `check_model_budget()` per-user hourly model-call limit; `approve_scout_intake()` — the one writer of `businesses.scout_intake_id` (and the business's `salesforce_account_id`), opens the pipeline through `transition_engagement()`, `p_reopen` re-reviews a declined intake. (`needs_info`, `businesses_select_admin` and the registry columns, once 0009–0011, now sit in 0001_core) |
+| `0008_onboarding.sql` | `users.onboarded_at` — when the client finished first-time onboarding, so the SPA's intake gate is remembered across devices. Set by the user through `users_update_self`; `users_enforce_immutable()` makes it set-once and stamps it with the server's `now()` |
 
 Nineteen tables, RLS enabled and forced on every one; every id defaults to
 `gen_random_uuid()`. Every `organization_id` references `organizations`, and admin reads
