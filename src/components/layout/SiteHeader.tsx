@@ -73,6 +73,9 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
                   Ongoing Projects
                 </NavLink>
               )}
+              <NavLink to="/learn" className="nav-link" onClick={closeMenu}>
+                Learning Hub
+              </NavLink>
               <NavLink to="/apply" className="nav-link" onClick={closeMenu}>
                 Apply
               </NavLink>

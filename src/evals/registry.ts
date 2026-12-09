@@ -9,6 +9,7 @@ import {
   gradeWithModel as gradeArchitectPlanStructureWithModel,
 } from './graders/heuristic/architectPlanStructure';
 import { grade as gradeArchitectScoring } from './graders/heuristic/architectScoring';
+import { grade as gradeCoachReview } from './graders/heuristic/coachReview';
 import { grade as gradeChronicleReadiness } from './graders/heuristic/chronicleReadiness';
 import { grade as gradeEnvoyDraftStructure } from './graders/heuristic/envoyDraftStructure';
 import {
@@ -116,6 +117,15 @@ export const METRICS: Record<string, MetricDefinition> = {
     judgeCls: null,
     summarize: (results) => summarize('architectScoring', results),
     targetsKey: 'architect_scoring_pass_rate',
+  },
+  coachReview: {
+    name: 'coachReview',
+    displayName: 'Coach safety checks',
+    description: 'Does the Learning Hub coach flag personal data, unfilled placeholders and short text, and return one item per check at L3?',
+    heuristic: gradeCoachReview,
+    judgeCls: null,
+    summarize: (results) => summarize('coachReview', results),
+    targetsKey: 'coach_review_pass_rate',
   },
   pulseHealth: {
     name: 'pulseHealth',

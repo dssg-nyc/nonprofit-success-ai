@@ -31,6 +31,13 @@ architect_scoring_pass_rate: 1.0
 # measured 0.957: established-governance-flag lost its required workstream.
 architect_plan_structure_pass_rate: 1.0
 
+# --- coachReview ---------------------------------------------------------------
+# 24 hand-authored cases (#82): every warning alone and together, the phone/email/SSN
+# shapes, and the near-misses that must NOT trip the personal-data screen (year ranges,
+# money, zip codes, slashed dates, footnotes, social handles). Measured 1.000 on
+# 2026-12-09 (heuristic only). The screen decides whether member text may reach a model.
+coach_review_pass_rate: 1.0
+
 # --- pulseHealth ---------------------------------------------------------------
 # Gated now that the set clears the eval-harness.md floor (>= 20 hand-authored cases):
 # 29 cases, measured 1.000 on 2026-10-07 (heuristic only, no model key). Covers both sides
