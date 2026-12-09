@@ -1041,6 +1041,56 @@ export type Database = {
         };
         Relationships: [];
       };
+      learning_profiles: {
+        Row: {
+          role: string;
+          time_drain: string | null;
+          tools: string[];
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          role: string;
+          time_drain?: string | null;
+          tools?: string[];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          role?: string;
+          time_drain?: string | null;
+          tools?: string[];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      lesson_progress: {
+        Row: {
+          completed_at: string;
+          lesson_id: string;
+          minutes_saved: number | null;
+          track_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string;
+          lesson_id: string;
+          minutes_saved?: number | null;
+          track_id: string;
+          user_id?: string;
+        };
+        Update: {
+          completed_at?: string;
+          lesson_id?: string;
+          minutes_saved?: number | null;
+          track_id?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       organization_members: {
         Row: {
           created_at: string;

@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Building2, GraduationCap } from 'lucide-react';
+import { BookOpen, Building2, GraduationCap } from 'lucide-react';
 import { useClientJourney } from './useClientJourney';
 import ClientJourney from './ClientJourney';
+import NextLessonCard from '../learn/NextLessonCard';
+import { earnedBadges, recommend } from '../learn/path';
+import { useLearning } from '../learn/useLearning';
 
 /**
  * /journey — the map a nonprofit client lands on after login.
@@ -21,7 +24,8 @@ import ClientJourney from './ClientJourney';
  *   Their project-management tools are a separate surface and are NOT part
  *   of this journey or this page.
  */
-export default function ClientJourneyPage() {
+export default function ClientJourneyPage({ userId }: { userId: string }) {
+  const learning = useLearning(userId);
   const { business, steps, salesforceLinked, loading, error } = useClientJourney();
 
   if (loading) return <div className="h-screen flex items-center justify-center">Loading your journey...</div>;
@@ -74,6 +78,25 @@ export default function ClientJourneyPage() {
         )}
 
         <ClientJourney steps={steps} />
+
+        {learning.completed.size > 0 ? (
+          <NextLessonCard
+            next={recommend(learning.profile, learning.completed)}
+            badges={earnedBadges(learning.completed)}
+            minutesSaved={learning.minutesSaved}
+          />
+        ) : (
+        <Link
+            to="/learn"
+            className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-dssg-blue transition-colors"
+          >
+            <BookOpen className="text-dssg-orange shrink-0" size={22} aria-hidden="true" />
+            <span className="text-sm text-slate-600 leading-relaxed">
+              <strong className="block text-slate-900">Learning Hub: AI for the work you already do</strong>
+              Short lessons on grants, data, donors and operations. Start with AI Foundations.
+            </span>
+          </Link>
+        )}
 
         {business && (
           <p className="text-xs text-slate-400 leading-relaxed">

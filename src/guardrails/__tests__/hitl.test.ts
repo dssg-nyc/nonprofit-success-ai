@@ -19,7 +19,7 @@ describe('deriveHitlTier — scout', () => {
 });
 
 describe('deriveHitlTier — draft-only agents', () => {
-  it.each(['architect', 'envoy', 'chronicle'] as const)('%s is always L3', (agent) => {
+  it.each(['architect', 'envoy', 'chronicle', 'coach'] as const)('%s is always L3', (agent) => {
     expect(deriveHitlTier(agent)).toBe('L3');
   });
 });

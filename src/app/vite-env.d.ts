@@ -6,6 +6,9 @@ interface ImportMetaEnv {
   // The anon key is public by design: RLS is what constrains it, not secrecy.
   readonly VITE_SUPABASE_URL: string;
   readonly VITE_SUPABASE_ANON_KEY: string;
+  // Learning Hub (#82): public Google Calendar links. Optional; /learn shows a placeholder without them.
+  readonly VITE_WORKSHOPS_CALENDAR_EMBED_URL?: string;
+  readonly VITE_OFFICE_HOURS_BOOKING_URL?: string;
 }
 
 interface ImportMeta {

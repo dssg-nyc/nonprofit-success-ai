@@ -7,3 +7,4 @@ export * from './chronicle.js';
 export * from './approval.js';
 export * from './engagement.js';
 export * from './nonprofit.js';
+export * from './coach.js';
