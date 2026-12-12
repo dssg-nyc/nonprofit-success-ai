@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TRACKS } from '../content';
 import { earnedBadges, lessonKey, orderTracks, parseProfile, recommend, ROLES, TIME_DRAINS, trackProgress, type LearningProfile } from '../path';
-import { allTemplates, filterTemplates } from '../templates';
 
 const allOf = (trackId: string) => {
   const track = TRACKS.find((t) => t.id === trackId)!;
@@ -71,22 +70,5 @@ describe('learning path (#82)', () => {
     // Each drain picks a different track, so the answer actually changes the path.
     const seconds = TIME_DRAINS.filter((d) => d.id !== 'other').map((d) => orderTracks({ role: 'other', tools: [], timeDrain: d.id })[1].id);
     expect(new Set(seconds).size).toBe(seconds.length);
-  });
-});
-
-describe('prompt templates (#82)', () => {
-  const templates = allTemplates();
-
-  it('has one template per lesson', () => {
-    expect(templates).toHaveLength(TRACKS.reduce((n, t) => n + t.lessons.length, 0));
-  });
-
-  it('filters by every word and by track', () => {
-    expect(filterTemplates(templates, '', null)).toHaveLength(templates.length);
-    const thanks = filterTemplates(templates, 'THANK volunteer', null);
-    expect(thanks.length).toBeGreaterThan(0);
-    for (const t of thanks) expect(`${t.title} ${t.trackTitle} ${t.prompt}`.toLowerCase()).toContain('thank');
-    expect(filterTemplates(templates, '', 'grant-writing').every((t) => t.trackId === 'grant-writing')).toBe(true);
-    expect(filterTemplates(templates, 'zzzz-nothing', null)).toHaveLength(0);
   });
 });

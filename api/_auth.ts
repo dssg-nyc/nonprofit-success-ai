@@ -22,8 +22,7 @@ import { supabasePublicConfig } from './_env.js';
 export type UserClient = SupabaseClient<Database>;
 
 export type AuthResult =
-  /** `isAnonymous`: the session is the public intake's anonymous sign-in, not a member. */
-  | { ok: true; userId: string; isAnonymous: boolean; client: UserClient }
+  | { ok: true; userId: string; client: UserClient }
   | { ok: false; response: Response };
 
 /** A JWT is three base64url segments. Anything else is not worth a round trip. */
@@ -65,7 +64,7 @@ export async function authenticate(request: Request): Promise<AuthResult> {
   try {
     const { data, error } = await client.auth.getUser(token);
     if (data?.user?.id && !error) {
-      return { ok: true, userId: data.user.id, isAnonymous: data.user.is_anonymous === true, client };
+      return { ok: true, userId: data.user.id, client };
     }
     // A 5xx (or no status / 0: the request never completed) is Auth being down, not the
     // caller being wrong — say so, rather than signing a valid user out.

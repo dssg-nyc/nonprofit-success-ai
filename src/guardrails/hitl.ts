@@ -16,7 +16,7 @@ export interface HitlSignals {
  */
 export function deriveHitlTier(agent: 'scout', signals: HitlSignals): 'L2' | 'L3';
 export function deriveHitlTier(agent: 'pulse'): 'L2';
-export function deriveHitlTier(agent: 'architect' | 'envoy' | 'chronicle' | 'coach'): 'L3';
+export function deriveHitlTier(agent: 'architect' | 'envoy' | 'chronicle'): 'L3';
 export function deriveHitlTier(agent: AgentName, signals?: HitlSignals): HitlTier;
 export function deriveHitlTier(agent: AgentName, signals?: HitlSignals): HitlTier {
   switch (agent) {
@@ -33,10 +33,6 @@ export function deriveHitlTier(agent: AgentName, signals?: HitlSignals): HitlTie
     case 'architect':
     case 'envoy':
     case 'chronicle':
-      return 'L3';
-    case 'coach':
-      // #82: Learning Hub feedback shown only to the member who asked. It acts on nothing;
-      // the member reads it and decides, so it is a draft a human approves.
       return 'L3';
   }
 }

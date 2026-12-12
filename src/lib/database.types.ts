@@ -1041,6 +1041,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      learning_memberships: {
+        Row: {
+          expires_at: string | null;
+          source: string;
+          status: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          expires_at?: string | null;
+          source: string;
+          status: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          expires_at?: string | null;
+          source?: string;
+          status?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       learning_profiles: {
         Row: {
           role: string;

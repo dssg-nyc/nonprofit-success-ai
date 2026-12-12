@@ -1,7 +1,7 @@
 import type { ZodType } from 'zod';
 
 /** Which agent is making the call — recorded in agent_runs. */
-export type AgentName = 'scout' | 'architect' | 'pulse' | 'envoy' | 'chronicle' | 'coach';
+export type AgentName = 'scout' | 'architect' | 'pulse' | 'envoy' | 'chronicle';
 
 /** The tiers an `agent_runs` row can carry (recorder.ts `hitlTier`). */
 export type RecordedHitlTier = 'L2' | 'L3';

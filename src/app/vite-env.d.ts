@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   // Learning Hub (#82): public Google Calendar links. Optional; /learn shows a placeholder without them.
   readonly VITE_WORKSHOPS_CALENDAR_EMBED_URL?: string;
   readonly VITE_OFFICE_HOURS_BOOKING_URL?: string;
+  /** Givebutter membership page for Learning Hub lessons (https, givebutter.com only). */
+  readonly VITE_GIVEBUTTER_MEMBERSHIP_URL?: string;
 }
 
 interface ImportMeta {

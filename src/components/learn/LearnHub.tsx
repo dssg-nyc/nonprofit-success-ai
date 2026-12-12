@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, BookOpen, Check, Clock, FileText, ShieldCheck } from 'lucide-react';
+import { Award, BookOpen, Check, Clock, FileText, Lock, ShieldCheck } from 'lucide-react';
+import MembershipButton from './membership/MembershipButton';
+import { useMembership } from './membership/useMembership';
 import NextLessonCard from './NextLessonCard';
 import { earnedBadges, lessonKey, orderTracks, recommend, trackProgress } from './path';
 import SkillsCheck from './SkillsCheck';
@@ -8,12 +10,15 @@ import { useLearning } from './useLearning';
 import WorkshopsPanel from './WorkshopsPanel';
 
 /**
- * /learn — the Learning Hub (#82, phase 1). Short lessons that apply AI to everyday
- * nonprofit work, starting with the required AI Foundations track, plus the workshop
- * calendar and office-hours booking.
+ * /learn/lessons — the lessons (#82). Short lessons that apply AI to everyday nonprofit
+ * work, starting with the required AI Foundations track, plus the workshop calendar and
+ * office-hours booking. Lessons are available with membership; the prompt library at
+ * /learn is free.
  */
 export default function LearnHub({ userId, isStaff = false }: { userId: string; isStaff?: boolean }) {
   const learning = useLearning(userId);
+  const membership = useMembership(userId, isStaff);
+  const member = membership.active;
   const [editing, setEditing] = useState(false);
   const tracks = orderTracks(learning.profile);
   const badges = earnedBadges(learning.completed);
@@ -77,15 +82,26 @@ export default function LearnHub({ userId, isStaff = false }: { userId: string; 
         )}
 
         <Link
-          to="/learn/templates"
+          to="/learn"
           className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-dssg-blue transition-colors"
         >
           <FileText className="text-dssg-orange shrink-0" size={20} aria-hidden="true" />
           <span className="text-sm text-slate-600">
-            <strong className="block text-slate-900">Prompt templates</strong>
-            Every lesson’s prompt in one searchable place, ready to copy.
+            <strong className="block text-slate-900">Prompt Library (free)</strong>
+            Ready-to-copy prompts by topic: fundraising, grants, volunteers, communications and more.
           </span>
         </Link>
+
+        {!membership.loading && !member && (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-amber-50 border border-amber-200 rounded-2xl p-4">
+            <Lock className="text-amber-700 shrink-0" size={20} aria-hidden="true" />
+            <p className="text-sm text-slate-700 flex-1">
+              <strong className="text-slate-900">Lessons are available with membership.</strong> Members get every
+              lesson, badge and certificate.
+            </p>
+            <MembershipButton />
+          </div>
+        )}
 
         <section aria-labelledby="tracks-heading" className="space-y-4">
           <h2 id="tracks-heading" className="text-lg font-display font-bold text-dssg-blue">
@@ -119,6 +135,12 @@ export default function LearnHub({ userId, isStaff = false }: { userId: string; 
                   <ol className="space-y-1">
                     {track.lessons.map((lesson, i) => (
                       <li key={lesson.id}>
+                        {!member ? (
+                          <span className="flex gap-2 py-2 text-sm text-slate-500">
+                            <Lock size={14} className="w-4 shrink-0 mt-0.5" aria-label="Members only" />
+                            <span>{lesson.title}</span>
+                          </span>
+                        ) : (
                         <Link
                           to={`/learn/${track.id}/${lesson.id}`}
                           className="flex gap-2 py-2 text-sm text-dssg-blue hover:underline"
@@ -130,15 +152,20 @@ export default function LearnHub({ userId, isStaff = false }: { userId: string; 
                           )}
                           <span>{lesson.title}</span>
                         </Link>
+                        )}
                       </li>
                     ))}
                   </ol>
-                  <Link
-                    to={`/learn/${track.id}/${track.lessons[0].id}`}
-                    className="mt-auto inline-flex items-center justify-center py-3 px-4 min-h-11 bg-dssg-blue text-white rounded-xl text-sm font-bold hover:bg-dssg-blue-light transition-colors"
-                  >
-                    Start the track
-                  </Link>
+                  {member ? (
+                    <Link
+                      to={`/learn/${track.id}/${track.lessons[0].id}`}
+                      className="mt-auto inline-flex items-center justify-center py-3 px-4 min-h-11 bg-dssg-blue text-white rounded-xl text-sm font-bold hover:bg-dssg-blue-light transition-colors"
+                    >
+                      Start the track
+                    </Link>
+                  ) : (
+                    <MembershipButton className="mt-auto" />
+                  )}
                 </article>
               );
             })}

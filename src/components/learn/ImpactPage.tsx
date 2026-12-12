@@ -6,7 +6,7 @@ import { impactCsv, summarizeImpact, type ProfileRow, type ProgressRow } from '.
 
 /**
  * /learn/impact — staff-only Learning Hub impact (#82, phase 4). Reads every member's rows
- * under 0011_learning_impact's staff policy and shows aggregates only.
+ * under 0010_learning_impact's staff policy and shows aggregates only.
  */
 export default function ImpactPage() {
   const [rows, setRows] = useState<{ progress: ProgressRow[]; profiles: ProfileRow[] } | null>(null);
@@ -53,7 +53,7 @@ export default function ImpactPage() {
   return (
     <div className="bg-bg-base min-h-screen">
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-        <Link to="/learn" className="inline-flex items-center gap-1 py-2 text-sm font-bold text-slate-500 hover:text-dssg-blue">
+        <Link to="/learn/lessons" className="inline-flex items-center gap-1 py-2 text-sm font-bold text-slate-500 hover:text-dssg-blue">
           <ArrowLeft size={16} aria-hidden="true" /> Learning Hub
         </Link>
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">

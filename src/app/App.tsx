@@ -13,7 +13,8 @@ import ClientJourneyPage from "../components/client/ClientJourneyPage";
 import ClientJourneyStepPage from "../components/client/ClientJourneyStepPage";
 import LearnHub from "../components/learn/LearnHub";
 import LessonPage from "../components/learn/LessonPage";
-import TemplatesPage from "../components/learn/TemplatesPage";
+import PromptLibrary from "../components/learn/PromptLibrary";
+import MembershipGate from "../components/learn/membership/MembershipGate";
 import CertificatePage from "../components/learn/CertificatePage";
 import ImpactPage from "../components/learn/ImpactPage";
 import ScoutIntakeForm from "../components/scout/ScoutIntakeForm";
@@ -135,9 +136,24 @@ export default function App() {
                 )
               }
             />
-            {/* Learning Hub (#82): members (onboarded clients) and staff. */}
+            {/* Learning Hub (#82): the prompt library is free to every signed-in member. */}
             <Route
               path="/learn"
+              element={
+                !user ? (
+                  <Navigate to="/login" />
+                ) : isAdmin ? (
+                  <PromptLibrary />
+                ) : (
+                  <FirstTimeIntakeGate user={user}>
+                    <PromptLibrary />
+                  </FirstTimeIntakeGate>
+                )
+              }
+            />
+            {/* Lessons, badges, certificates: available with membership (0011_learning_membership). */}
+            <Route
+              path="/learn/lessons"
               element={
                 !user ? (
                   <Navigate to="/login" />
@@ -150,35 +166,22 @@ export default function App() {
                 )
               }
             />
-            {/* Staff only: aggregates under 0011_learning_impact's staff read policy. */}
+            {/* Staff only: aggregates under 0010_learning_impact's staff read policy. */}
             <Route
               path="/learn/impact"
               element={!user ? <Navigate to="/login" /> : isAdmin ? <ImpactPage /> : <Navigate to="/learn" />}
             />
+            <Route path="/learn/templates" element={<Navigate to="/learn" replace />} />
             <Route
               path="/learn/certificate/:trackId"
               element={
                 !user ? (
                   <Navigate to="/login" />
                 ) : isAdmin ? (
-                  <CertificatePage userId={user.uid} defaultName={user.displayName} />
+                  <MembershipGate userId={user.uid} isStaff><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
                 ) : (
                   <FirstTimeIntakeGate user={user}>
-                    <CertificatePage userId={user.uid} defaultName={user.displayName} />
-                  </FirstTimeIntakeGate>
-                )
-              }
-            />
-            <Route
-              path="/learn/templates"
-              element={
-                !user ? (
-                  <Navigate to="/login" />
-                ) : isAdmin ? (
-                  <TemplatesPage />
-                ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <TemplatesPage />
+                    <MembershipGate userId={user.uid}><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
                   </FirstTimeIntakeGate>
                 )
               }
@@ -189,10 +192,10 @@ export default function App() {
                 !user ? (
                   <Navigate to="/login" />
                 ) : isAdmin ? (
-                  <LessonPage userId={user.uid} />
+                  <MembershipGate userId={user.uid} isStaff><LessonPage userId={user.uid} /></MembershipGate>
                 ) : (
                   <FirstTimeIntakeGate user={user}>
-                    <LessonPage userId={user.uid} />
+                    <MembershipGate userId={user.uid}><LessonPage userId={user.uid} /></MembershipGate>
                   </FirstTimeIntakeGate>
                 )
               }

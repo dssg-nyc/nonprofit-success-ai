@@ -17,16 +17,6 @@ export {
 } from "./scout.js";
 export { pulseSignalSchema } from "./pulse.js";
 export {
-  COACH_CHECKLIST_MAX,
-  COACH_ITEM_STATUSES,
-  COACH_TEXT_MAX,
-  COACH_WARNINGS,
-  coachItemSchema,
-  coachReviewRequestSchema,
-  coachReviewResponseSchema,
-  coachReviewSchema,
-} from "./coach.js";
-export {
   ENVOY_OCCASIONS,
   envoyDraftRequestSchema,
   envoyDraftResponseSchema,
@@ -78,7 +68,6 @@ export const SCHEMA_VERSIONS = {
   "scout-approve": "v1",
   "nonprofits-search": "v1",
   "nonprofit-detail": "v1",
-  "coach-review": "v1",
 } as const;
 
 export type SchemaName = keyof typeof SCHEMA_VERSIONS;
