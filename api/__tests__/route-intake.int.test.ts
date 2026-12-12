@@ -196,7 +196,7 @@ describe('POST /api/route-intake (integration)', () => {
     const body = await (await POST(jsonRequest('/api/route-intake', intake(), token))).json();
     expect(body.websiteLookup).toBe('found');
     expect(await filedRow(body.intakeId)).toMatchObject({
-      website: 'https://integration-intake.example.test/',
+      website: 'https://integration-intake.example.test',
       org_type: 'Non-profit Organization',
       deliverables: ['Statistical Modeling & Analysis'],
       stakeholders: 'Our program director and data coordinator.',
