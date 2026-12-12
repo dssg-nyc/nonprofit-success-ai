@@ -64,6 +64,30 @@ integration lands) the route answers `502 salesforce_unavailable` before any mod
 (`src/lib/session.ts`, rate-limited per IP by Supabase Auth); without a token nothing
 is filed and the form says so.
 
+Since #84 the form asks DSSG's Google Form questions ("Request for Pro Bono Service &
+Registration") and no longer asks for a mission. First the route reads the mission from
+the applicant's website (`_website.ts`):
+- It fetches the homepage, then the usual About pages.
+- It takes a block that states the mission, else the page's description meta tag. It
+  never invents text.
+- Only public hosts on the default port are fetched, and every redirect is checked again.
+- Each request times out after 5 s, the whole read stops at 8 s, and a page is capped at
+  512 KB.
+- It files the text with `mission_source` (`website`, or `none` with an empty mission),
+  `mission_source_url` and `website_lookup` (`found` / `not_found` / `unavailable` /
+  `blocked`).
+- The website's text is never part of the routing input, so no model reads it.
+
+Then `upsertLead` saves every answer, and the mission, on the applicant's Salesforce Lead
+(field list: `docs/salesforce-lead-fields.md`). The row files `salesforce_lead_id`. A Lead
+that cannot be saved is `502 salesforce_unavailable`, like the Contact.
+
+Scout's routing input is unchanged. `agents/scout/intakeForm.ts` maps the form onto it:
+- The need comes from the chosen deliverables.
+- The problem is the project requirements.
+- The systems are the references and resources.
+- The scale is the people-served answer, else who the work impacts.
+
 **`architect-plan`** — Architect. Reads the reviewed intake as the caller, scores the
 assessment deterministically (`agents/architect/scoring.ts`), asks the model to enrich
 the charter and 90-day plan, and saves the draft beside a pending L3 approval in one

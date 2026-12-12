@@ -42,6 +42,22 @@ vi.mock('../../src/agents/scout/model', () => ({
   },
 }));
 
+// The website reader (`_website.ts`) has its own tests; here it answers what a test sets.
+const site = vi.hoisted(() => ({
+  calls: [] as string[],
+  result: { status: 'found', mission: 'We teach adults across the Bronx to read.', sourceUrl: 'https://bronxliteracy.org/about' } as {
+    status: string;
+    mission: string | null;
+    sourceUrl: string | null;
+  },
+}));
+vi.mock('../_website', () => ({
+  readWebsiteMission: async (url: string) => {
+    site.calls.push(url);
+    return site.result;
+  },
+}));
+
 const { POST } = await import('../route-intake');
 const { GatewayError } = await import('../../src/model/errors');
 const { scoutIntakeResponseSchema } = await import('../../src/schemas');
@@ -80,17 +96,32 @@ const MOMA: ScoutRegistry = {
 };
 
 const INTAKE: ScoutIntakeRequest = {
-  org_name: 'Bronx Literacy Fund',
-  contact_name_role: 'Maria Lopez, Program Director',
+  contact_name: 'Maria Lopez',
   contact_email: 'maria@example.org',
-  mission: 'Adult literacy programs across the Bronx.',
-  scale: 'staff of 30',
-  primary_need: 'ml_predictive',
-  problem_description:
+  org_name: 'Bronx Literacy Fund',
+  contact_title: 'Program Director',
+  website: 'bronxliteracy.org',
+  org_type: '501c3',
+  project_requirements:
     'We want to build a predictive model that forecasts which clients are at risk of dropping out of our program so case managers can intervene early.',
-  current_systems: 'Salesforce and a Postgres data warehouse',
+  deliverables: ['AI Deployment'],
   timeline: 'this quarter',
-  referral_source: 'A partner org',
+  resources: 'Salesforce and a Postgres data warehouse',
+  stakeholders: 'Our data manager and two case managers.',
+  impact: 'Adult learners in the South Bronx (Community Districts 1-3).',
+  compensation: 'I can endorse DSSG NYC for their work',
+  scale: 'staff of 30',
+};
+
+/** What Scout's router receives for INTAKE (src/agents/scout/intakeForm.ts). */
+const ROUTING_INPUT = {
+  scale: 'staff of 30',
+  primary_need: 'ml_predictive' as const,
+  primary_need_other: undefined,
+  problem_description: INTAKE.project_requirements,
+  current_systems: 'Salesforce and a Postgres data warehouse',
+  contact_name_role: 'Maria Lopez, Program Director',
+  timeline: 'this quarter',
 };
 
 const RESULT: ScoutResult = {
@@ -131,15 +162,20 @@ const logged = () =>
   );
 const budgetCalls = () => db.rpcCalls.filter((c) => c.fn === 'check_model_budget');
 const salesforceCalls = () => db.rpcCalls.filter((c) => c.fn === 'salesforce.upsert_applicant');
+const leadCalls = () => db.rpcCalls.filter((c) => c.fn === 'salesforce.upsert_lead');
+const SF_LEAD = '00QDS0000000002AAA';
 const SF_ACCOUNT = '001DS0000000002AAA';
 const SF_CONTACT = '003DS0000000002AAA';
 
 beforeEach(() => {
   agent.calls = [];
   db.rpcCalls = [];
+  site.calls = [];
+  site.result = { status: 'found', mission: 'We teach adults across the Bronx to read.', sourceUrl: 'https://bronxliteracy.org/about' };
   db.user = { data: { user: { id: 'anon-user-1' } }, error: null };
   db.rpcResults = {
     'salesforce.upsert_applicant': { data: { account_id: SF_ACCOUNT, contact_id: SF_CONTACT }, error: null },
+    'salesforce.upsert_lead': { data: { lead_id: SF_LEAD }, error: null },
     check_model_budget: { data: 19, error: null },
     submit_scout_intake: filed('L2', 'ai'),
   };
@@ -177,7 +213,7 @@ describe('POST /api/route-intake', () => {
   });
 
   it('400 invalid_input for a body missing form fields, and no model call', async () => {
-    const res = await post(JSON.stringify({ scale: 'small', primary_need: 'build_tool' }));
+    const res = await post(JSON.stringify({ org_name: 'Only a name' }));
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'invalid_input' });
     expect(agent.calls).toHaveLength(0);
@@ -208,20 +244,27 @@ describe('POST /api/route-intake', () => {
       routingSource: 'ai',
       registry: null,
       registryLookup: 'not_found',
+      websiteLookup: 'found',
     });
     expect(scoutIntakeResponseSchema.safeParse(body).success).toBe(true);
-    expect(agent.calls).toEqual([
-      {
-        scale: INTAKE.scale,
-        primary_need: INTAKE.primary_need,
-        primary_need_other: undefined,
-        problem_description: INTAKE.problem_description,
-        current_systems: INTAKE.current_systems,
-        contact_name_role: INTAKE.contact_name_role,
-        timeline: INTAKE.timeline,
-        registry: null,
-      },
-    ]);
+    // The router gets the form's answers in its own shape, and never the website's text.
+    expect(agent.calls).toEqual([{ ...ROUTING_INPUT, registry: null }]);
+    expect(JSON.stringify(agent.calls)).not.toContain('teach adults');
+  });
+
+  it('400 invalid_input for no deliverable, an unknown choice, or a website that is not http(s)', async () => {
+    for (const bad of [
+      { ...INTAKE, deliverables: [] },
+      { ...INTAKE, deliverables: ['Chatbot'] },
+      { ...INTAKE, compensation: 'Maybe' },
+      { ...INTAKE, org_type: 'Club' },
+      { ...INTAKE, website: 'ftp://bronxliteracy.org' },
+    ]) {
+      const res = await post(JSON.stringify(bad));
+      expect(res.status).toBe(400);
+    }
+    expect(db.rpcCalls).toHaveLength(0);
+    expect(site.calls).toHaveLength(0);
   });
 
   describe('the registry lookup (R19)', () => {
@@ -309,6 +352,21 @@ describe('POST /api/route-intake', () => {
       org_name: INTAKE.org_name,
       salesforce_account_id: SF_ACCOUNT,
       salesforce_contact_id: SF_CONTACT,
+      salesforce_lead_id: SF_LEAD,
+      website: 'https://bronxliteracy.org',
+      org_type: '501c3',
+      deliverables: ['AI Deployment'],
+      resources: INTAKE.resources,
+      stakeholders: INTAKE.stakeholders,
+      impact: INTAKE.impact,
+      compensation: INTAKE.compensation,
+      problem_description: INTAKE.project_requirements,
+      timeline: INTAKE.timeline,
+      scale: INTAKE.scale,
+      mission: 'We teach adults across the Bronx to read.',
+      mission_source: 'website',
+      mission_source_url: 'https://bronxliteracy.org/about',
+      website_lookup: 'found',
       primary_need: 'ml_predictive',
       primary_need_other: '',
       bucket: 'ML / Predictive',
@@ -335,15 +393,74 @@ describe('POST /api/route-intake', () => {
           args: {
             p_org_name: INTAKE.org_name,
             p_ein: '131624100',
-            p_contact_name_role: INTAKE.contact_name_role,
+            p_contact_name_role: 'Maria Lopez, Program Director',
             p_contact_email: INTAKE.contact_email,
           },
         },
       ]);
       const filedIntake = submitCalls()[0].args.p_intake as Record<string, unknown>;
-      expect(filedIntake).not.toHaveProperty('contact_name_role');
-      expect(filedIntake).not.toHaveProperty('contact_email');
+      for (const key of ['contact_name', 'contact_title', 'contact_name_role', 'contact_email']) {
+        expect(filedIntake).not.toHaveProperty(key);
+      }
       expect(JSON.stringify(filedIntake)).not.toContain(INTAKE.contact_email);
+      expect(JSON.stringify(filedIntake)).not.toContain('Maria');
+    });
+
+    // #84: every answer, and the website's mission, on the applicant's Lead.
+    it('saves every answer and the website mission to a Salesforce Lead, by Lead API names', async () => {
+      await post(JSON.stringify({ ...INTAKE, ein: '13-1624100' }));
+      const [call] = leadCalls();
+      expect(call.args.p_lead).toMatchObject({
+        FirstName: 'Maria',
+        LastName: 'Lopez',
+        Title: 'Program Director',
+        Company: 'Bronx Literacy Fund',
+        Email: 'maria@example.org',
+        Website: 'https://bronxliteracy.org',
+        LeadSource: 'Web',
+        Status: 'New',
+        Organization_Type__c: '501c3',
+        Project_Requirements__c: INTAKE.project_requirements,
+        Deliverables__c: 'AI Deployment',
+        Expected_Timeline__c: 'this quarter',
+        References_Resources__c: INTAKE.resources,
+        Project_Stakeholders__c: INTAKE.stakeholders,
+        Community_Impact__c: INTAKE.impact,
+        Volunteer_Compensation__c: INTAKE.compensation,
+        People_Served__c: 'staff of 30',
+        EIN__c: '131624100',
+        Mission_Statement__c: 'We teach adults across the Bronx to read.',
+        Mission_Source_URL__c: 'https://bronxliteracy.org/about',
+      });
+      const description = (call.args.p_lead as Record<string, string>).Description;
+      for (const answer of [INTAKE.project_requirements, INTAKE.stakeholders, INTAKE.impact, INTAKE.compensation, 'teach adults']) {
+        expect(description).toContain(answer);
+      }
+      expect(site.calls).toEqual(['https://bronxliteracy.org']);
+    });
+
+    it('502 salesforce_unavailable when the Lead cannot be saved, before any model call or write', async () => {
+      db.rpcResults['salesforce.upsert_lead'] = { data: null, error: { code: 'PGRST202' } };
+      const res = await post(JSON.stringify(INTAKE));
+      expect(res.status).toBe(502);
+      expect(await res.json()).toEqual({ error: 'salesforce_unavailable' });
+      expect(agent.calls).toHaveLength(0);
+      expect(submitCalls()).toHaveLength(0);
+      expect(JSON.stringify(logged())).not.toContain(INTAKE.contact_email);
+    });
+
+    it('a website with nothing to read still files the intake: no mission, source none', async () => {
+      site.result = { status: 'unavailable', mission: null, sourceUrl: null };
+      const res = await post(JSON.stringify(INTAKE));
+      expect(res.status).toBe(200);
+      expect((await res.json()).websiteLookup).toBe('unavailable');
+      expect(submitCalls()[0].args.p_intake).toMatchObject({
+        mission: '',
+        mission_source: 'none',
+        mission_source_url: null,
+        website_lookup: 'unavailable',
+      });
+      expect(leadCalls()[0].args.p_lead).toMatchObject({ Mission_Statement__c: null });
     });
 
     it('502 salesforce_unavailable when Salesforce refuses, before any model call or write, with no PII logged', async () => {
@@ -373,17 +490,17 @@ describe('POST /api/route-intake', () => {
     expect(body.hitlTier).toBe('L3');
   });
 
-  it('keeps primary_need_other only for something_else, and the model sees the same value as the row', async () => {
+  it('derives the need from the deliverables; only "Other" goes to review as something_else', async () => {
     agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
-    await post(JSON.stringify({ ...INTAKE, primary_need: 'something_else', primary_need_other: ' A chatbot ' }));
-    expect(submitCalls()[0].args.p_intake).toMatchObject({ primary_need_other: 'A chatbot' });
-    expect(agent.calls[0]).toMatchObject({ primary_need: 'something_else', primary_need_other: 'A chatbot' });
+    await post(JSON.stringify({ ...INTAKE, deliverables: ['Other'] }));
+    expect(submitCalls()[0].args.p_intake).toMatchObject({ primary_need: 'something_else', primary_need_other: 'Other deliverable' });
+    expect(agent.calls[0]).toMatchObject({ primary_need: 'something_else', primary_need_other: 'Other deliverable' });
 
     agent.calls = [];
     db.rpcCalls = [];
-    await post(JSON.stringify({ ...INTAKE, primary_need_other: 'stray text under a fixed need' }));
-    expect(submitCalls()[0].args.p_intake).toMatchObject({ primary_need_other: '' });
-    expect(agent.calls[0]).toMatchObject({ primary_need_other: undefined });
+    await post(JSON.stringify({ ...INTAKE, deliverables: ['Dashboard', 'Map', 'Database Management'] }));
+    expect(submitCalls()[0].args.p_intake).toMatchObject({ primary_need: 'build_tool', primary_need_other: '' });
+    expect(agent.calls[0]).toMatchObject({ primary_need: 'build_tool', primary_need_other: undefined });
   });
 
   describe('the deterministic fallback', () => {
@@ -397,7 +514,7 @@ describe('POST /api/route-intake', () => {
       expect(res.status).toBe(200);
       const body = await res.json();
       // The default ProPublica stub is a 404, so the heuristic ran with `registry: null`.
-      const heuristic = routeScoutIntake({ ...INTAKE, primary_need: 'ml_predictive', registry: null });
+      const heuristic = routeScoutIntake({ ...ROUTING_INPUT, registry: null });
       expect(body).toEqual({
         ...heuristic,
         hitlTier: 'L3',
@@ -406,6 +523,7 @@ describe('POST /api/route-intake', () => {
         routingSource: 'derived',
         registry: null,
         registryLookup: 'not_found',
+        websiteLookup: 'found',
       });
       const [call] = submitCalls();
       expect(call.args).not.toHaveProperty('p_agent_run_id');

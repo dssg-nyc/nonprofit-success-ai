@@ -14,6 +14,7 @@ export {
   scoutRegistryLookupSchema,
   scoutRegistrySchema,
   scoutResultSchema,
+  websiteLookupSchema,
 } from "./scout.js";
 export { pulseSignalSchema } from "./pulse.js";
 export {

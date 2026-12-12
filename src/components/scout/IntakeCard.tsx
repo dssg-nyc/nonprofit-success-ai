@@ -171,6 +171,62 @@ export function IntakeHeader({ intake, right }: { intake: ScoutIntake; right?: R
   );
 }
 
+/** What the website said, marked as the website's words, never as the applicant's (#84). */
+function WebsiteMission({ intake }: { intake: ScoutIntake }) {
+  const label = 'What they do (from their website)';
+  if (intake.missionSource === 'website' && intake.mission) {
+    return (
+      <div>
+        <p className="m-0 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-300">{label}</p>
+        <p className="m-0 text-xs text-slate-600 leading-relaxed">{intake.mission}</p>
+        {intake.missionSourceUrl && safeHttpUrl(intake.missionSourceUrl) && (
+          <a href={intake.missionSourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-[11px] font-bold text-dssg-blue hover:underline break-all">
+            Source page
+          </a>
+        )}
+      </div>
+    );
+  }
+  const why = intake.websiteLookup === 'blocked' ? 'the address could not be opened safely' : intake.websiteLookup === 'unavailable' ? 'the site did not answer' : 'the site does not state one';
+  return <Answer label={label} value={`Not found — ${why}. Check their website before the first meeting.`} />;
+}
+
+/** The Apply form's answers (#84), in the form's order. */
+function ApplyFormAnswers({ intake }: { intake: ScoutIntake }) {
+  return (
+    <>
+      {intake.website && safeHttpUrl(intake.website) && (
+        <div>
+          <p className="m-0 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-300">Website</p>
+          <a href={intake.website} target="_blank" rel="noopener noreferrer nofollow" className="text-xs font-bold text-dssg-blue hover:underline break-all">{intake.website}</a>
+        </div>
+      )}
+      <Answer label="Type of organization" value={intake.orgType} />
+      <WebsiteMission intake={intake} />
+      <div>
+        <p className="m-0 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-300">Project requirements</p>
+        <p className="m-0 text-xs text-slate-600 leading-relaxed italic whitespace-pre-line">“{intake.problem_description}”</p>
+      </div>
+      <Answer label="Deliverables expected" value={intake.deliverables?.join(', ')} />
+      <Answer label="Timeline & delivery dates" value={intake.timeline} />
+      <Answer label="References and resources" value={intake.resources} />
+      <Answer label="Who else is involved" value={intake.stakeholders} />
+      <Answer label="Who this work impacts" value={intake.impact} />
+      <Answer label="People served per year" value={intake.scale} />
+      <Answer label="Able to compensate volunteers" value={intake.compensation} />
+    </>
+  );
+}
+
+/** Only http(s) links from intake data become anchors. */
+function safeHttpUrl(raw: string): boolean {
+  try {
+    return ['http:', 'https:'].includes(new URL(raw).protocol);
+  } catch {
+    return false;
+  }
+}
+
 /** Every answer on the form beside Scout's recommendation and the readiness it was scored from. */
 export function IntakeBody({ intake }: { intake: ScoutIntake }) {
   return (
@@ -179,16 +235,22 @@ export function IntakeBody({ intake }: { intake: ScoutIntake }) {
         <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
           <MessageSquareText size={12} /> What they told us
         </p>
-        <Answer label="What they do" value={intake.mission} />
-        <Answer label="Who they serve" value={intake.scale} />
-        <Answer label="What brings them to DSSG" value={primaryNeedLabel(intake)} />
-        <div>
-          <p className="m-0 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-300">The problem, in their words</p>
-          <p className="m-0 text-xs text-slate-600 leading-relaxed italic">“{intake.problem_description}”</p>
-        </div>
-        <Answer label="Data and systems today" value={intake.current_systems} />
-        <Answer label="Timeline" value={intake.timeline} />
-        <Answer label="How they heard of DSSG" value={intake.referral_source} />
+        {intake.deliverables && intake.deliverables.length > 0 ? (
+          <ApplyFormAnswers intake={intake} />
+        ) : (
+          <>
+            <Answer label="What they do" value={intake.mission} />
+            <Answer label="Who they serve" value={intake.scale} />
+            <Answer label="What brings them to DSSG" value={primaryNeedLabel(intake)} />
+            <div>
+              <p className="m-0 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-300">The problem, in their words</p>
+              <p className="m-0 text-xs text-slate-600 leading-relaxed italic">“{intake.problem_description}”</p>
+            </div>
+            <Answer label="Data and systems today" value={intake.current_systems} />
+            <Answer label="Timeline" value={intake.timeline} />
+            <Answer label="How they heard of DSSG" value={intake.referral_source} />
+          </>
+        )}
         <RegistryBlock intake={intake} />
       </div>
 
