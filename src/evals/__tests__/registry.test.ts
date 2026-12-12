@@ -29,7 +29,7 @@ describe('METRICS registry', () => {
   // added; this fails the build if a future agent lands without evals, rather than
   // leaving the gap to be noticed by eye.
   it('every agent is covered by at least one metric', () => {
-    const agents: AgentName[] = ['scout', 'architect', 'pulse', 'envoy', 'chronicle', 'coach'];
+    const agents: AgentName[] = ['scout', 'architect', 'pulse', 'envoy', 'chronicle'];
     const registered = Object.keys(METRICS).map((m) => m.toLowerCase());
     for (const agent of agents) {
       const covered = registered.some((m) => m.startsWith(agent));

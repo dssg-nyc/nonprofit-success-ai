@@ -1,4 +1,4 @@
--- 0011_learning_impact — DSSG staff can read Learning Hub progress for the impact
+-- 0010_learning_impact — DSSG staff can read Learning Hub progress for the impact
 -- dashboard (#82, phase 4).
 --
 -- Staff here means `users.role = 'admin'`, which only the service role can set

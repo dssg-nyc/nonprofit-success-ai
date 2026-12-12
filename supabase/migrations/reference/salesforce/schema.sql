@@ -10,6 +10,8 @@
 --   salesforce.upsert_applicant(...)  the two-stage recording's first stage: upsert the
 --                                     applicant Account (matched by EIN) and its primary
 --                                     Contact, both flagged unverified; return the ids.
+--   salesforce.upsert_lead(p_lead)    the applicant's Lead holding every Apply-form answer
+--                                     (#84), keyed by Lead API names; return its id.
 --   salesforce.get_contacts(ids)      read Contacts back by id, for staff.
 --
 -- api/_salesforce.ts is the only caller. When the integration lands, that adapter
@@ -148,13 +150,49 @@ create table salesforce.volunteer_assignment (
   primary key (initiative_id, contact_id)
 );
 
+-- ---------------------------------------------------------------------------
+-- Lead — an Apply-form submission (#84), every answer on one record. Standard fields are
+-- the ones DSSG's org has on Lead; the __c fields are the proposed custom fields
+-- (docs/salesforce-lead-fields.md). A reviewer converts the Lead in the org.
+-- ---------------------------------------------------------------------------
+create table salesforce.lead (
+  id                        text primary key default salesforce.new_id('00Q'), -- Id
+  first_name                text,                          -- FirstName (40)
+  last_name                 text not null,                 -- LastName (80)
+  title                     text,                          -- Title (128)
+  company                   text not null,                 -- Company (255)
+  email                     text,                          -- Email (80)
+  website                   text,                          -- Website (255)
+  lead_source               text,                          -- LeadSource ('Web')
+  status                    text not null default 'New'    -- Status
+                            check (status in ('New', 'Contacted', 'Nurturing', 'Qualified', 'Unqualified')),
+  description               text,                          -- Description (32000)
+  is_converted              boolean not null default false,-- IsConverted
+  organization_type         text,                          -- Organization_Type__c
+  project_requirements      text,                          -- Project_Requirements__c
+  deliverables              text,                          -- Deliverables__c (';'-joined multi-select)
+  expected_timeline         text,                          -- Expected_Timeline__c
+  references_resources      text,                          -- References_Resources__c
+  project_stakeholders      text,                          -- Project_Stakeholders__c
+  community_impact          text,                          -- Community_Impact__c
+  volunteer_compensation    text,                          -- Volunteer_Compensation__c
+  people_served             text,                          -- People_Served__c
+  ein                       text,                          -- EIN__c
+  mission_statement         text,                          -- Mission_Statement__c
+  mission_source_url        text,                          -- Mission_Source_URL__c
+  created_date              timestamptz not null default now(), -- CreatedDate
+  last_modified_date        timestamptz not null default now()  -- LastModifiedDate
+);
+create unique index lead_open_email_key on salesforce.lead (lower(email))
+  where email is not null and not is_converted;
+
 -- No API role touches the tables: the stand-in is reached only through its RPCs, the way
 -- the real org is reached only through the integration user.
 do $$
 declare t text;
 begin
   foreach t in array array['account', 'contact', 'account_contact_relation', 'campaign',
-                           'gift_transaction', 'volunteer_initiative', 'volunteer_assignment']
+                           'gift_transaction', 'volunteer_initiative', 'volunteer_assignment', 'lead']
   loop
     execute format('alter table salesforce.%I enable row level security', t);
     execute format('revoke all on salesforce.%I from public, anon, authenticated', t);
@@ -262,6 +300,71 @@ comment on function salesforce.upsert_applicant(text, text, text, text) is
 -- instead; the visitor's token never reaches Salesforce.
 revoke all on function salesforce.upsert_applicant(text, text, text, text) from public;
 grant execute on function salesforce.upsert_applicant(text, text, text, text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- salesforce.upsert_lead(p_lead jsonb) -> jsonb
+--
+-- The applicant's Lead (#84). p_lead is keyed by Lead API names, exactly the record
+-- api/_salesforce.ts leadRecord() builds and the REST adapter will POST. An open Lead
+-- with the same email is updated (a resubmission refreshes its answers), else one is
+-- created. Unknown keys are ignored.
+--
+-- Returns { "lead_id": '00Q…' }. 22023 when LastName, Company or Email is blank.
+-- ---------------------------------------------------------------------------
+create or replace function salesforce.upsert_lead(p_lead jsonb)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = salesforce, pg_temp
+as $$
+declare
+  v_email text := lower(btrim(coalesce(p_lead ->> 'Email', '')));
+  v_last  text := btrim(coalesce(p_lead ->> 'LastName', ''));
+  v_co    text := btrim(coalesce(p_lead ->> 'Company', ''));
+  v_id    text;
+begin
+  if p_lead is null or jsonb_typeof(p_lead) <> 'object' or v_email = '' or v_last = '' or v_co = '' then
+    raise exception 'upsert_lead: LastName, Company and Email are required' using errcode = '22023';
+  end if;
+
+  select id into v_id from lead where lower(email) = v_email and not is_converted;
+  if v_id is null then
+    insert into lead (last_name, company, email) values (v_last, v_co, v_email) returning id into v_id;
+  end if;
+
+  update lead set
+    first_name             = p_lead ->> 'FirstName',
+    last_name              = v_last,
+    title                  = p_lead ->> 'Title',
+    company                = v_co,
+    website                = p_lead ->> 'Website',
+    lead_source            = coalesce(p_lead ->> 'LeadSource', 'Web'),
+    description            = p_lead ->> 'Description',
+    organization_type      = p_lead ->> 'Organization_Type__c',
+    project_requirements   = p_lead ->> 'Project_Requirements__c',
+    deliverables           = p_lead ->> 'Deliverables__c',
+    expected_timeline      = p_lead ->> 'Expected_Timeline__c',
+    references_resources   = p_lead ->> 'References_Resources__c',
+    project_stakeholders   = p_lead ->> 'Project_Stakeholders__c',
+    community_impact       = p_lead ->> 'Community_Impact__c',
+    volunteer_compensation = p_lead ->> 'Volunteer_Compensation__c',
+    people_served          = p_lead ->> 'People_Served__c',
+    ein                    = p_lead ->> 'EIN__c',
+    mission_statement      = p_lead ->> 'Mission_Statement__c',
+    mission_source_url     = p_lead ->> 'Mission_Source_URL__c',
+    last_modified_date     = now()
+  where id = v_id;
+
+  return jsonb_build_object('lead_id', v_id);
+end;
+$$;
+
+comment on function salesforce.upsert_lead(jsonb) is
+  'Stand-in for the Salesforce Lead upsert (#84): every Apply-form answer, keyed by Lead API names; returns the Lead id.';
+
+revoke all on function salesforce.upsert_lead(jsonb) from public;
+grant execute on function salesforce.upsert_lead(jsonb) to anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- salesforce.get_contacts(ids) -> setof rows

@@ -92,8 +92,8 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
           >
             <BookOpen className="text-dssg-orange shrink-0" size={22} aria-hidden="true" />
             <span className="text-sm text-slate-600 leading-relaxed">
-              <strong className="block text-slate-900">Learning Hub: AI for the work you already do</strong>
-              Short lessons on grants, data, donors and operations. Start with AI Foundations.
+              <strong className="block text-slate-900">Prompt Library: AI for the work you already do</strong>
+              Free, ready-to-copy prompts for fundraising, grants, volunteers, communications and more.
             </span>
           </Link>
         )}

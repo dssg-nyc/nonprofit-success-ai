@@ -1,4 +1,4 @@
--- 0011_learning_impact: DSSG staff (users.role = 'admin') read every member's learning
+-- 0010_learning_impact: DSSG staff (users.role = 'admin') read every member's learning
 -- rows for the impact dashboard; an owner of some other org (is_admin() true) does not.
 
 \ir _shared/fixtures.psql

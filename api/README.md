@@ -21,7 +21,6 @@ This file explains what the routes *do* and how to operate them.
 | `POST /api/envoy-draft` | Envoy | yes, with fallback | `submit_envoy_draft()` | 30s |
 | `POST /api/chronicle-draft` | Chronicle | yes, with fallback | `submit_chronicle_draft()` | 30s |
 | `GET /api/pulse-health` | Pulse | no | nothing | 10s |
-| `POST /api/coach-review` | Coach | yes, with fallback | nothing (gateway telemetry only) | 30s |
 | `POST /api/engagement-transition` | — | no | `transition_engagement()` | 10s |
 | `POST /api/scout-approve` | — | no | `approve_scout_intake()` | 10s |
 | `GET /api/nonprofits/search` | — | no (ProPublica) | nothing | 10s |
@@ -65,6 +64,30 @@ integration lands) the route answers `502 salesforce_unavailable` before any mod
 (`src/lib/session.ts`, rate-limited per IP by Supabase Auth); without a token nothing
 is filed and the form says so.
 
+Since #84 the form asks DSSG's Google Form questions ("Request for Pro Bono Service &
+Registration") and no longer asks for a mission. First the route reads the mission from
+the applicant's website (`_website.ts`):
+- It fetches the homepage, then the usual About pages.
+- It takes a block that states the mission, else the page's description meta tag. It
+  never invents text.
+- Only public hosts on the default port are fetched, and every redirect is checked again.
+- Each request times out after 5 s, the whole read stops at 8 s, and a page is capped at
+  512 KB.
+- It files the text with `mission_source` (`website`, or `none` with an empty mission),
+  `mission_source_url` and `website_lookup` (`found` / `not_found` / `unavailable` /
+  `blocked`).
+- The website's text is never part of the routing input, so no model reads it.
+
+Then `upsertLead` saves every answer, and the mission, on the applicant's Salesforce Lead
+(field list: `docs/salesforce-lead-fields.md`). The row files `salesforce_lead_id`. A Lead
+that cannot be saved is `502 salesforce_unavailable`, like the Contact.
+
+Scout's routing input is unchanged. `agents/scout/intakeForm.ts` maps the form onto it:
+- The need comes from the chosen deliverables.
+- The problem is the project requirements.
+- The systems are the references and resources.
+- The scale is the people-served answer, else who the work impacts.
+
 **`architect-plan`** — Architect. Reads the reviewed intake as the caller, scores the
 assessment deterministically (`agents/architect/scoring.ts`), asks the model to enrich
 the charter and 90-day plan, and saves the draft beside a pending L3 approval in one
@@ -84,16 +107,6 @@ fallback. Chronicle additionally refuses a
 `not_ready` record (saves nothing, answers 200 with null ids) and requires a
 `membership`-stage engagement. Nothing is ever sent to a partner from here; the send
 step (`send-communication`, D45) does not exist yet.
-
-**`coach-review`** — the Learning Hub coach (#82). A member pastes an AI tool's answer and
-gets it reviewed against the lesson's "Check it before it goes out" list. **The model call
-is off unless `COACH_AI_ENABLED=true`** (server env, default off, so no tokens are spent);
-off, every review is the deterministic one. Members only:
-anonymous sessions get 403. Text that `containsPersonalData()` flags (email, phone, SSN)
-is never sent to the model — the deterministic review answers, with a `personal_data`
-warning — and neither is any text when no key is set. Otherwise the hourly budget, then
-the model; any failure serves the deterministic review (`source: 'fallback'`). Check text,
-warnings and the L3 tier are stamped by code. Saves nothing but the `agent_runs` row.
 
 **`pulse-health`** — Pulse. Read-only. Reads the engagement and its latest event
 through RLS and computes the health signal in code. No model, no `agent_runs` row.

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { COACH_CHECKLIST_MAX } from '@/schemas/coach';
 import { findLesson, TRACKS } from '../content';
 import { officeHoursBookingUrl, workshopsEmbedUrl } from '../workshops';
 
@@ -36,16 +35,6 @@ describe('learning content (#82)', () => {
         expect(l.checkIt.length, where).toBeGreaterThan(0);
         expect(l.reflect.trim(), where).not.toBe('');
         expect(l.minutes, where).toBeLessThanOrEqual(15);
-      }
-    }
-  });
-
-  it('keeps every checklist inside the coach route\'s limits', () => {
-    for (const track of TRACKS) {
-      for (const l of track.lessons) {
-        expect(l.checkIt.length, l.id).toBeLessThanOrEqual(COACH_CHECKLIST_MAX);
-        for (const c of l.checkIt) expect(c.length, l.id).toBeLessThanOrEqual(300);
-        expect(l.title.length, l.id).toBeLessThanOrEqual(160);
       }
     }
   });

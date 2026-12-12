@@ -13,12 +13,22 @@ import type { Stack } from './_stack';
  * check (tier from the run, not the payload) is exercised for real. ProPublica is the
  * other thing not reached: its URLs answer 404 so the suite stays offline-safe and every
  * intake files as `registry_lookup = 'not_found'` (the matched path is unit-tested).
+ * The website reader is the third (#84): it answers a fixed mission, so the row's
+ * website-provenance check runs for real without a network call.
  */
 
 vi.mock('../../src/agents/scout/model', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/agents/scout/model')>();
   return { ...actual, routeScoutIntakeWithModel: vi.fn() };
 });
+
+vi.mock('../_website', () => ({
+  readWebsiteMission: vi.fn(async () => ({
+    status: 'found',
+    mission: 'We help families keep stable housing across the five boroughs.',
+    sourceUrl: 'https://integration-intake.example.test/about',
+  })),
+}));
 
 import { routeScoutIntakeWithModel } from '../../src/agents/scout/model';
 import { POST } from '../route-intake';
@@ -28,17 +38,21 @@ const modelMock = vi.mocked(routeScoutIntakeWithModel);
 const ORG = 'Integration Intake Org';
 
 const intake = (): ScoutIntakeRequest => ({
-  org_name: ORG,
-  contact_name_role: 'Sam Lee, ED',
+  contact_name: 'Sam Lee',
   contact_email: 'sam@example.test',
-  mission: 'We help families keep stable housing across the five boroughs.',
-  scale: '400 households a year',
-  primary_need: 'analyze_data',
-  problem_description:
+  org_name: ORG,
+  contact_title: 'ED',
+  website: 'https://integration-intake.example.test',
+  org_type: 'Non-profit Organization',
+  project_requirements:
     'We collect outcome surveys in spreadsheets and cannot report trends to funders; we want an analysis of what predicts a stable placement.',
-  current_systems: 'Google Sheets, Salesforce NPSP',
+  deliverables: ['Statistical Modeling & Analysis'],
   timeline: 'Next quarter',
-  referral_source: 'Word of mouth',
+  resources: 'Google Sheets, Salesforce NPSP',
+  stakeholders: 'Our program director and data coordinator.',
+  impact: 'Families at risk of eviction, citywide.',
+  compensation: 'I can endorse DSSG NYC for their work',
+  scale: '400 households a year',
 });
 
 const highReady = (): ScoutResult => ({
@@ -120,7 +134,7 @@ async function filedRow(intakeId: string) {
   cleanup.intake(intakeId);
   const { data, error } = await s.service
     .from('scout_intakes')
-    .select('hitl_tier, routing_source, routing_run_id, routing_model, routing_prompt_version, bucket, confidence, flags, registry, registry_lookup, salesforce_account_id, salesforce_contact_id')
+    .select('hitl_tier, routing_source, routing_run_id, routing_model, routing_prompt_version, bucket, confidence, flags, registry, registry_lookup, salesforce_account_id, salesforce_contact_id, salesforce_lead_id, website, org_type, deliverables, stakeholders, impact, compensation, mission, mission_source, mission_source_url, website_lookup, primary_need, problem_description')
     .eq('id', intakeId)
     .single();
   if (error || !data) throw new Error(`filedRow: ${error?.message}`);
@@ -167,9 +181,33 @@ describe('POST /api/route-intake (integration)', () => {
     const [a, b] = [await filedRow(first.intakeId), await filedRow(second.intakeId)];
     expect(a.salesforce_account_id).toMatch(/^001[a-zA-Z0-9]{15}$/);
     expect(a.salesforce_contact_id).toMatch(/^003[a-zA-Z0-9]{15}$/);
+    expect(a.salesforce_lead_id).toMatch(/^00Q[a-zA-Z0-9]{15}$/);
     expect(b).toMatchObject({
       salesforce_account_id: a.salesforce_account_id,
       salesforce_contact_id: a.salesforce_contact_id,
+      // A resubmission updates the same open Lead.
+      salesforce_lead_id: a.salesforce_lead_id,
+    });
+  });
+
+  // #84: the Google Form's answers and the website's mission, filed with their provenance.
+  it('files the Apply form answers and the website mission', async () => {
+    const { token } = await session();
+    const body = await (await POST(jsonRequest('/api/route-intake', intake(), token))).json();
+    expect(body.websiteLookup).toBe('found');
+    expect(await filedRow(body.intakeId)).toMatchObject({
+      website: 'https://integration-intake.example.test',
+      org_type: 'Non-profit Organization',
+      deliverables: ['Statistical Modeling & Analysis'],
+      stakeholders: 'Our program director and data coordinator.',
+      impact: 'Families at risk of eviction, citywide.',
+      compensation: 'I can endorse DSSG NYC for their work',
+      mission: 'We help families keep stable housing across the five boroughs.',
+      mission_source: 'website',
+      mission_source_url: 'https://integration-intake.example.test/about',
+      website_lookup: 'found',
+      primary_need: 'analyze_data',
+      problem_description: intake().project_requirements,
     });
   });
 

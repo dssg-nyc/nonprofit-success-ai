@@ -28,6 +28,59 @@ export const PRIMARY_NEED_OPTIONS: { value: PrimaryNeed; label: string }[] = [
   { value: 'something_else', label: 'Something else' },
 ];
 
+/**
+ * The Apply form's fixed answers (#84), word for word from DSSG's Google Form "Request for
+ * Pro Bono Service & Registration". The values are what the row and the Salesforce Lead
+ * store, so a label change here is a data change: 0012_intake_form checks the same lists.
+ */
+export const ORG_TYPE_OPTIONS = [
+  'Borough President Office',
+  'NYC Council',
+  'NYC Community Board',
+  'NYC Go',
+  'NYS Assembly',
+  'NYS Senate',
+  'Community-based Organization',
+  'Non-profit Organization',
+  '501c6',
+  '501c3',
+  'Private Company',
+  'Other',
+] as const;
+export type OrgType = typeof ORG_TYPE_OPTIONS[number];
+
+export const DELIVERABLE_OPTIONS = [
+  'Map',
+  'Website Development',
+  'Database Management',
+  'UX Research and Design',
+  'Front End Development',
+  'AI Workflow Automation',
+  'Statistical Modeling & Analysis',
+  'Dashboard',
+  'AI Deployment',
+  'Data Science & AB testing',
+  'Other',
+] as const;
+export type Deliverable = typeof DELIVERABLE_OPTIONS[number];
+
+export const COMPENSATION_OPTIONS = [
+  'I would like to make a donation',
+  'I have a budget for this project',
+  'I can endorse DSSG NYC for their work',
+  'I am interested in being a sponsor',
+  'Other',
+] as const;
+export type Compensation = typeof COMPENSATION_OPTIONS[number];
+
+/**
+ * How the server read the applicant's website for their mission (`api/_website.ts`).
+ * `found` is the only status with text; `blocked` means the address was refused
+ * (not a public web host) before any request was made.
+ */
+export const WEBSITE_LOOKUP_STATUSES = ['found', 'not_found', 'unavailable', 'blocked', 'skipped'] as const;
+export type WebsiteLookup = typeof WEBSITE_LOOKUP_STATUSES[number];
+
 export type PrimaryNeed =
   | 'analyze_data'
   | 'build_tool'
@@ -124,6 +177,19 @@ export interface ScoutIntake {
   reviewedAt?: WriteTimestamp;
   reviewNotes?: string;
   onboardingKit?: string;
+  // Apply form (#84, 0012_intake_form) — absent on rows filed before it
+  salesforceLeadId?: string | null;
+  website?: string | null;
+  orgType?: OrgType | null;
+  deliverables?: Deliverable[];
+  resources?: string;
+  stakeholders?: string;
+  impact?: string;
+  compensation?: Compensation | null;
+  /** Where `mission` came from: asked (old form), read from the website, or not found. */
+  missionSource?: 'applicant' | 'website' | 'none';
+  missionSourceUrl?: string | null;
+  websiteLookup?: WebsiteLookup;
   // registry enrichment (0011) — absent on demo intakes
   registry?: ScoutRegistry | null;
   registryLookup?: ScoutRegistryLookup;

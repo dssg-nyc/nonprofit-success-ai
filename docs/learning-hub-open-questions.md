@@ -1,37 +1,32 @@
 # Learning Hub: open questions and decisions needed
 
 Issue #82. This lists every question about the Learning Hub that is still unanswered, what
-was built in the meantime, and what each answer would unlock. Last updated 2026-12-09.
+was built in the meantime, and what each answer would unlock. Last updated 2026-12-10.
 
 Proposal doc: https://claude.ai/artifact/DwygFnjQCzw42WPAzq9eYN
 
 ## Decisions needed before launch
 
-### 1. Can members' pasted text go to Google's model? (AI coach)
+### 1. How is a Givebutter payment matched to a member account?
 
-**Asked:** phase 3. **Owner:** program lead and whoever owns the AI use policy.
+**Asked:** 2026-12-10, when lessons became "available with membership".
 
-The "Try it here" coach (`POST /api/coach-review`) sends the text a member pastes to the
-same Gemini model the other agents use.
+**Built:** the prompt library at `/learn` is free to every signed-in member. Lessons,
+badges and certificates need an active row in `learning_memberships` (migration
+`0011_learning_membership`); staff always have access. "Available with membership" opens
+the Givebutter page set in `VITE_GIVEBUTTER_MEMBERSHIP_URL` in a pop-up (https
+givebutter.com only), with an open-in-new-tab fallback. The AI coach was removed.
 
-**Decided 2026-12-09: AI is off for now** so no tokens are spent. The model call runs
-only when the server env `COACH_AI_ENABLED=true` is set; by default every member gets
-the non-AI checklist review. Turning it on later is that one setting, no code change.
+**For now:** staff grant access by hand with the service role, e.g. a row with
+`status = 'active'`, `source = 'staff'` and an `expires_at` one year out.
 
-**Built in the meantime:**
-- Text that contains an email address, phone number or SSN is screened twice, once in
-  the browser and once on the server. It is never sent to the model.
-- With no model key set, the coach runs in non-AI mode only. Each checklist item becomes
-  "check this yourself", and unfilled [brackets] are flagged.
-
-**Options:**
-- Keep the coach as built.
-- Turn the AI off, by leaving `GOOGLE_GENERATIVE_AI_API_KEY` unset or adding a
-  coach-only switch.
-- Accept only text with no personal details. This is already the case.
-
-**Also confirm:** that Google's terms for the account in use do not train on API
-inputs.
+**Decide:**
+- Should a Givebutter webhook grant access automatically? It needs a way to match the
+  payer to the account (same email, or a code shown in the portal). Emails must not be
+  stored in the app schema (#28).
+- Price, term (monthly or yearly), and whether an organization buys seats for its staff.
+- Confirm the Givebutter page allows being shown in a frame; if not, the pop-up shows
+  the new-tab link only.
 
 ### 2. Which email service sends the monthly digest?
 
@@ -120,7 +115,7 @@ public events? The dssgnyc@gmail.com main calendar may hold private events.
 
 **Asked:** phase 4.
 
-**Decision made:** the impact page (`/learn/impact`, migration `0011_learning_impact`)
+**Decision made:** the impact page (`/learn/impact`, migration `0010_learning_impact`)
 reads every member's progress only when `users.role = 'admin'`. It deliberately does not
 use `is_admin()`, which is true for an owner of *any* organization, partner orgs
 included.
@@ -142,7 +137,7 @@ Every lesson has an optional `watch.videoUrl`, and all of them show "Video comin
 
 ## Before deploying what is built
 
-- Apply migrations `0009_learning`, `0010_coach` and `0011_learning_impact` with
+- Apply migrations `0009_learning`, `0010_learning_impact` and `0011_learning_membership` with
   `supabase db push --remote`. Until then, progress does not save.
-- The pgTAP files `learning`, `coach` and `learning_impact` have not run locally (no
+- The pgTAP files `learning`, `learning_impact` and `learning_membership` have not run locally (no
   Docker in the build session). CI's `db-test` job runs them.

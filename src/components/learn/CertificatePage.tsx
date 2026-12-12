@@ -16,7 +16,7 @@ export default function CertificatePage({ userId, defaultName }: { userId: strin
   const learning = useLearning(userId);
   const [name, setName] = useState(defaultName ?? '');
 
-  if (!track) return <Navigate to="/learn" replace />;
+  if (!track) return <Navigate to="/learn/lessons" replace />;
   if (learning.loading) return <p className="p-8 text-sm text-slate-500">Loading…</p>;
   const earned = earnedBadges(learning.completed).some((b) => b.id === track.id);
   const minutes = track.lessons.reduce((sum, l) => sum + l.minutes, 0);
@@ -26,7 +26,7 @@ export default function CertificatePage({ userId, defaultName }: { userId: strin
     <div className="bg-bg-base min-h-screen print:bg-white">
       <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
         <div className="print:hidden space-y-4">
-          <Link to="/learn" className="inline-flex items-center gap-1 py-2 text-sm font-bold text-slate-500 hover:text-dssg-blue">
+          <Link to="/learn/lessons" className="inline-flex items-center gap-1 py-2 text-sm font-bold text-slate-500 hover:text-dssg-blue">
             <ArrowLeft size={16} aria-hidden="true" /> Learning Hub
           </Link>
           {earned ? (

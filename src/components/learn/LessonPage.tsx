@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CheckSquare, Clipboard, Clock, Lightbulb, MessageCircle, PlayCircle, Wrench } from 'lucide-react';
-import CoachPanel from './CoachPanel';
 import { findLesson } from './content';
 import { hasTranslation, LABELS, localize, readLang, writeLang } from './i18n/localize';
 import type { Lang } from './i18n/types';
@@ -38,7 +37,7 @@ function LessonView({ userId, trackId, lessonId }: { userId: string; trackId: st
   const [saving, setSaving] = useState(false);
   const [lang, setLang] = useState<Lang>(readLang);
 
-  if (!found) return <Navigate to="/learn" replace />;
+  if (!found) return <Navigate to="/learn/lessons" replace />;
   const { index } = found;
   const canSpanish = hasTranslation(found.track.id, found.lesson.id, 'es');
   const shown: Lang = canSpanish ? lang : 'en';
@@ -82,7 +81,7 @@ function LessonView({ userId, trackId, lessonId }: { userId: string; trackId: st
   return (
     <div className="bg-bg-base min-h-screen">
       <div lang={shown} className="max-w-3xl mx-auto px-4 py-8 space-y-5">
-        <Link to="/learn" className="inline-flex items-center gap-1 py-2 text-sm font-bold text-slate-500 hover:text-dssg-blue">
+        <Link to="/learn/lessons" className="inline-flex items-center gap-1 py-2 text-sm font-bold text-slate-500 hover:text-dssg-blue">
           <ArrowLeft size={16} aria-hidden="true" /> Learning Hub
         </Link>
 
@@ -154,7 +153,6 @@ function LessonView({ userId, trackId, lessonId }: { userId: string; trackId: st
 
         <Section icon={<CheckSquare size={18} aria-hidden="true" />} title={L.checkIt}>
           {list(lesson.checkIt)}
-          <CoachPanel lessonTitle={lesson.title} checklist={lesson.checkIt} />
         </Section>
 
         <Section icon={<MessageCircle size={18} aria-hidden="true" />} title={L.reflect}>
@@ -204,7 +202,7 @@ function LessonView({ userId, trackId, lessonId }: { userId: string; trackId: st
             <div className="flex flex-col sm:items-end gap-2">
               <p className="text-sm font-bold text-slate-700">You finished {track.title}.</p>
               <BookOfficeHoursButton />
-              <Link to="/learn" className="text-sm font-bold text-dssg-blue hover:underline py-2">Back to all tracks</Link>
+              <Link to="/learn/lessons" className="text-sm font-bold text-dssg-blue hover:underline py-2">Back to all lessons</Link>
             </div>
           )}
         </nav>
