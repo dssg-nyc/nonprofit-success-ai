@@ -170,6 +170,9 @@ export default function ScoutIntakeForm({ introNote, onSubmitted }: ScoutIntakeF
           <p className="text-slate-500 mt-2 text-sm font-medium">
             Tell us about your organization and your project — takes about 10 minutes. We read your mission from your website, so there's no need to type it.
           </p>
+          <p className="text-slate-500 mt-2 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            These are the same questions as DSSG's Google Form, "Request for Pro Bono Service". You only need to fill out one of them.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">

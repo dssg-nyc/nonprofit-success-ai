@@ -6,7 +6,7 @@ import { clientStepPagePath } from '../../lib/clientJourney';
 /**
  * The journey map (overview). Every step is a link to that step's own page —
  * nothing expands in place here. Steps that already had a page before the
- * journey (/login, /onboarding, /apply) link straight to it; the engagement
+ * journey (/apply) link straight to it; the engagement
  * steps link to their dedicated /journey/<step> pages.
  */
 export default function ClientJourney({ steps }: { steps: ClientJourneyStepState[] }) {

@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom';
 import { BookOpen, Building2, GraduationCap } from 'lucide-react';
 import { useClientJourney } from './useClientJourney';
 import ClientJourney from './ClientJourney';
+import HappeningNow from './HappeningNow';
+import { useJourneyQuests } from './useJourneyQuests';
+import { nextClientStep } from '../../lib/clientJourney';
 import NextLessonCard from '../learn/NextLessonCard';
 import { earnedBadges, recommend } from '../learn/path';
 import { useLearning } from '../learn/useLearning';
@@ -12,7 +15,7 @@ import { useLearning } from '../learn/useLearning';
  * It answers, in one place: which door am I in, where am I in the journey
  * from first meeting to Hackathon Ready, and where do I go for each step.
  * Every step on the map links to that step's own page: steps that already
- * had one (/login, /onboarding, /apply) link there; the five engagement
+ * had one (/apply) link there; the five engagement
  * steps link to their dedicated /journey/<step> pages. Nothing expands
  * in place on this page.
  *
@@ -27,6 +30,7 @@ import { useLearning } from '../learn/useLearning';
 export default function ClientJourneyPage({ userId }: { userId: string }) {
   const learning = useLearning(userId);
   const { business, steps, salesforceLinked, loading, error } = useClientJourney();
+  const quests = useJourneyQuests(userId);
 
   if (loading) return <div className="h-screen flex items-center justify-center">Loading your journey...</div>;
 
@@ -39,7 +43,7 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
           </h1>
           <p className="text-slate-500 mt-2 text-sm leading-relaxed">
             This is your client success portal: your whole pro bono journey with DSSG NYC, mapped from your first
-            meeting to Hackathon Ready. Select any step to open its page.
+            meeting to Ready to build. Select any step to open its page.
           </p>
         </header>
 
@@ -69,13 +73,13 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
 
         {!business && !error && (
           <p className="text-sm text-slate-600 bg-white border border-slate-200 rounded-2xl p-4 leading-relaxed">
-            No organization is linked to your account yet. Start with{' '}
-            <Link to="/onboarding" className="font-bold text-dssg-blue hover:underline">validating your nonprofit</Link>{' '}
-            and the{' '}
-            <Link to="/apply" className="font-bold text-dssg-blue hover:underline">first-time applicant survey</Link> —
-            your journey below shows exactly where those sit.
+            No organization is linked to your account yet. If you have applied, DSSG links your application to
+            this account during review. If not, start with the{' '}
+            <Link to="/apply" className="font-bold text-dssg-blue hover:underline">application</Link>.
           </p>
         )}
+
+        <HappeningNow step={nextClientStep(steps)} checked={quests.checked} />
 
         <ClientJourney steps={steps} />
 

@@ -49,8 +49,6 @@ export function useClientJourney(): ClientJourneyData {
   }, []);
 
   const ctx: ClientJourneyContext = {
-    hasAccount: true, // these pages are behind login
-    nonprofitValidated: business?.certified ?? false,
     applicationApproved: engagements.length > 0,
     engagements: engagements.map((e) => ({ stage: e.stage, status: e.status })),
     salesforceLinked: Boolean(business?.salesforceAccountId),

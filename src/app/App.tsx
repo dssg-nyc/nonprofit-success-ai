@@ -22,8 +22,6 @@ import AdminReview from "../components/admin/AdminReview";
 import ArchitectAssessment from "../components/architect/ArchitectAssessment";
 import ArchitectPlan from "../components/architect/ArchitectPlan";
 import OngoingProjects from "../components/architect/OngoingProjects";
-import FirstTimeIntakeGate from "../components/onboarding/FirstTimeIntakeGate";
-import NonprofitValidationGate from "../components/onboarding/NonprofitValidationGate";
 import SiteHeader from "../components/layout/SiteHeader";
 import SiteFooter from "../components/layout/SiteFooter";
 
@@ -130,9 +128,7 @@ export default function App() {
                 ) : isAdmin ? (
                   <ClientJourneyPage userId={user.uid} />
                 ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <ClientJourneyPage userId={user.uid} />
-                  </FirstTimeIntakeGate>
+                  <ClientJourneyPage userId={user.uid} />
                 )
               }
             />
@@ -145,9 +141,7 @@ export default function App() {
                 ) : isAdmin ? (
                   <PromptLibrary />
                 ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <PromptLibrary />
-                  </FirstTimeIntakeGate>
+                  <PromptLibrary />
                 )
               }
             />
@@ -160,9 +154,7 @@ export default function App() {
                 ) : isAdmin ? (
                   <LearnHub userId={user.uid} isStaff />
                 ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <LearnHub userId={user.uid} />
-                  </FirstTimeIntakeGate>
+                  <LearnHub userId={user.uid} />
                 )
               }
             />
@@ -180,9 +172,7 @@ export default function App() {
                 ) : isAdmin ? (
                   <MembershipGate userId={user.uid} isStaff><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
                 ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <MembershipGate userId={user.uid}><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
-                  </FirstTimeIntakeGate>
+                  <MembershipGate userId={user.uid}><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
                 )
               }
             />
@@ -194,9 +184,7 @@ export default function App() {
                 ) : isAdmin ? (
                   <MembershipGate userId={user.uid} isStaff><LessonPage userId={user.uid} /></MembershipGate>
                 ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <MembershipGate userId={user.uid}><LessonPage userId={user.uid} /></MembershipGate>
-                  </FirstTimeIntakeGate>
+                  <MembershipGate userId={user.uid}><LessonPage userId={user.uid} /></MembershipGate>
                 )
               }
             />
@@ -204,27 +192,13 @@ export default function App() {
               path="/journey/:stepSlug"
               element={
                 user ? (
-                  <ClientJourneyStepPage />
+                  <ClientJourneyStepPage userId={user.uid} />
                 ) : (
                   <Navigate to="/login" />
                 )
               }
             />
-            <Route
-              path="/onboarding"
-              element={
-                user ? (
-                  <NonprofitValidationGate
-                    user={user}
-                    onComplete={() => {
-                      window.location.href = home;
-                    }}
-                  />
-                ) : (
-                  <Navigate to="/login" />
-                )
-              }
-            />
+            <Route path="/onboarding" element={<Navigate to="/journey" replace />} />
             <Route
               path="/business/:id"
               element={
