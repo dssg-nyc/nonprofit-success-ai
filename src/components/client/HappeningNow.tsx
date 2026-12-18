@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, User } from 'lucide-react';
 import type { ClientJourneyStepState } from '../../lib/clientJourney';
+import type { JourneyStatusView } from '../../lib/journeyProgress';
 import { clientStepPagePath } from '../../lib/clientJourney';
 import { questProgress } from '../../lib/journeyQuests';
 import ProgressRing from './ProgressRing';
@@ -9,7 +10,15 @@ import ProgressRing from './ProgressRing';
  * "What's happening now" (#87): the current step, what is going on, how long
  * it usually takes, and who acts next — so a wait never feels silent.
  */
-export default function HappeningNow({ step, checked }: { step: ClientJourneyStepState | null; checked: ReadonlySet<string> }) {
+export default function HappeningNow({
+  step,
+  checked,
+  status,
+}: {
+  step: ClientJourneyStepState | null;
+  checked: ReadonlySet<string>;
+  status?: JourneyStatusView | null;
+}) {
   if (!step) {
     return (
       <section className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5" aria-label="What's happening now">
@@ -36,7 +45,8 @@ export default function HappeningNow({ step, checked }: { step: ClientJourneySte
           <User size={16} className="text-slate-400" aria-hidden="true" />
           <dt className="sr-only">Who acts next</dt>
           <dd>
-            <span className="text-slate-400">Next move:</span> {step.nextHuman}
+            <span className="text-slate-400">{status?.contactName ? 'Your DSSG contact:' : 'Next move:'}</span>{' '}
+            {status?.contactName ? `${status.contactName}${status.contactRole ? `, ${status.contactRole}` : ''}` : step.nextHuman}
           </dd>
         </div>
       </dl>

@@ -1,6 +1,6 @@
 # Client journey vision: make the pro bono journey enjoyable
 
-Status: PROPOSED (2026-12-18). Phase 1 is in progress under its own issue. Builds on
+Status: Phases 1–4 built (2026-12-18; #87, #88, #89, #90). Remaining: V10 team invites and the invite email, which wait for the Vercel trigger work. Builds on
 [client-success-journey.md](client-success-journey.md).
 
 ## The problem with today's journey
@@ -78,6 +78,24 @@ its application are follow-up work.
 ### Phase 4: polish and measure
 
 - V9 trail map, V11 wrap-up, V13 funnel metrics view.
+
+## What was built (#90)
+
+- **Quest trail** (V9): `/journey` opens on a parallax hero, then a winding path that draws itself as the client
+  scrolls. An explorer marker walks the path and stops at the current stage; cards slide in, landmarks float,
+  scenery drifts. Everything is static with "reduce motion".
+- **Saved quests** (V4): `journey_quests` (0013_journey). Checks made in the browser before 0013 upload once.
+- **Celebrations and sound** (V8): a ding per quest, a run when a stage's quests are done, a fanfare and confetti
+  for each stage DSSG completed since the last visit, a finale at the end. Sound is on by default with a mute
+  toggle; synthesized in the browser, no audio files.
+- **Learn while you wait** (V6): two Prompt Library prompts per stage, copyable in place.
+- **Project brief** (V5): `/journey/brief`, printable.
+- **Decision screen** (V12) and **DSSG contact** (V7): from `journey_status`, set by staff in the new
+  **Journeys** tab of Admin Review (`/admin/journeys`), which also shows time in each stage (V13).
+- **Wrap-up** (V11): shown when every stage is done.
+
+Not built: **V10 team invites** (needs invite email sending and shared access to a business) and the automatic
+applicant invite (#88). Both wait for the trigger work.
 
 ## Open questions
 

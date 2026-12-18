@@ -1041,6 +1041,53 @@ export type Database = {
         };
         Relationships: [];
       };
+      journey_quests: {
+        Row: {
+          completed_at: string;
+          quest_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string;
+          quest_id: string;
+          user_id?: string;
+        };
+        Update: {
+          completed_at?: string;
+          quest_id?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      journey_status: {
+        Row: {
+          business_id: string;
+          contact_name: string | null;
+          contact_role: string | null;
+          decision: string;
+          reason: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          contact_name?: string | null;
+          contact_role?: string | null;
+          decision?: string;
+          reason?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          business_id?: string;
+          contact_name?: string | null;
+          contact_role?: string | null;
+          decision?: string;
+          reason?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       learning_memberships: {
         Row: {
           expires_at: string | null;

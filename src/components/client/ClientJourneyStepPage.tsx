@@ -4,6 +4,8 @@ import { clientStepPagePath, stepIdFromSlug } from '../../lib/clientJourney';
 import { useClientJourney } from './useClientJourney';
 import { useJourneyQuests } from './useJourneyQuests';
 import ReadinessQuests from './ReadinessQuests';
+import StagePrompts from './StagePrompts';
+import { useCelebration } from './useCelebration';
 
 /**
  * /journey/:stepSlug — one journey step, as its own page.
@@ -21,6 +23,7 @@ export default function ClientJourneyStepPage({ userId }: { userId: string }) {
   const stepId = stepSlug ? stepIdFromSlug(stepSlug) : null;
   const { business, engagements, steps, loading, error } = useClientJourney();
   const quests = useJourneyQuests(userId);
+  const { celebrate, node: celebration } = useCelebration();
 
   if (!stepId) return <Navigate to="/journey" replace />;
   if (loading) return <div className="h-screen flex items-center justify-center">Loading this step...</div>;
@@ -88,7 +91,9 @@ export default function ClientJourneyStepPage({ userId }: { userId: string }) {
           </section>
         </div>
 
-        <ReadinessQuests step={step} checked={quests.checked} onToggle={quests.toggle} />
+        <ReadinessQuests step={step} checked={quests.checked} onToggle={quests.toggle} celebrate={celebrate} error={quests.error} />
+
+        {step.status !== 'completed' && <StagePrompts stepId={step.id} />}
 
         {/* Live state for this stage, from the client's own engagement rows. */}
         <section className="bg-white border border-slate-200 rounded-2xl p-5" aria-label="Your status for this step">
@@ -157,6 +162,7 @@ export default function ClientJourneyStepPage({ userId }: { userId: string }) {
           )}
         </nav>
       </div>
+      {celebration}
     </div>
   );
 }

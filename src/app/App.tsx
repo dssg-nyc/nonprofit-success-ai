@@ -11,6 +11,7 @@ import Dashboard from "../components/dashboard/Dashboard";
 import BusinessPortal from "../components/business/BusinessPortal";
 import ClientJourneyPage from "../components/client/ClientJourneyPage";
 import ClientJourneyStepPage from "../components/client/ClientJourneyStepPage";
+import ProjectBrief from "../components/client/ProjectBrief";
 import LearnHub from "../components/learn/LearnHub";
 import LessonPage from "../components/learn/LessonPage";
 import PromptLibrary from "../components/learn/PromptLibrary";
@@ -184,6 +185,10 @@ export default function App() {
                   <MembershipGate userId={user.uid}><LessonPage userId={user.uid} /></MembershipGate>
                 )
               }
+            />
+            <Route
+              path="/journey/brief"
+              element={user ? <ProjectBrief userId={user.uid} /> : <Navigate to="/login" />}
             />
             <Route
               path="/journey/:stepSlug"

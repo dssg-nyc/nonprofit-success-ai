@@ -1,11 +1,13 @@
 import React from 'react';
 import { NavLink, Navigate, useParams } from 'react-router-dom';
-import { ShieldCheck, DraftingCompass } from 'lucide-react';
+import { ShieldCheck, DraftingCompass, Mountain } from 'lucide-react';
 import ArchitectQueue from '../architect/ArchitectQueue';
+import JourneysAdmin from './JourneysAdmin';
 
 /**
  * The one admin surface: each agent's suggestions, lined up for a human decision.
  *
+ *   /admin/journeys    — client journeys: decisions, DSSG contacts, time in stage (#90).
  *   /admin/assessments — Architect. Every approved partner by name, with the drafted
  *                         Current-State Assessment waiting for confirmation.
  *
@@ -14,6 +16,7 @@ import ArchitectQueue from '../architect/ArchitectQueue';
  */
 
 const SECTIONS = [
+  { key: 'journeys', label: 'Journeys', icon: Mountain, agent: 'Clients' },
   { key: 'assessments', label: 'Assessments', icon: DraftingCompass, agent: 'Architect' },
 ] as const;
 
@@ -23,7 +26,7 @@ const isSection = (s: string | undefined): s is Section => SECTIONS.some(x => x.
 
 export default function AdminReview() {
   const { section } = useParams();
-  if (!isSection(section)) return <Navigate to="/admin/assessments" replace />;
+  if (!isSection(section)) return <Navigate to="/admin/journeys" replace />;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -34,7 +37,7 @@ export default function AdminReview() {
             Admin Review
           </div>
           <h1 className="text-4xl font-display font-bold text-dssg-blue tracking-tight leading-[1.1]">
-            Agents <span className="italic">suggest</span>, you decide
+            Partners, journeys <span className="italic">and</span> assessments
           </h1>
         </div>
         <div className="flex gap-2 border-b border-slate-200">
@@ -55,7 +58,7 @@ export default function AdminReview() {
         </div>
       </div>
 
-      <ArchitectQueue />
+      {section === 'journeys' ? <JourneysAdmin /> : <ArchitectQueue />}
     </div>
   );
 }

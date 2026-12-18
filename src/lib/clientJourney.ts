@@ -186,6 +186,11 @@ const ENGAGEMENT_STEP_COPY: Record<EngagementStage, Omit<ClientJourneyStep, 'id'
   },
 };
 
+/** Client-facing titles for each engagement stage, for staff screens that show what clients see. */
+export const ENGAGEMENT_STEP_TITLES: Record<EngagementStage, string> = Object.fromEntries(
+  Object.entries(ENGAGEMENT_STEP_COPY).map(([stage, copy]) => [stage, copy.title]),
+) as Record<EngagementStage, string>;
+
 /** The full ordered map, before any client state is applied. */
 export const CLIENT_JOURNEY_STEPS: readonly ClientJourneyStep[] = [
   APPLICATION_STEP,
