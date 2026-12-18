@@ -97,6 +97,22 @@ its application are follow-up work.
 Not built: **V10 team invites** (needs invite email sending and shared access to a business) and the automatic
 applicant invite (#88). Both wait for the trigger work.
 
+## Map styles (#91)
+
+The journey map has a neon, 80s-arcade look in Data Diplomats colours: orange is where you are, green is
+cleared, blue is still ahead, sand is the sun and the station notes. A **Map** dropdown in the hero offers two
+styles on the same scroll engine:
+
+- **Neon subway** (default): the Pro Bono Line. One straight line, each stage a station, a train of light
+  that rides the lit line and parks at the current stop. 8-bit square-wave sounds; a door chime for quests.
+- **Space voyage**: a winding orbit, each stage a planet, a rocket that flies to the current planet over a
+  drifting starfield. Soft sine sounds; a sonar ping for quests.
+
+The choice is remembered per member on this device (`dssg.journeyMap.v1.<user id>` in localStorage), not
+in the database. Stages, quests, progress and celebrations are the same in both. Code:
+`src/components/client/mapTheme.ts`, `MapThemePicker.tsx`, `QuestHero.tsx`, `QuestTrail.tsx`,
+`trailGeometry.ts` (`layoutFor`), `sound.ts` (`setSoundPack`).
+
 ## Open questions
 
 1. Will DSSG retire the Google Form, or point the website at `/apply`? (V1)

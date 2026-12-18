@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MotionConfig, motion } from 'motion/react';
+import { MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { BookOpen, Building2, FileText, GraduationCap } from 'lucide-react';
 import { nextClientStep } from '../../lib/clientJourney';
 import { isClosedDecision, isJourneyComplete } from '../../lib/journeyProgress';
@@ -9,8 +10,10 @@ import { useLearning } from '../learn/useLearning';
 import { useCelebration } from './useCelebration';
 import DecisionPanel from './DecisionPanel';
 import HappeningNow from './HappeningNow';
+import { loadMapTheme, saveMapTheme, type MapTheme } from './mapTheme';
 import QuestHero from './QuestHero';
 import QuestTrail from './QuestTrail';
+import { setSoundPack } from './sound';
 import StagePrompts from './StagePrompts';
 import WrapUp from './WrapUp';
 import { useClientJourney } from './useClientJourney';
@@ -20,8 +23,8 @@ import { useMilestones } from './useMilestones';
 /**
  * /journey — the client's pro bono quest (#90).
  *
- * Top to bottom: a parallax hero, what is happening now (with the DSSG contact), the quest
- * trail the client explores by scrolling, then learn-while-you-wait prompts, the project
+ * Top to bottom: a parallax hero, what is happening now (with the DSSG contact), the journey
+ * map the client explores by scrolling (neon subway by default, or the space voyage: #91), then learn-while-you-wait prompts, the project
  * brief and the Prompt Library. Stages DSSG completed since the last visit are celebrated
  * once. A redirected or declined application shows the decision panel instead of the
  * trail. When every stage is done, the wrap-up appears.
@@ -36,6 +39,13 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
   const quests = useJourneyQuests(userId);
   const { celebrate, node: celebration } = useCelebration();
   useMilestones(userId, steps, !loading, celebrate);
+  const reduceMotion = useReducedMotion();
+  const [theme, setTheme] = useState<MapTheme>(() => loadMapTheme(userId));
+  useEffect(() => setSoundPack(theme), [theme]);
+  const changeTheme = (next: MapTheme) => {
+    setTheme(next);
+    saveMapTheme(userId, next);
+  };
 
   if (loading) return <div className="h-screen flex items-center justify-center">Loading your journey...</div>;
 
@@ -53,6 +63,8 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
             stageNumber={closed ? null : stageNumber}
             stageCount={steps.length}
             currentTitle={current?.title ?? null}
+            theme={theme}
+            onThemeChange={changeTheme}
           />
 
           {error && <p className="text-red-600 text-sm font-bold bg-red-50 p-4 rounded-xl border border-red-100">{error}</p>}
@@ -69,7 +81,10 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
           ) : (
             <>
               <HappeningNow step={current} checked={quests.checked} status={status} />
-              <QuestTrail steps={steps} checked={quests.checked} />
+              {/* Switching map style cross-fades the map; with reduce motion it swaps at once. */}
+              <motion.div key={theme} initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+                <QuestTrail steps={steps} checked={quests.checked} theme={theme} />
+              </motion.div>
               {complete && <WrapUp engagements={engagements} />}
               {current && <StagePrompts stepId={current.id} />}
             </>

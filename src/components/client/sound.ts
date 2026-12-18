@@ -58,10 +58,33 @@ const PATTERNS: Record<JourneySound, [freq: number, at: number, length: number][
   finale: [[523.3, 0, 0.25], [659.3, 0.12, 0.25], [784, 0.24, 0.25], [1046.5, 0.36, 0.5], [784, 0.62, 1.2], [1046.5, 0.62, 1.2], [1318.5, 0.62, 1.2]],
 };
 
+/**
+ * Each map theme has its own sound pack (#91): the subway plays 8-bit square-wave chimes
+ * (its quest sound is a two-note door chime), the space voyage plays soft sine tones (its
+ * quest sound is a sonar ping). The page sets the pack when the theme changes.
+ */
+export type SoundPack = 'subway' | 'space';
+
+let pack: SoundPack = 'subway';
+
+export function setSoundPack(next: SoundPack) {
+  pack = next;
+}
+
+const PACK_QUEST: Record<SoundPack, [freq: number, at: number, length: number][]> = {
+  subway: [[659.3, 0, 0.2], [523.3, 0.16, 0.34]],
+  space: [[1568, 0, 0.9], [1568, 0.32, 0.5]],
+};
+
 export function playSound(kind: JourneySound) {
   if (!soundEnabled()) return;
   const ac = audio();
   if (!ac) return;
   const t0 = ac.currentTime + 0.02;
-  for (const [freq, at, length] of PATTERNS[kind]) tone(ac, freq, t0 + at, length, kind === 'quest' ? 0.1 : 0.12, 'triangle');
+  const notes = kind === 'quest' ? PACK_QUEST[pack] : PATTERNS[kind];
+  // Square waves are much louder than sines at the same gain.
+  const type: OscillatorType = pack === 'subway' ? 'square' : 'sine';
+  const gain = pack === 'subway' ? 0.045 : kind === 'quest' ? 0.09 : 0.12;
+  const stretch = pack === 'space' ? 1.4 : 1;
+  for (const [freq, at, length] of notes) tone(ac, freq, t0 + at, length * stretch, gain, type);
 }

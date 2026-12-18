@@ -13,8 +13,17 @@ export interface TrailLayout {
   xs: readonly [number, number];
 }
 
+/** Space voyage: a winding orbit; on desktop the planets alternate sides. */
 export const DESKTOP_LAYOUT: TrailLayout = { rowHeight: 250, xs: [0.3, 0.7] };
 export const MOBILE_LAYOUT: TrailLayout = { rowHeight: 270, xs: [0.09, 0.17] };
+/** Neon subway (#91): one straight line down the left, stations to its right. */
+export const SUBWAY_DESKTOP_LAYOUT: TrailLayout = { rowHeight: 200, xs: [0.07, 0.07] };
+export const SUBWAY_MOBILE_LAYOUT: TrailLayout = { rowHeight: 230, xs: [0.1, 0.1] };
+
+export function layoutFor(theme: 'subway' | 'space', desktop: boolean): TrailLayout {
+  if (theme === 'subway') return desktop ? SUBWAY_DESKTOP_LAYOUT : SUBWAY_MOBILE_LAYOUT;
+  return desktop ? DESKTOP_LAYOUT : MOBILE_LAYOUT;
+}
 
 export interface Point {
   x: number;
