@@ -57,12 +57,6 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
               <NavLink to="/dashboard" className="nav-link" onClick={closeMenu}>
                 Overview
               </NavLink>
-              {/* Staff validate 501(c)(3) status in Admin Review, not through the applicant gate. */}
-              {!isAdmin && (
-                <NavLink to="/onboarding" className="nav-link" onClick={closeMenu}>
-                  501(c)(3) Intake
-                </NavLink>
-              )}
               {isAdmin && (
                 <NavLink to="/admin" className="nav-link" onClick={closeMenu}>
                   Admin Review
@@ -75,9 +69,6 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
               )}
               <NavLink to="/learn" className="nav-link" onClick={closeMenu}>
                 Prompt Library
-              </NavLink>
-              <NavLink to="/apply" className="nav-link" onClick={closeMenu}>
-                Apply
               </NavLink>
 
               <span className="nav-divider" aria-hidden="true" />
@@ -111,9 +102,6 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
             </>
           ) : (
             <>
-              <NavLink to="/apply" className="nav-link" onClick={closeMenu}>
-                Apply
-              </NavLink>
               <Link to="/login" className="nav-link button-nav" onClick={closeMenu}>
                 Client Access
               </Link>

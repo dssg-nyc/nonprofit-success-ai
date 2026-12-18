@@ -2,14 +2,15 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle, ChevronLeft } from 'lucide-react';
 import { clientStepPagePath, stepIdFromSlug } from '../../lib/clientJourney';
 import { useClientJourney } from './useClientJourney';
+import { useJourneyQuests } from './useJourneyQuests';
+import ReadinessQuests from './ReadinessQuests';
+import StagePrompts from './StagePrompts';
+import { useCelebration } from './useCelebration';
 
 /**
  * /journey/:stepSlug — one journey step, as its own page.
  *
- * Only the five engagement steps live here. The three onboarding steps
- * already had pages before the journey existed (/login, /onboarding,
- * /apply); their slugs resolve to null and bounce back to the map, whose
- * rows link straight to those pages instead.
+ * Every step lives here; an unknown slug bounces back to the map.
  *
  * This page is the step's home: what it is, what the client does, what DSSG
  * does, when it's complete, and the client's live state for the stage. The
@@ -17,10 +18,12 @@ import { useClientJourney } from './useClientJourney';
  * lives — the business portal (/business/:id) — and this page links to it
  * rather than duplicating it.
  */
-export default function ClientJourneyStepPage() {
+export default function ClientJourneyStepPage({ userId }: { userId: string }) {
   const { stepSlug } = useParams();
   const stepId = stepSlug ? stepIdFromSlug(stepSlug) : null;
   const { business, engagements, steps, loading, error } = useClientJourney();
+  const quests = useJourneyQuests(userId);
+  const { celebrate, node: celebration } = useCelebration();
 
   if (!stepId) return <Navigate to="/journey" replace />;
   if (loading) return <div className="h-screen flex items-center justify-center">Loading this step...</div>;
@@ -87,6 +90,10 @@ export default function ClientJourneyStepPage() {
             </p>
           </section>
         </div>
+
+        <ReadinessQuests step={step} checked={quests.checked} onToggle={quests.toggle} celebrate={celebrate} error={quests.error} />
+
+        {step.status !== 'completed' && <StagePrompts stepId={step.id} />}
 
         {/* Live state for this stage, from the client's own engagement rows. */}
         <section className="bg-white border border-slate-200 rounded-2xl p-5" aria-label="Your status for this step">
@@ -155,6 +162,7 @@ export default function ClientJourneyStepPage() {
           )}
         </nav>
       </div>
+      {celebration}
     </div>
   );
 }

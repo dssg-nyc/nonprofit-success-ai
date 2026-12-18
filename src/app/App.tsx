@@ -11,19 +11,17 @@ import Dashboard from "../components/dashboard/Dashboard";
 import BusinessPortal from "../components/business/BusinessPortal";
 import ClientJourneyPage from "../components/client/ClientJourneyPage";
 import ClientJourneyStepPage from "../components/client/ClientJourneyStepPage";
+import ProjectBrief from "../components/client/ProjectBrief";
 import LearnHub from "../components/learn/LearnHub";
 import LessonPage from "../components/learn/LessonPage";
 import PromptLibrary from "../components/learn/PromptLibrary";
 import MembershipGate from "../components/learn/membership/MembershipGate";
 import CertificatePage from "../components/learn/CertificatePage";
 import ImpactPage from "../components/learn/ImpactPage";
-import ScoutIntakeForm from "../components/scout/ScoutIntakeForm";
 import AdminReview from "../components/admin/AdminReview";
 import ArchitectAssessment from "../components/architect/ArchitectAssessment";
 import ArchitectPlan from "../components/architect/ArchitectPlan";
 import OngoingProjects from "../components/architect/OngoingProjects";
-import FirstTimeIntakeGate from "../components/onboarding/FirstTimeIntakeGate";
-import NonprofitValidationGate from "../components/onboarding/NonprofitValidationGate";
 import SiteHeader from "../components/layout/SiteHeader";
 import SiteFooter from "../components/layout/SiteFooter";
 
@@ -113,8 +111,6 @@ export default function App() {
                 !user ? (
                   <Navigate to="/login" />
                 ) : isAdmin ? (
-                  // Staff are not applicants: the 501(c)(3) check is the IRS registry block on
-                  // each application in Admin Review, filed server-side with the Scout intake.
                   <Dashboard />
                 ) : (
                   // The portfolio overview is a staff screen. A client's home is its journey.
@@ -130,9 +126,7 @@ export default function App() {
                 ) : isAdmin ? (
                   <ClientJourneyPage userId={user.uid} />
                 ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <ClientJourneyPage userId={user.uid} />
-                  </FirstTimeIntakeGate>
+                  <ClientJourneyPage userId={user.uid} />
                 )
               }
             />
@@ -145,9 +139,7 @@ export default function App() {
                 ) : isAdmin ? (
                   <PromptLibrary />
                 ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <PromptLibrary />
-                  </FirstTimeIntakeGate>
+                  <PromptLibrary />
                 )
               }
             />
@@ -160,9 +152,7 @@ export default function App() {
                 ) : isAdmin ? (
                   <LearnHub userId={user.uid} isStaff />
                 ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <LearnHub userId={user.uid} />
-                  </FirstTimeIntakeGate>
+                  <LearnHub userId={user.uid} />
                 )
               }
             />
@@ -180,9 +170,7 @@ export default function App() {
                 ) : isAdmin ? (
                   <MembershipGate userId={user.uid} isStaff><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
                 ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <MembershipGate userId={user.uid}><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
-                  </FirstTimeIntakeGate>
+                  <MembershipGate userId={user.uid}><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
                 )
               }
             />
@@ -194,37 +182,25 @@ export default function App() {
                 ) : isAdmin ? (
                   <MembershipGate userId={user.uid} isStaff><LessonPage userId={user.uid} /></MembershipGate>
                 ) : (
-                  <FirstTimeIntakeGate user={user}>
-                    <MembershipGate userId={user.uid}><LessonPage userId={user.uid} /></MembershipGate>
-                  </FirstTimeIntakeGate>
+                  <MembershipGate userId={user.uid}><LessonPage userId={user.uid} /></MembershipGate>
                 )
               }
+            />
+            <Route
+              path="/journey/brief"
+              element={user ? <ProjectBrief userId={user.uid} /> : <Navigate to="/login" />}
             />
             <Route
               path="/journey/:stepSlug"
               element={
                 user ? (
-                  <ClientJourneyStepPage />
+                  <ClientJourneyStepPage userId={user.uid} />
                 ) : (
                   <Navigate to="/login" />
                 )
               }
             />
-            <Route
-              path="/onboarding"
-              element={
-                user ? (
-                  <NonprofitValidationGate
-                    user={user}
-                    onComplete={() => {
-                      window.location.href = home;
-                    }}
-                  />
-                ) : (
-                  <Navigate to="/login" />
-                )
-              }
-            />
+            <Route path="/onboarding" element={<Navigate to="/journey" replace />} />
             <Route
               path="/business/:id"
               element={
@@ -235,10 +211,7 @@ export default function App() {
                 )
               }
             />
-            <Route
-              path="/apply"
-              element={<ScoutIntakeForm />}
-            />
+            <Route path="/apply" element={<Navigate to="/journey" replace />} />
             <Route
               path="/admin/:section?"
               element={
@@ -249,9 +222,8 @@ export default function App() {
                 )
               }
             />
-            {/* Pre-2026-10-13 bookmarks: the two Scout screens are now tabs of Admin Review. */}
-            <Route path="/scout/review" element={<Navigate to="/admin/applications" replace />} />
-            <Route path="/scout/decisions" element={<Navigate to="/admin/applications" replace />} />
+            <Route path="/scout/review" element={<Navigate to="/admin" replace />} />
+            <Route path="/scout/decisions" element={<Navigate to="/admin" replace />} />
             <Route
               path="/projects"
               element={user && isAdmin ? <OngoingProjects /> : <Navigate to={user ? "/dashboard" : "/login"} />}

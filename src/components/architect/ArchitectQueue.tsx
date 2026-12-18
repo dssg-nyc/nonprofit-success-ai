@@ -8,8 +8,8 @@ import { deriveCurrentStage } from '../../lib/lifecycle';
 import { suggestCsaAnswers } from '../../agents/architect/suggest';
 import { ScoutIntake, Engagement, EngagementStage } from '../../types';
 import { DraftingCompass, CalendarRange, ArrowRight, Search } from 'lucide-react';
-import { Badge } from '../scout/IntakeCard';
-import { relativeTime } from '../scout/review';
+import { Badge } from './ui';
+import { relativeTime } from './time';
 
 /**
  * Every partner Scout approved, by name, with where its assessment stands — so an admin or

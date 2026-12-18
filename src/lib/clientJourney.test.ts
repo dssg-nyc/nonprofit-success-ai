@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildClientJourney, clientStepPagePath, nextClientStep, stepIdFromSlug, type ClientJourneyContext } from './clientJourney.js';
+import { CLIENT_JOURNEY_STEPS, buildClientJourney, clientStepPagePath, nextClientStep, stepIdFromSlug, type ClientJourneyContext } from './clientJourney.js';
 
 const base: ClientJourneyContext = {
-  hasAccount: false,
-  nonprofitValidated: false,
   applicationApproved: false,
   engagements: [],
   salesforceLinked: false,
@@ -13,25 +11,23 @@ const statusOf = (ctx: ClientJourneyContext, id: string) =>
   buildClientJourney(ctx).find((s) => s.id === id)?.status;
 
 describe('buildClientJourney', () => {
-  it('starts a brand-new client at account creation, with hackathon_ready last and upcoming', () => {
+  it('starts a new client at Application & review, with hackathon_ready last and upcoming (#88)', () => {
     const steps = buildClientJourney(base);
-    expect(steps[0]).toMatchObject({ id: 'account_created', status: 'current' });
+    expect(steps[0]).toMatchObject({ id: 'application_approved', status: 'current' });
+    expect(steps).toHaveLength(6);
     expect(steps[steps.length - 1]).toMatchObject({ id: 'hackathon_ready', status: 'upcoming' });
-    expect(nextClientStep(steps)?.id).toBe('account_created');
+    expect(nextClientStep(steps)?.id).toBe('application_approved');
   });
 
-  it('walks the onboarding steps in order', () => {
-    const ctx = { ...base, hasAccount: true };
-    expect(statusOf(ctx, 'account_created')).toBe('completed');
-    expect(statusOf(ctx, 'nonprofit_validated')).toBe('current');
-    expect(statusOf({ ...ctx, nonprofitValidated: true }, 'application_approved')).toBe('current');
+  it('has no account or validation steps', () => {
+    const ids = buildClientJourney(base).map((s) => s.id as string);
+    expect(ids).not.toContain('account_created');
+    expect(ids).not.toContain('nonprofit_validated');
   });
 
   it('mirrors engagement stages and makes the in-progress stage current', () => {
     const ctx: ClientJourneyContext = {
       ...base,
-      hasAccount: true,
-      nonprofitValidated: true,
       applicationApproved: true,
       engagements: [
         { stage: 'initial_meeting', status: 'completed' },
@@ -46,8 +42,6 @@ describe('buildClientJourney', () => {
   it('ends at hackathon_ready: completing it completes the journey', () => {
     const ctx: ClientJourneyContext = {
       ...base,
-      hasAccount: true,
-      nonprofitValidated: true,
       applicationApproved: true,
       engagements: [
         { stage: 'initial_meeting', status: 'completed' },
@@ -66,8 +60,6 @@ describe('buildClientJourney', () => {
   it('has no membership step at all, even if a membership stage row exists', () => {
     const ctx: ClientJourneyContext = {
       ...base,
-      hasAccount: true,
-      nonprofitValidated: true,
       applicationApproved: true,
       engagements: [{ stage: 'membership', status: 'in_progress' }],
     };
@@ -79,12 +71,9 @@ describe('buildClientJourney', () => {
 });
 
 describe('step pages', () => {
-  it('reuses the pre-existing pages for the onboarding steps', () => {
+  it('gives Application & review a /journey page (#89)', () => {
     const steps = buildClientJourney(base);
-    const pathOf = (id: string) => clientStepPagePath(steps.find((s) => s.id === id)!);
-    expect(pathOf('account_created')).toBe('/login');
-    expect(pathOf('nonprofit_validated')).toBe('/onboarding');
-    expect(pathOf('application_approved')).toBe('/apply');
+    expect(clientStepPagePath(steps.find((s) => s.id === 'application_approved')!)).toBe('/journey/application-approved');
   });
 
   it('gives every engagement step its own /journey page', () => {
@@ -97,11 +86,29 @@ describe('step pages', () => {
     expect(pathOf('hackathon_ready')).toBe('/journey/hackathon-ready');
   });
 
-  it('resolves step-page slugs back to engagement steps only', () => {
+  it('resolves step-page slugs back to steps', () => {
+    expect(stepIdFromSlug('application-approved')).toBe('application_approved');
     expect(stepIdFromSlug('budget-check')).toBe('budget_check');
     expect(stepIdFromSlug('hackathon-ready')).toBe('hackathon_ready');
     expect(stepIdFromSlug('account-created')).toBeNull();
     expect(stepIdFromSlug('nonprofit-validated')).toBeNull();
     expect(stepIdFromSlug('nope')).toBeNull();
+  });
+});
+
+describe('waiting copy (#87)', () => {
+  it('tells the client what is happening, how long, and who is next at every step', () => {
+    for (const step of CLIENT_JOURNEY_STEPS) {
+      expect(step.happeningNow.length).toBeGreaterThan(0);
+      expect(step.typicalWait.length).toBeGreaterThan(0);
+      expect(step.nextHuman.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('uses outcome-based titles for the engagement steps, not internal stage names', () => {
+    const titles = CLIENT_JOURNEY_STEPS.filter((s) => s.engagementStage).map((s) => s.title);
+    expect(titles).not.toContain('Budget Check');
+    expect(titles).not.toContain('Data Ethics Committee');
+    expect(titles.at(-1)).toBe('Ready to build');
   });
 });

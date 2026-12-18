@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=JetBrains+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@600;800&family=VT323&display=swap");
 @import "tailwindcss";
 
 /*
@@ -11,6 +11,9 @@
   --font-display: "Playfair Display", Georgia, serif;
   --font-serif: "Playfair Display", serif;
   --font-mono: "JetBrains Mono", monospace;
+  /* Journey map (#91): the neon, 80s-arcade look. */
+  --font-arcade: "Orbitron", "Inter", sans-serif;
+  --font-pixel: "VT323", "JetBrains Mono", monospace;
 
   --color-dssg-blue: #002D72;
   --color-dssg-blue-light: #0056B3;
@@ -19,6 +22,14 @@
   --color-dssg-dark: #0f172a;
   --color-bg-base: #F3ECDD;
   --color-border-mute: #E5DCC8;
+  /* Journey map neon palette (#91): Data Diplomats colours, lifted to glow on navy. */
+  --color-neon-night: #00122E;
+  --color-neon-panel: #001A44;
+  --color-neon-dim: #1E4A8F;
+  --color-neon-green: #4FBF8B;
+  --color-neon-blue: #4C9BFF;
+  --color-neon-sand: #F9B27A;
+  --color-neon-ink: #C7D4EA;
 
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
