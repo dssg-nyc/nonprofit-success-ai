@@ -1,14 +1,12 @@
 import React from 'react';
 import { NavLink, Navigate, useParams } from 'react-router-dom';
-import { ShieldCheck, ClipboardList, DraftingCompass } from 'lucide-react';
-import ScoutReviewQueue from '../scout/ScoutReviewQueue';
+import { ShieldCheck, DraftingCompass } from 'lucide-react';
 import ArchitectQueue from '../architect/ArchitectQueue';
 
 /**
  * The one admin surface: each agent's suggestions, lined up for a human decision.
  *
- *   /admin/applications — Scout. Pending · Needs info · Approved · Declined.
- *   /admin/assessments  — Architect. Every approved partner by name, with the drafted
+ *   /admin/assessments — Architect. Every approved partner by name, with the drafted
  *                         Current-State Assessment waiting for confirmation.
  *
  * Who sees it is decided in App.tsx (admins today). Clients never reach this route; their
@@ -16,7 +14,6 @@ import ArchitectQueue from '../architect/ArchitectQueue';
  */
 
 const SECTIONS = [
-  { key: 'applications', label: 'Applications', icon: ClipboardList, agent: 'Scout' },
   { key: 'assessments', label: 'Assessments', icon: DraftingCompass, agent: 'Architect' },
 ] as const;
 
@@ -26,7 +23,7 @@ const isSection = (s: string | undefined): s is Section => SECTIONS.some(x => x.
 
 export default function AdminReview() {
   const { section } = useParams();
-  if (!isSection(section)) return <Navigate to="/admin/applications" replace />;
+  if (!isSection(section)) return <Navigate to="/admin/assessments" replace />;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -58,7 +55,7 @@ export default function AdminReview() {
         </div>
       </div>
 
-      {section === 'applications' ? <ScoutReviewQueue /> : <ArchitectQueue />}
+      <ArchitectQueue />
     </div>
   );
 }

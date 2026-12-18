@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { supabase, signInWithGoogle, requestPasswordReset } from '../../lib/supabase';
 import { takeLoginNotice, type LoginIntent } from '../../lib/loginIntent';
 import { motion } from 'motion/react';
-import { Mail, Lock, Compass } from 'lucide-react';
+import { Mail, Lock } from 'lucide-react';
 import { GoogleLogo } from './GoogleLogo';
 
 const TABS: { id: LoginIntent; label: string }[] = [
@@ -12,7 +11,6 @@ const TABS: { id: LoginIntent; label: string }[] = [
 ];
 
 export default function Login() {
-  const navigate = useNavigate();
   const [tab, setTab] = useState<LoginIntent>('nonprofit');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -143,15 +141,6 @@ export default function Login() {
 
           {!isDiplomat && (
             <>
-              <button
-                onClick={() => navigate('/apply')}
-                type="button"
-                className="w-full py-3 px-4 bg-dssg-orange text-white rounded-xl font-bold hover:bg-dssg-orange-light transition-all flex items-center justify-center gap-3 shadow-lg shadow-orange-900/10"
-              >
-                <Compass size={18} />
-                Get Started with First Time Applicant Survey
-              </button>
-
               <div className="relative py-4">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-slate-100"></div>

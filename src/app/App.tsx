@@ -17,7 +17,6 @@ import PromptLibrary from "../components/learn/PromptLibrary";
 import MembershipGate from "../components/learn/membership/MembershipGate";
 import CertificatePage from "../components/learn/CertificatePage";
 import ImpactPage from "../components/learn/ImpactPage";
-import ScoutIntakeForm from "../components/scout/ScoutIntakeForm";
 import AdminReview from "../components/admin/AdminReview";
 import ArchitectAssessment from "../components/architect/ArchitectAssessment";
 import ArchitectPlan from "../components/architect/ArchitectPlan";
@@ -111,8 +110,6 @@ export default function App() {
                 !user ? (
                   <Navigate to="/login" />
                 ) : isAdmin ? (
-                  // Staff are not applicants: the 501(c)(3) check is the IRS registry block on
-                  // each application in Admin Review, filed server-side with the Scout intake.
                   <Dashboard />
                 ) : (
                   // The portfolio overview is a staff screen. A client's home is its journey.
@@ -209,10 +206,7 @@ export default function App() {
                 )
               }
             />
-            <Route
-              path="/apply"
-              element={<ScoutIntakeForm />}
-            />
+            <Route path="/apply" element={<Navigate to="/journey" replace />} />
             <Route
               path="/admin/:section?"
               element={
@@ -223,9 +217,8 @@ export default function App() {
                 )
               }
             />
-            {/* Pre-2026-10-13 bookmarks: the two Scout screens are now tabs of Admin Review. */}
-            <Route path="/scout/review" element={<Navigate to="/admin/applications" replace />} />
-            <Route path="/scout/decisions" element={<Navigate to="/admin/applications" replace />} />
+            <Route path="/scout/review" element={<Navigate to="/admin" replace />} />
+            <Route path="/scout/decisions" element={<Navigate to="/admin" replace />} />
             <Route
               path="/projects"
               element={user && isAdmin ? <OngoingProjects /> : <Navigate to={user ? "/dashboard" : "/login"} />}

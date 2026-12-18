@@ -71,9 +71,9 @@ describe('buildClientJourney', () => {
 });
 
 describe('step pages', () => {
-  it('links Application & review to its pre-existing page', () => {
+  it('gives Application & review a /journey page (#89)', () => {
     const steps = buildClientJourney(base);
-    expect(clientStepPagePath(steps.find((s) => s.id === 'application_approved')!)).toBe('/apply');
+    expect(clientStepPagePath(steps.find((s) => s.id === 'application_approved')!)).toBe('/journey/application-approved');
   });
 
   it('gives every engagement step its own /journey page', () => {
@@ -86,7 +86,8 @@ describe('step pages', () => {
     expect(pathOf('hackathon_ready')).toBe('/journey/hackathon-ready');
   });
 
-  it('resolves step-page slugs back to engagement steps only', () => {
+  it('resolves step-page slugs back to steps', () => {
+    expect(stepIdFromSlug('application-approved')).toBe('application_approved');
     expect(stepIdFromSlug('budget-check')).toBe('budget_check');
     expect(stepIdFromSlug('hackathon-ready')).toBe('hackathon_ready');
     expect(stepIdFromSlug('account-created')).toBeNull();

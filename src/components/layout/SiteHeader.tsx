@@ -70,9 +70,6 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
               <NavLink to="/learn" className="nav-link" onClick={closeMenu}>
                 Prompt Library
               </NavLink>
-              <NavLink to="/apply" className="nav-link" onClick={closeMenu}>
-                Apply
-              </NavLink>
 
               <span className="nav-divider" aria-hidden="true" />
 
@@ -105,9 +102,6 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
             </>
           ) : (
             <>
-              <NavLink to="/apply" className="nav-link" onClick={closeMenu}>
-                Apply
-              </NavLink>
               <Link to="/login" className="nav-link button-nav" onClick={closeMenu}>
                 Client Access
               </Link>

@@ -70,7 +70,7 @@ export default function OngoingProjects() {
           <p className="text-slate-500 mt-2 max-w-sm mx-auto">
             Once an organization completes Architect assessment and receives a charter and 90-day plan, it'll show up here.
           </p>
-          <button onClick={() => navigate('/scout/review')} className="mt-8 btn-primary">
+          <button onClick={() => navigate('/admin')} className="mt-8 btn-primary">
             Go to Review Queue
           </button>
         </div>

@@ -14,10 +14,8 @@ import { useLearning } from '../learn/useLearning';
  *
  * It answers, in one place: which door am I in, where am I in the journey
  * from first meeting to Hackathon Ready, and where do I go for each step.
- * Every step on the map links to that step's own page: steps that already
- * had one (/apply) link there; the five engagement
- * steps link to their dedicated /journey/<step> pages. Nothing expands
- * in place on this page.
+ * Every step on the map links to its own /journey/<step> page. Nothing
+ * expands in place on this page.
  *
  * The two doors, kept visibly separate:
  * - THIS page is the nonprofit client door ("For Nonprofits"). Clients sign
@@ -73,9 +71,8 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
 
         {!business && !error && (
           <p className="text-sm text-slate-600 bg-white border border-slate-200 rounded-2xl p-4 leading-relaxed">
-            No organization is linked to your account yet. If you have applied, DSSG links your application to
-            this account during review. If not, start with the{' '}
-            <Link to="/apply" className="font-bold text-dssg-blue hover:underline">application</Link>.
+            No organization is linked to your account yet. If you have applied on the DSSG website, DSSG links
+            your application to this account during review.
           </p>
         )}
 

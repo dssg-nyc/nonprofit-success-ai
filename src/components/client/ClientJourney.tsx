@@ -5,9 +5,7 @@ import { clientStepPagePath } from '../../lib/clientJourney';
 
 /**
  * The journey map (overview). Every step is a link to that step's own page —
- * nothing expands in place here. Steps that already had a page before the
- * journey (/apply) link straight to it; the engagement
- * steps link to their dedicated /journey/<step> pages.
+ * nothing expands in place here.
  */
 export default function ClientJourney({ steps }: { steps: ClientJourneyStepState[] }) {
   const doneCount = steps.filter((s) => s.status === 'completed').length;

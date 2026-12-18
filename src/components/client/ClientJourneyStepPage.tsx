@@ -8,9 +8,7 @@ import ReadinessQuests from './ReadinessQuests';
 /**
  * /journey/:stepSlug — one journey step, as its own page.
  *
- * Only the five engagement steps live here. Application & review already
- * had its page (/apply); other slugs resolve to null and bounce back to
- * the map.
+ * Every step lives here; an unknown slug bounces back to the map.
  *
  * This page is the step's home: what it is, what the client does, what DSSG
  * does, when it's complete, and the client's live state for the stage. The

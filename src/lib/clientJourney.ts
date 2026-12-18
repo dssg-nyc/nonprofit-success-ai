@@ -16,7 +16,7 @@ import { deriveCurrentStage } from './lifecycle.js';
  * DSSG website and the applicant is invited by email to make an account, so
  * account creation and nonprofit validation are not client steps.
  *
- * Shape: one onboarding step (Application & review) before an Engagement exists, then the
+ * Shape: Application & review (before an Engagement exists), then the
  * five Engagement stages from `lifecycle.ts` that make up the pro bono
  * journey proper. The journey ENDS at hackathon_ready: the lifecycle's
  * `membership` stage is staff-side bookkeeping after the journey and is
@@ -45,9 +45,7 @@ export interface ClientJourneyStep {
   dssgAction: string;
   /** The step is done when this is true. */
   exitCriteria: string;
-  /** Where the client acts, when the step has a screen today. */
-  href?: string;
-  /** The engagement stage this step mirrors, for the six lifecycle steps. */
+  /** The engagement stage this step mirrors, for the five engagement steps. */
   engagementStage?: EngagementStage;
   /** While this is the current step: what is going on right now (#87). */
   happeningNow: string;
@@ -87,20 +85,17 @@ export interface ClientJourneyContext {
   salesforceLinked: boolean;
 }
 
-const ONBOARDING_STEPS: readonly ClientJourneyStep[] = [
-  {
+const APPLICATION_STEP: ClientJourneyStep = {
     id: 'application_approved',
     title: 'Application & review',
-    summary: 'Tell us the problem you want help with; DSSG reviews every first-time application by hand.',
-    clientAction: 'Complete the first-time applicant survey and answer any follow-up questions.',
-    dssgAction: 'Scout triages the application and a DSSG reviewer approves, redirects, or declines it.',
+    summary: 'You applied on the DSSG website; DSSG reviews every first-time application by hand.',
+    clientAction: 'Answer any follow-up questions from DSSG by email.',
+    dssgAction: 'A DSSG reviewer reads your application and approves, redirects, or declines it.',
     exitCriteria: 'Your application is approved and your first meeting with DSSG is being scheduled.',
     happeningNow: 'A DSSG reviewer reads every first-time application by hand.',
     typicalWait: 'Usually 1–2 weeks after you apply',
     nextHuman: 'A DSSG reviewer',
-    href: '/apply',
-  },
-];
+};
 
 const ENGAGEMENT_STEP_COPY: Record<EngagementStage, Omit<ClientJourneyStep, 'id' | 'engagementStage'>> = {
   initial_meeting: {
@@ -193,7 +188,7 @@ const ENGAGEMENT_STEP_COPY: Record<EngagementStage, Omit<ClientJourneyStep, 'id'
 
 /** The full ordered map, before any client state is applied. */
 export const CLIENT_JOURNEY_STEPS: readonly ClientJourneyStep[] = [
-  ...ONBOARDING_STEPS,
+  APPLICATION_STEP,
   ...(['initial_meeting', 'budget_check', 'data_ethics_committee', 'scoping', 'hackathon_ready'] as const).map(
     (stage): ClientJourneyStep => ({ id: stage, engagementStage: stage, ...ENGAGEMENT_STEP_COPY[stage] }),
   ),
@@ -243,25 +238,13 @@ export function nextClientStep(steps: readonly ClientJourneyStepState[]): Client
 }
 
 
-/**
- * Where a step lives as a page. Steps that already had a page before the
- * journey existed keep it — the journey links there and does not rebuild it:
- * application_approved → /apply (their `href`). The five engagement steps
- * had no page of their own (only in-page panels inside /business/:id), so
- * each gets a dedicated journey page: /journey/<step-slug>.
- */
-export function clientStepPagePath(step: Pick<ClientJourneyStep, 'id' | 'href'>): string {
-  if (step.href) return step.href;
+/** Every step has its own page: /journey/<step-slug>. */
+export function clientStepPagePath(step: Pick<ClientJourneyStep, 'id'>): string {
   return `/journey/${step.id.replaceAll('_', '-')}`;
 }
 
-/**
- * Resolve a /journey/:stepSlug back to a step, or null. Only engagement
- * steps have journey step pages; onboarding slugs return null (those steps
- * live on their pre-existing pages).
- */
+/** Resolve a /journey/:stepSlug back to a step id, or null. */
 export function stepIdFromSlug(slug: string): ClientJourneyStepId | null {
   const candidate = slug.replaceAll('-', '_');
-  const step = CLIENT_JOURNEY_STEPS.find((s) => s.id === candidate && !s.href);
-  return step ? step.id : null;
+  return CLIENT_JOURNEY_STEPS.find((s) => s.id === candidate)?.id ?? null;
 }
