@@ -91,7 +91,7 @@ describe("draftChronicleWithModel", () => {
     expect(draft.successFactors).toEqual(MODEL_STORY.successFactors);
     expect(draft.failureFactors).toEqual(MODEL_STORY.failureFactors);
     expect(gateway.requests[0].prompt).toContain("success factors");
-    expect(CHRONICLE_DRAFT_PROMPT_VERSION).toBe("chronicle-draft-0.07");
+    expect(CHRONICLE_DRAFT_PROMPT_VERSION).toBe("chronicle-draft-0.08");
   });
 
   it("tells the model the record's status and forbids 'began' on a thin record (0.07)", async () => {
@@ -143,6 +143,27 @@ describe("draftChronicleWithModel", () => {
     expect(draft.outcomes).toEqual([]);
     expect(gateway.requests[0].prompt).not.toMatch(/list of outcomes/i);
     expect(gateway.requests[0].prompt).toContain("do not");
+  });
+
+  it("stamps outcomes from achievedOutcomes in code, drops restated criteria, and lists them in the partner block (D46)", async () => {
+    gateway.respond = async () => ({ ...MODEL_STORY, outcomes: ["Reduced reporting time by 40%"] });
+
+    const { draft } = await draftChronicleWithModel({
+      ...READY,
+      achievedOutcomes: ["Dashboard live", "Report outcomes to funders"],
+    });
+
+    expect(draft.outcomes).toEqual(["Dashboard live"]);
+    const prompt = gateway.requests[0].prompt;
+    expect(prompt).toContain("Achieved outcomes: Dashboard live");
+    expect(prompt.indexOf("Achieved outcomes:")).toBeGreaterThan(prompt.indexOf("--- partner-supplied data"));
+    expect(prompt.indexOf("Achieved outcomes:")).toBeLessThan(prompt.indexOf("--- end partner-supplied data"));
+  });
+
+  it("omits the Achieved outcomes field when the record has none (D46)", async () => {
+    gateway.respond = async () => MODEL_STORY;
+    await draftChronicleWithModel(READY);
+    expect(gateway.requests[0].prompt).not.toContain("Achieved outcomes:");
   });
 
   it("propagates GatewayError rather than fabricating a story", async () => {

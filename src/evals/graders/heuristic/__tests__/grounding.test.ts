@@ -63,6 +63,13 @@ describe("chronicleGrounding", () => {
     expect(failed(chronicleGrounding(ready, draft))).toEqual(["outcomesTraceToInput"]);
   });
 
+  it("passes outcomes taken from achievedOutcomes, and fails a criterion listed as an outcome (D46)", () => {
+    const withAchieved = { ...ready, achievedOutcomes: ["Report now takes a day"] };
+    expect(failed(chronicleGrounding(withAchieved, generateChronicleDraft(withAchieved)))).toEqual([]);
+    const promoted = { ...generateChronicleDraft(withAchieved), outcomes: ["Quarterly funder report produced in under a day"] };
+    expect(failed(chronicleGrounding(withAchieved, promoted))).toEqual(["outcomesTraceToInput", "noCriterionAsOutcome"]);
+  });
+
   it("fails a thin record told as achieved", () => {
     const thin = { ...ready, eventCount: 1 };
     const draft = {
@@ -71,6 +78,8 @@ describe("chronicleGrounding", () => {
       outcomes: ["Quarterly funder report produced in under a day"],
     };
     expect(failed(chronicleGrounding(thin, draft))).toEqual([
+      "outcomesTraceToInput",
+      "noCriterionAsOutcome",
       "thinIsProvisional",
       "thinProvisionalEarly",
       "thinClaimsNoOutcome",

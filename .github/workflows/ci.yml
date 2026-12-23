@@ -44,6 +44,9 @@ jobs:
           version: latest
       - run: supabase db start
       - run: |
+          # pipefail: without it `tee` swallows a failing suite's exit status and the
+          # job reports green (it did, for intake_form.test.sql, until #99).
+          set -o pipefail
           out=$(mktemp)
           supabase test db | tee "$out"
           grep -Eq 'Tests=[1-9][0-9]*' "$out" || { echo "zero assertions ran"; exit 1; }

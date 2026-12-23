@@ -33,14 +33,20 @@ vi.mock('@supabase/supabase-js', () => ({
           query.filters.push([col, value]);
           return builder;
         },
+        order: () => builder,
         limit: () => builder,
         maybeSingle: async () => {
           const isStage = query.filters.some(([c, v]) => c === 'stage' && v === 'membership');
           return db.tables[isStage ? `${table}:membership` : table] ?? { data: null, error: null };
         },
         // A head count query resolves the builder itself (`await client.from(...).select(..., {head})`).
+        // Without `head` it is the rows read: the latest events, or (filtered on kind) the
+        // milestone_completed ones.
         then: (resolve: (r: Result & { count: number | null }) => void) => {
-          const seed = db.tables[`${table}:count`] ?? { data: null, error: null };
+          const isCount = query.filters.some(([c]) => c === '__count');
+          const isCompleted = query.filters.some(([c, v]) => c === 'kind' && v === 'milestone_completed');
+          const key = isCount ? `${table}:count` : isCompleted ? `${table}:completed` : `${table}:rows`;
+          const seed = db.tables[key] ?? { data: isCount ? null : [], error: null };
           resolve({ ...seed, count: typeof seed.data === 'number' ? seed.data : null });
         },
       };
@@ -205,11 +211,42 @@ describe('POST /api/chronicle-draft — auth and input', () => {
     await post(BODY);
     expect(agent.calls).toEqual([INPUT]);
     expect(db.queries.find((q) => q.table === 'businesses')?.filters).toEqual([['id', ENGAGEMENT.business_id]]);
-    expect(db.queries.find((q) => q.table === 'engagement_events')?.filters).toEqual([
-      ['__count', true],
-      ['engagement_id', ENGAGEMENT_ID],
+    expect(db.queries.filter((q) => q.table === 'engagement_events').map((q) => q.filters)).toEqual([
+      [['__count', true], ['engagement_id', ENGAGEMENT_ID]],
+      [['engagement_id', ENGAGEMENT_ID]],
+      [['engagement_id', ENGAGEMENT_ID], ['kind', 'milestone_completed']],
     ]);
     expect(db.queries.find((q) => q.table === 'architect_assessments')?.filters).toEqual([['id', ASSESSMENT_ID]]);
+  });
+
+  it('feeds eventSummaries and achievedOutcomes from the events read as the caller, never free text', async () => {
+    db.tables['engagement_events:rows'] = {
+      data: [
+        { kind: 'session_held', created_at: '2026-03-09T10:00:00Z', detail: { text: 'call with Jane Doe, jane@example.org' } },
+        { kind: 'milestone_completed', created_at: '2026-03-02T10:00:00Z', detail: { outcome: 'Dashboard live' } },
+      ],
+      error: null,
+    };
+    db.tables['engagement_events:completed'] = {
+      data: [{ kind: 'milestone_completed', created_at: '2026-03-02T10:00:00Z', detail: { outcome: 'Dashboard live' } }],
+      error: null,
+    };
+    await post(BODY);
+    expect(agent.calls).toEqual([
+      {
+        ...INPUT,
+        eventSummaries: ['completed a milestone on 2026-03-02', 'held a session on 2026-03-09'],
+        achievedOutcomes: ['Dashboard live'],
+      },
+    ]);
+    expect(JSON.stringify(agent.calls)).not.toMatch(/Jane|example\.org/);
+  });
+
+  it('502 engagement_lookup_failed when the event rows cannot be read, before the model call', async () => {
+    db.tables['engagement_events:rows'] = { data: null, error: { code: '42501' } };
+    const res = await post(BODY);
+    expect(res.status).toBe(502);
+    expect(agent.calls).toHaveLength(0);
   });
 
   it('no linked assessment reads as hasPlan false with no charter facts, and no charter query', async () => {
@@ -395,7 +432,7 @@ describe('POST /api/chronicle-draft — authority and unrecorded runs', () => {
     const [call] = db.rpcCalls;
     expect(call.args).not.toHaveProperty('p_agent_run_id');
     expect(call.args).toMatchObject({
-      p_payload: { source: 'model', model: 'gemini-test', prompt_version: 'chronicle-draft-0.07' },
+      p_payload: { source: 'model', model: 'gemini-test', prompt_version: 'chronicle-draft-0.08' },
     });
   });
 });

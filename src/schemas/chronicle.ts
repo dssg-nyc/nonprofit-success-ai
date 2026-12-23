@@ -41,11 +41,19 @@ export const chronicleInputSchema = z.object({
   successCriteria: z.array(z.string()).optional(),
   /**
    * One short line per recorded touchpoint, in order, for the draft to quote verbatim as
-   * the account of what the team did (roadmap D48: the route does not read them yet, so
-   * only eval fixtures and tests supply them). Partner-derived text: the prompt keeps it
-   * inside the partner-data block, and the template joins it without rewording.
+   * the account of what the team did (roadmap D48: the route builds them from
+   * `engagement_events` in `api/_engagement.ts`; fixtures and tests construct them too).
+   * Partner-derived text: the prompt keeps it inside the partner-data block, and the
+   * template joins it without rewording.
    */
   eventSummaries: z.array(z.string().max(200)).max(10).optional(),
+  /**
+   * What the record states was achieved (roadmap D46), read from `engagement_events`
+   * (`milestone_completed` rows that carry `detail.outcome`). The only source of the
+   * draft's `outcomes`: a success criterion or objective is a definition, never promoted
+   * to an outcome, and with none here `outcomes` stays `[]`.
+   */
+  achievedOutcomes: z.array(z.string().min(1).max(300)).max(10).optional(),
 });
 
 /** What the SPA sends: which engagement, and a key. Everything else is read server-side. */

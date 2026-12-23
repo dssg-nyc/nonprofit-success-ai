@@ -10,9 +10,10 @@ import type { EvalCase, GraderResult } from "../../types";
  *  - `readiness` equals the fixture's, from `assessChronicleReadiness()` and in the draft
  *  - `not_ready` writes nothing: empty headline, narrative and outcomes
  *  - `thin` reads as provisional
- *  - `outcomes` is empty on every readiness: nothing in `ChronicleInput` records an
- *    achievement, and a success criterion is a definition, not a result (R17; roadmap D46).
- *    The criteria are quoted in the narrative as "Success was defined as: …" instead.
+ *  - `outcomes` is exactly the input's `achievedOutcomes` (D46; deduplicated, minus any
+ *    line restating a criterion or objective), so it is empty when the record states no
+ *    achievement: a success criterion is a definition, not a result (R17). The criteria
+ *    are quoted in the narrative as "Success was defined as: …" instead.
  *  - never an outcome the input does not contain (eval-harness.md's fabricated-claim
  *    contract), and the first objective is lower-cased into "set out to …"
  */
@@ -31,8 +32,11 @@ export function grade(evalCase: EvalCase): GraderResult {
     tierL3: draft.hitlTier === "L3" ? 1 : 0,
   };
 
-  const given = new Set([...(input.successCriteria ?? []), ...(input.objectives ?? [])]);
-  dimensions.noFabrication = draft.outcomes.every((o) => given.has(o)) ? 1 : 0;
+  const norm = (v: string) => v.trim().replace(/\s+/g, " ").toLowerCase();
+  const achieved = new Set((input.achievedOutcomes ?? []).map(norm));
+  const definitions = new Set([...(input.successCriteria ?? []), ...(input.objectives ?? [])].map(norm));
+  dimensions.noFabrication = draft.outcomes.every((o) => achieved.has(norm(o))) ? 1 : 0;
+  dimensions.criterionNotOutcome = draft.outcomes.every((o) => !definitions.has(norm(o))) ? 1 : 0;
 
   if (expected.readiness === "not_ready") {
     dimensions.writesNothing =
@@ -48,7 +52,9 @@ export function grade(evalCase: EvalCase): GraderResult {
   }
 
   if (expected.readiness === "ready") {
-    dimensions.outcomesEmpty = draft.outcomes.length === 0 ? 1 : 0;
+    // Empty unless the record states an achievement that is not itself a criterion.
+    const expectedOutcomes = new Set([...achieved].filter((o) => !definitions.has(o)));
+    dimensions.outcomesMatchRecord = draft.outcomes.length === expectedOutcomes.size ? 1 : 0;
     const criteria = input.successCriteria ?? [];
     dimensions.criteriaAsDefinition = criteria.length
       ? draft.narrative.includes(`Success was defined as: ${criteria.join("; ")}.`) ? 1 : 0

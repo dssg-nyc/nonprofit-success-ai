@@ -11,7 +11,7 @@ import type { UserClient } from "./_auth.js";
 import { checkModelBudget } from "./_budget.js";
 import { modelKeyConfigured } from "./_env.js";
 import { parseJsonBody } from "./_http.js";
-import { loadEngagementFacts } from "./_engagement.js";
+import { loadChronicleEvents, loadEngagementFacts } from "./_engagement.js";
 import { handler } from "./_request.js";
 
 /**
@@ -171,6 +171,10 @@ export const POST = handler("chronicle-draft", async (request: Request) => {
   const loaded = await loadEngagementFacts(client, engagement);
   if (!loaded.ok) return loaded.response;
   const { status, orgName, hasPlan, eventCount, objectives, successCriteria } = loaded.facts;
+  // The same rows, as one PII-free line per event (D48) and the recorded achievements (D46).
+  const events = await loadChronicleEvents(client, req.engagementId);
+  if (!events.ok) return events.response;
+  const { eventSummaries, achievedOutcomes } = events;
   const input: ChronicleInput = {
     engagementId: req.engagementId,
     status,
@@ -179,6 +183,8 @@ export const POST = handler("chronicle-draft", async (request: Request) => {
     eventCount,
     ...(objectives ? { objectives } : {}),
     ...(successCriteria ? { successCriteria } : {}),
+    ...(eventSummaries ? { eventSummaries } : {}),
+    ...(achievedOutcomes ? { achievedOutcomes } : {}),
   };
 
   // Nothing to write a story from: the empty draft, no model call, nothing saved.

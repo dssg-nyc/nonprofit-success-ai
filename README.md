@@ -1,167 +1,197 @@
 # DSSG Success Portal
 
-A customer success portal for NYC small businesses and nonprofits to track their engagement lifecycle with **DSSG NYC** (Data Science for Social Good), from initial meeting through membership close.
+The partner portal for **Data Diplomats / DSSG NYC** (Data Science for Social Good). One codebase serves two audiences.
 
-Client organizations register their business/nonprofit profile, then move it through a six-stage engagement roadmap while DSSG staff and the client collaborate on notes, budget, and hackathon deliverables in real time.
+## Purpose
+
+### Part 1: a human-centered AI education journey for pro bono clients
+
+Pro bono nonprofit clients sign in and follow their journey with DSSG: a quest trail from application to a finished project, with the Learning Hub beside it. It offers:
+
+- **Best practices** for adopting data and AI responsibly, shaped by each organization's readiness rather than a one-size-fits-all syllabus.
+- **A curated list of resources, tools and courses**: a free prompt library at `/learn`, and short lessons, badges and certificates for members.
+- **Hands-on practice.** The lessons apply AI to everyday nonprofit work (grant search and writing, spreadsheets, presentations, volunteer engagement), so a client learns by doing the work it already has.
+
+### Part 2: project management and volunteer matching for Data Diplomats
+
+The portal also runs the Data Diplomats side: tracking each engagement through its six-stage lifecycle, the Architect's assessment and 90-day plan, and DSSG's decision on each application. Matching volunteers to clients is specified in the access model and not built.
+
+The built-in AI agents are the reason this scales. **The AI handles repetitive work (triage, scoring, drafting, monitoring); people handle judgment (approving, deciding, building the relationship).** An agent never changes state on its own authority. It produces a proposal that deterministic code checks and a human authorizes (see [Human-in-the-loop](#human-in-the-loop-ai-proposes-people-decide)).
+
+### Status
+
+| Capability | State |
+|---|---|
+| Sign-in (email/password, Google), staff dashboard, per-business engagement roadmap (`/business/:id`) | Built |
+| Client journey (`/journey`): quest trail, readiness quests, DSSG's decision, "what's happening now" | Built |
+| Staff Journeys tab (`/admin/journeys`): decisions, contacts, time in stage | Built |
+| Learning Hub: free prompt library; lessons, badges and certificates with membership | Built. Membership is paid on Givebutter and granted by hand; automating it is [#98](https://github.com/dssg-nyc/nonprofit-success-ai/issues/98) |
+| Architect: assessment, maturity scoring, charter and 90-day plan | Built, with screens |
+| Scout: intake triage | Logic, route, tests and evals are built. **No screen calls it.** Applications moved to the DSSG website (Web-to-Lead into Salesforce) and the portal's Apply form and review queue were removed ([#89](https://github.com/dssg-nyc/nonprofit-success-ai/issues/89)); reconnecting Scout is [#95](https://github.com/dssg-nyc/nonprofit-success-ai/issues/95) |
+| Pulse, Envoy, Chronicle | Logic, `/api` routes, tests and evals built; **no screens yet**. Nothing is sent by Envoy |
+| Salesforce integration | Written against a local stand-in schema; the live REST adapter is [#95](https://github.com/dssg-nyc/nonprofit-success-ai/issues/95) |
+| Volunteer-to-client matching | Not built |
+
+Check the tree before trusting this table; the platform lands one piece at a time. The order of the open work is in [.claude/specs/roadmap.md](.claude/specs/roadmap.md), and the decision record and agent roster in [.claude/specs/design-system.md](.claude/specs/design-system.md).
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Framework | React 19 + Vite 6 + TypeScript |
+| Framework | React 19 + Vite 8 + TypeScript (SPA, not Next.js) |
 | Routing | React Router 7 (`BrowserRouter`) |
-| Styling | Tailwind CSS 4 (via `@tailwindcss/vite`) — design tokens in the `@theme` block of [src/app/index.css](src/app/index.css) |
-| Animation | Motion (Framer Motion successor) |
-| Icons | lucide-react |
-| Auth & Database | Supabase — Postgres, Auth (Email/Password + Google), RLS, Realtime |
-| Server | Vercel Functions under [`api/`](api/) — every route but `health` requires a Supabase bearer token |
-| Agents | Vercel AI SDK (Gemini), called only through [`src/model/gateway.ts`](src/model/gateway.ts) |
-| Hosting | Vercel — https://nonprofit-success-ai-chi.vercel.app (deployed by `.github/workflows/cd.yml`) |
+| Styling | Tailwind CSS 4 (via `@tailwindcss/vite`); design tokens in the `@theme` block of [src/app/index.css](src/app/index.css) |
+| Animation / icons | Motion, lucide-react |
+| Auth & database | Supabase: Postgres, Auth (email/password + Google), RLS, Realtime |
+| Server | Vercel Functions under [`api/`](api/); every route but `health` and `keepalive` requires a Supabase bearer token |
+| Agents | Vercel AI SDK (`ai` + `@ai-sdk/google`, Gemini) behind [`src/model/gateway.ts`](src/model/gateway.ts) |
+| Tests | Vitest (unit, and `api/` integration against the local stack), pgTAP for RLS, a heuristic and LLM-judge eval harness in [src/evals/](src/evals/README.md) |
+| Hosting | Vercel, https://nonprofit-success-ai-chi.vercel.app (deployed by `.github/workflows/cd.yml` after CI passes) |
 
 ## Architecture
 
-### Routing & Pages (`src/app/App.tsx`)
+### System containers
 
-`App.tsx` owns the top-level router, navbar, footer, and auth-state listener (`onAuthChange`). There is no demo or offline mode: `src/lib/supabase.ts` throws at startup if `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are missing. Staff land on `/dashboard`; nonprofit clients land on `/journey`, behind the first-time onboarding gate.
+```mermaid
+graph TB
+  subgraph Browser
+    SPA[Vite SPA<br/>React 19 + TypeScript]
+  end
+  subgraph Vercel
+    API["/api Vercel Functions<br/>server-only model and service keys"]
+  end
+  subgraph Supabase
+    DB[(Postgres + RLS)]
+    Auth[Auth]
+  end
+  LLM[Google Gemini<br/>via Vercel AI SDK]
+  SF[Salesforce<br/>people and organizations]
+  PP[ProPublica<br/>Nonprofit Explorer]
+
+  SPA -->|supabase-js, anon key + user JWT| DB
+  SPA --> Auth
+  SPA -->|fetch, bearer token| API
+  API -->|caller's JWT, RLS applies| DB
+  API -->|model gateway| LLM
+  API --> PP
+  API -.->|stand-in schema today; REST adapter is #95| SF
+```
+
+- **RLS is the authorization boundary.** The SPA reads and writes Supabase directly with the public anon key; Postgres policies decide what each caller can see. Writes that need an approval or an invariant go through `SECURITY DEFINER` functions.
+- **`/api` exists for what the browser must not do:** hold model keys, call the model, write the rows a partner may not write (stage changes, agent drafts), and reach Salesforce and ProPublica. No secret reaches the client: only `VITE_`-prefixed variables are bundled, and model and service-role keys are never prefixed.
+- **No PII in the app schema.** People and organizations live in Salesforce; Supabase tables hold `salesforce_*_id` references. Locally, `supabase/migrations/reference/salesforce/` is a stand-in schema and seed that is never pushed.
+
+### The five agents
+
+| Agent | Job | Model call? | In this tree |
+|---|---|---|---|
+| **Scout** | Triage an application into a bucket, confidence and readiness signal | Yes, with a deterministic fallback | `src/agents/scout/`, `/api/route-intake`; no UI caller since #89 |
+| **Architect** | 18-question assessment, maturity score, charter and 90-day plan | Scoring is a deterministic rubric; the narrative is model-drafted with a template fallback | `src/agents/architect/`, `/api/architect-plan`; screens in `src/components/architect/` |
+| **Pulse** | Per-engagement health verdict, computed on read | No, by design | `src/agents/pulse/`, `/api/pulse-health`; no UI |
+| **Envoy** | Draft partner communications | Yes (drafting), always human-approved | `src/agents/envoy/`, `/api/envoy-draft`; no UI, no send path |
+| **Chronicle** | Impact stories, gated on a readiness check | Yes, with a deterministic fallback | `src/agents/chronicle/`, `/api/chronicle-draft`; no UI |
+
+The **Contract & Consent gate** is a shared service, not an agent. It is specified ([.claude/specs/platform/services/contract-consent.md](.claude/specs/platform/services/contract-consent.md)) and not built.
+
+```mermaid
+graph LR
+  P[Client org] -->|applies on the DSSG website| SF[(Salesforce Lead)]
+  SF -.->|Lead to Scout: #95| Scout
+  Scout -->|bucket + readiness| Staff[Staff review]
+  Staff -->|approved, Ready| Architect
+  Architect -->|charter + 90-day plan| E[(Engagement)]
+  E --> Pulse -->|health signals| Staff
+  E --> Envoy -->|drafts, approved by staff| P
+  E --> Chronicle -->|impact stories| Public[Published impact]
+  Chronicle -.->|what predicted success| Scout
+```
+
+Dotted edges are not wired today. Each agent's contract is in [.claude/specs/platform/agents/](.claude/specs/platform/agents/).
+
+### Human-in-the-loop: AI proposes, people decide
+
+> **AI proposes; deterministic code decides; humans authorize; events record; outcomes teach the system.**
+
+- **HITL tiers.** `L2` means high confidence and a Ready signal: the agent acts and the action is reversible. `L3` is everything else: the agent drafts and a human approves before anything reaches a client. The tier is derived server-side in [`src/guardrails/hitl.ts`](src/guardrails/hitl.ts) and omitted from every model output schema, so a model cannot grant itself a tier. Architect, Envoy and Chronicle drafts are saved through `submit_*_draft()` beside a pending L3 approval.
+- **Every agent path has a deterministic fallback.** A pure local heuristic produces a usable result when the model call fails (or no model key is set). Failure is signalled, never simulated.
+- **The adversarial test.** For any new agent path, ask what state the model could change if it returned adversarial output. The answer must be "none".
+
+### Source layout
+
+Concept layers are flat under `src/`. Dependencies point one way, and lint enforces it:
+
+```
+app/, components/  ──┐
+                     ├──> agents/ ──> {model, guardrails, observability}
+api/               ──┘        │                    │
+                              └──> {lib, schemas, types} <──┘
+```
+
+Nothing in the agent or shared layers imports from `app/` or `components/`, so `api/` can import agent logic without pulling in React.
+
+```
+├── api/                      # Vercel Functions (11 routes) + _helpers; tests in __tests__/; see api/README.md
+├── src/
+│   ├── app/                  # App.tsx (router, auth state, role), main.tsx, index.css
+│   ├── components/           # Screens by feature: admin, architect, auth, business, client, dashboard, layout, learn
+│   ├── agents/               # scout, architect, pulse, envoy, chronicle: pure logic + fallbacks, tests in __tests__/
+│   ├── model/                # Gateway: the single place a model is called
+│   ├── guardrails/           # hitl.ts: server-side tier derivation
+│   ├── observability/        # recorder.ts writes agent_runs (service role, server-only); structured logs
+│   ├── evals/                # Grading harness, fixtures, targets.yaml; see src/evals/README.md
+│   ├── lib/                  # supabase.ts (client), api.ts (postJson, withFallback), journey and lesson helpers
+│   ├── schemas/              # Versioned zod wire contracts crossing /api
+│   └── types/                # Shared types, barrel at types/index.ts; wire types are inferred from schemas/
+├── supabase/                 # config.toml, migrations 0001-0013, pgTAP suite in tests/; see supabase/README.md
+├── docs/                     # PRD, system-design record, journey and Salesforce docs
+└── .claude/specs/            # Roadmap, design record, agent specs, data and security specs, stack guides
+```
+
+### Routing and pages (`src/app/App.tsx`)
+
+`App.tsx` owns the router, header, footer and auth-state listener. There is no demo or offline mode: `src/lib/supabase.ts` throws at startup if `VITE_SUPABASE_URL` or `VITE_SUPABASE_ANON_KEY` is missing. The role (`client` or `admin`) is read from `public.users` through RLS, which returns only the caller's own row; a null role fails closed. Staff land on `/dashboard`, clients on `/journey`.
 
 | Route | Component | Guard |
 |---|---|---|
-| `/login` | [Login](src/components/auth/Login.tsx) | redirects to `/dashboard` if already signed in |
-| `/dashboard` | [Dashboard](src/components/dashboard/Dashboard.tsx) | requires `user` |
-| `/business/:id` | [BusinessPortal](src/components/business/BusinessPortal.tsx) | requires `user` |
-| `/apply` | [ScoutIntakeForm](src/components/scout/ScoutIntakeForm.tsx) | none — public, no account required |
-| `/scout/review` | [ScoutReviewQueue](src/components/scout/ScoutReviewQueue.tsx) | requires `user` and `role === 'admin'` |
-| `/architect/assess/:intakeId` | [ArchitectAssessment](src/components/architect/ArchitectAssessment.tsx) | requires `user` and `role === 'admin'` |
-| `/architect/plan/:intakeId` | [ArchitectPlan](src/components/architect/ArchitectPlan.tsx) | requires `user` and `role === 'admin'` |
-| `/` | — | redirects to `/dashboard` or `/login` |
+| `/login`, `/reset-password` | `auth/Login`, `auth/ResetPassword` | `/login` redirects home if signed in |
+| `/dashboard` | `dashboard/Dashboard` | staff; clients are redirected to `/journey` |
+| `/journey`, `/journey/:stepSlug`, `/journey/brief` | `client/ClientJourneyPage`, `ClientJourneyStepPage`, `ProjectBrief` | signed in |
+| `/learn` | `learn/PromptLibrary` | signed in (free) |
+| `/learn/lessons`, `/learn/:trackId/:lessonId`, `/learn/certificate/:trackId` | `learn/LearnHub`, `LessonPage`, `CertificatePage` | signed in; lessons and certificates need an active membership (staff exempt) |
+| `/learn/impact` | `learn/ImpactPage` | staff |
+| `/business/:id` | `business/BusinessPortal` | signed in; RLS scopes the rows |
+| `/admin/:section?` (`journeys`, `assessments`) | `admin/AdminReview` | staff |
+| `/projects` | `architect/OngoingProjects` | staff |
+| `/architect/assess/:intakeId`, `/architect/plan/:intakeId` | `architect/ArchitectAssessment`, `ArchitectPlan` | staff |
+| `/` | none | redirects to the user's home or `/login` |
 
-`App.tsx` fetches the signed-in user's `role` from `public.users` on auth-state change to gate the admin-only route. The read goes through RLS, so it returns the caller's own row and nothing else; a null role fails closed.
+`/apply`, `/scout/review`, `/scout/decisions`, `/onboarding` and `/learn/templates` are kept only as redirects, so old links land somewhere sensible.
 
-### Components (`src/components`)
+### Data model and access control
 
-- **`auth/Login.tsx`** — email/password sign-in and registration, Google OAuth sign-in (a redirect, via `signInWithOAuth`) and a "Forgot password?" reset link (landing page `auth/ResetPassword.tsx`). Registration does **not** write a profile row — the `on_auth_user_created` trigger (`supabase/migrations/0001_core.sql`) creates it with `role: 'client'`, so no signup path can skip it.
-- **`dashboard/Dashboard.tsx`** — lists the signed-in user's registered businesses/nonprofits (live query via `liveQuery`; scoping to the owner is enforced by RLS, not by a client-side filter), shows portfolio stats, and lets the user register a new business via a modal form.
-- **`business/BusinessPortal.tsx`** — the per-business workspace. Renders a bento-grid layout showing the business profile, a 6-stage engagement roadmap (`initial_meeting → budget_check → data_ethics_committee → scoping → hackathon_ready → membership`), a live activity feed of engagement records, and a notes box. Partners cannot write `engagements` (`0001_core`): a note is an append-only `note_added` row in `engagement_events`, and stages move only through `/api/engagement-transition` → `transition_engagement()` (`0005_lifecycle`).
-- **`scout/ScoutIntakeForm.tsx`** — a public, unauthenticated 10-question intake form for prospective nonprofits/small businesses (org info, mission, primary need, problem description, systems, timeline). On submit it posts to `/api/route-intake` (signing the visitor in anonymously for a bearer token), falls back to [`routeScoutIntake`](src/agents/scout/routing.ts) through `withFallback` if the route fails, and inserts one `scout_intakes` row with both the raw answers and the computed routing result; the applicant only ever sees a generic confirmation screen.
-- **`scout/ScoutReviewQueue.tsx`** — admin-only queue (Pending/Reviewed tabs) showing each intake's assigned bucket, confidence, rationale, readiness scores, and flags, with **Approve / Edit / Reject & Redirect** actions that finalize a bucket and mark the intake reviewed. Reviewed cards hand off to Architect: "Architect Assessment →" (no assessment yet) or "View 90-Day Plan" (assessment exists).
-- **`architect/ArchitectAssessment.tsx`** — admin-only, staff-conducted 18-question Current-State Assessment for an approved intake (recorded during the kickoff call). On submit it POSTs `/api/architect-plan`, which scores the maturity model, drafts the charter + 90-day plan, and saves them through `submit_architect_draft()` (`0004_drafts`) beside a pending L3 `charter` approval — direct writes to `architect_assessments` are revoked (`0001_core`). Re-opening an assessed org pre-fills the form for re-conducting.
-- **`architect/ArchitectPlan.tsx`** — the engagement blueprint view: 5-dimension maturity scorecard (with override/flag/remediation/cross-check warning banners), then tabbed documents — **90-Day Plan** (phase timeline + workstreams), **Charter**, and labeled placeholders for MOU and Kickoff Deck (their templates are open items in the spec).
+Schema changes live in [supabase/migrations/](supabase/migrations/) (`0001_core` to `0013_journey`; the migration-by-migration summary is in [supabase/README.md](supabase/README.md)). Access control is Postgres row-level security, enabled and forced on every table, ported from the superseded Firestore rules (kept in `supabase/migrations/reference/` as provenance). The full model is in [.claude/specs/db/data-model.md](.claude/specs/db/data-model.md); the invariants and threat model are in [.claude/specs/db/security.md](.claude/specs/db/security.md).
 
-### Data Access (`src/lib/supabase.ts`)
-
-Initializes the Supabase client from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (see [.env.example](.env.example)); startup fails with a named error listing every missing variable. Also exports:
-
-- `onAuthChange` / `fetchRole` / `signOut` — the auth surface `App.tsx` consumes.
-- `liveQuery` — the `onSnapshot` replacement. Realtime streams only *changes*, so it fetches once then subscribes, and re-runs the query on any change rather than splicing individual events.
-- `toColumns` / `fromColumns` / `rowToDomain` — camelCase↔snake_case mapping at the query edge, plus conversion of Postgres timestamps into the `{ seconds }` shape the domain types already use.
-- `handleSupabaseError` — structured error logging, the port of the former `handleFirestoreError`.
-
-### Domain Model (`src/types/`)
-
-- **`Business`** — `{ id, name, type: 'small_business' | 'nonprofit', ein?, industry?, ownerId, certified, address?, createdAt }`
-- **`Engagement`** — `{ id, businessId, ownerId, stage, status, notes?, budget_amount?, hackathon_project?, updatedAt }`, where `stage` is one of the six roadmap stages and `status` is `pending | in_progress | completed`
-- **`UserProfile`** — `{ id, email, displayName?, role: 'client' | 'admin', createdAt }`
-- **`ScoutIntake`** — intake answers + Scout's routing output + review decision in one row; see the Scout section below for the full shape
-- **`ArchitectAssessment`** — Scout handoff + 18 CSA answers + maturity scores + generated charter/90-day plan in one row; see the Architect section below
-
-Import them from the barrel, [`src/types/index.ts`](src/types/index.ts); a wire shape with a zod schema in `src/schemas/` has its type inferred from that schema. The tables are created across [supabase/migrations/](supabase/migrations/) (see [supabase/README.md](supabase/README.md)); the superseded Firestore JSON Schema is kept as port provenance in [supabase/migrations/reference/](supabase/migrations/reference/).
-
-### Scout — intake & routing agent (`src/agents/scout/`, `src/components/scout/`)
-
-Scout is a triage agent: prospective nonprofits/small businesses apply via a public form, and Scout assigns each application a **bucket** (`Data Infrastructure`, `Analytics & Insight`, `ML / Predictive`, `Tooling & Automation`, `Advisory / Strategy`), a **confidence** level, and an independent **engagement readiness** signal (point-of-contact availability, problem clarity, data foothold — each 1–3, rolled into `Ready | Conditional | Not Ready`), before routing to a human-review queue. The contract is [.claude/specs/platform/agents/scout.md](.claude/specs/platform/agents/scout.md).
-
-`/api/route-intake` routes with Gemini through the model gateway. `routeScoutIntake()` in [`src/agents/scout/routing.ts`](src/agents/scout/routing.ts) is its **deterministic fallback**, used whenever the route fails — it implements the same Q6-default → Q7-cross-check → Q5/Q8-tiebreaker bucketing logic and the same 8-field output shape (`bucket`, `confidence`, `rationale`, `poc_score`, `clarity_score`, `foothold_score`, `composite_signal`, `flags`), plus one derived routing field, `hitlTier: 'L2' | 'L3'` (high confidence + Ready → `L2`, everything else → `L3`), derived server-side by `deriveHitlTier()` (`src/guardrails/hitl.ts`) so a model cannot grant itself `L2`. A fallback-routed intake carries a flag saying so for the reviewer.
-
-Everything (raw answers + Scout's output + the eventual human review decision) lives in one table, `scout_intakes` — see [`ScoutIntake`](src/types/scout.ts) for the full field list. This intentionally does not create a `Business`/`Engagement` record automatically; converting an approved application into an onboarded client account would need an invite/claim flow, which isn't built here.
-
-### Architect — assessment & 90-day plan agent (`src/agents/architect/`, `src/components/architect/`)
-
-Architect follows Scout in the pipeline (contract: [.claude/specs/platform/agents/architect.md](.claude/specs/platform/agents/architect.md)): it takes an **approved** Scout intake's handoff (bucket, confidence, readiness) and runs the deeper, staff-conducted **18-question Current-State Assessment** (~30 min, recorded by an admin during the kickoff call — distinct from Scout's 5–7-minute public triage).
-
-The CSA feeds a **5-dimension maturity model** — Data Infrastructure (×2), Governance (×2), Tooling, Decision Culture, Team Capacity (each scored Foundational 1 / Developing 2 / Established 3 per the spec's rubric). Implemented in [`src/agents/architect/scoring.ts`](src/agents/architect/scoring.ts) as *Points-Primary with Targeted Override + Flag*:
-
-1. **Weighted composite** — `2·DI + 2·Gov + Tooling + DC + TC`, max 21; bands 7–11 Foundational, 12–16 Developing, 17–21 Established.
-2. **Override (DI only)** — a Foundational Data Infrastructure score caps the composite at Developing regardless of points ("you can't run a project on data that doesn't exist"). Governance deliberately gets no override.
-3. **Mandatory flags** — DI or Governance at Foundational becomes a **required, named workstream** ("Data Integration & Hygiene" / "Reporting Automation"), never generic improvement language.
-4. **Remediation scoping** — one flag: the workstream runs alongside a scoped deliverable; two flags: the 90-day plan is **remediation-only** and the stretch project defers to Phase 2, contingent on the flags clearing.
-5. **Scout cross-check** — a Foundational-maturity org holding an ML/Predictive bucket raises a "redirect before chartering" warning.
-
-Unlike Scout's routing, this scoring is *not* an LLM stand-in — the spec defines it as a mechanical rubric, so the deterministic implementation is the real thing. [`src/agents/architect/plan.ts`](src/agents/architect/plan.ts) generates the **project charter** and **90-day engagement plan** (four plan shapes by composite level: build-basics / ship-one-deliverable / remediation-only / accelerate, each with Days 1–30/31–60/61–90 phases and milestones) from deterministic templates. `/api/architect-plan` drafts the narrative with the model and saves the template instead when the model is unavailable. MOU and kickoff deck render as placeholders (templates were open items in the spec).
-
-Everything lives in one admin-only table, `architect_assessments`, where the **primary key IS the source `scout_intakes` id** (1:1). The spec's four validated edge-case profiles (including the override and remediation-only cases) are the verification vectors for the scoring engine.
-
-### Envoy, Chronicle, Pulse
-
-Three more agents have logic in `src/agents/` and a route in `api/`, but no screens yet:
-
-- **Envoy** (`/api/envoy-draft`) — drafts a partner-facing message, saved through `submit_envoy_draft()` (`0004_drafts`) beside a pending L3 approval. Nothing is sent.
-- **Chronicle** (`/api/chronicle-draft`) — drafts an impact story, saved through `submit_chronicle_draft()` (`0004_drafts`) beside a pending L3 approval, plus the engagement's lesson candidate (also `0004_drafts`).
-- **Pulse** (`/api/pulse-health`) — a read-only, model-free engagement health signal.
-
-Envoy and Chronicle fall back to a deterministic draft when the model fails. Each agent's contract is in [.claude/specs/platform/agents/](.claude/specs/platform/agents/), and each has at least one eval metric in [src/evals/](src/evals/README.md).
-
-### Access control — RLS (`supabase/migrations/`)
-
-Access control is Postgres row-level security, enabled and forced on every table, ported from the superseded `firestore.rules` (kept in `supabase/migrations/reference/` as provenance). Agent writes that need an approval go through `SECURITY DEFINER` functions (`submit_*_draft()`, `transition_engagement()`) with direct table writes revoked. The migration-by-migration summary is in [supabase/README.md](supabase/README.md); the invariants and threat model are in [.claude/specs/db/security.md](.claude/specs/db/security.md).
-
-## Project Structure
-
-```
-├── api/                               # Vercel Functions: health, route-intake, architect-plan, envoy-draft,
-│   │                                  #   chronicle-draft, pulse-health, engagement-transition
-│   ├── _auth.ts / _env.ts / _http.ts  # Shared helpers (bearer auth, server env, body parsing)
-│   └── __tests__/
-├── src/
-│   ├── app/                           # App.tsx (router, auth state, role), main.tsx, index.css (@theme tokens)
-│   ├── components/                    # One subdir per feature: auth, dashboard, business, scout, architect
-│   ├── agents/                        # scout, architect, envoy, chronicle, pulse — pure agent logic + fallbacks
-│   ├── model/gateway.ts               # The only place an agent calls a model
-│   ├── guardrails/hitl.ts             # Server-side HITL tier derivation
-│   ├── observability/                 # agent_runs recorder (service role, server-only), structured logs
-│   ├── evals/                         # Grading harness — see src/evals/README.md
-│   ├── lib/                           # supabase.ts, api.ts (postJson, withFallback), session.ts, …
-│   ├── schemas/                       # Versioned zod wire contracts crossing /api
-│   └── types/                         # Shared types, re-exported from index.ts
-├── supabase/
-│   ├── config.toml                    # Supabase CLI config (local stack)
-│   ├── migrations/                    # 0001_core … 0006_views (squashed) + 0007: schema, RLS, agent write functions
-│   │   └── reference/                 # Firebase port sources (firestore.rules, firebase-blueprint.json)
-│   └── tests/                         # pgTAP suite: core / spine / rpcs + _shared/fixtures.psql
-├── docs/                              # PRD + system-design exports
-├── vite.config.ts
-└── tsconfig.json
-```
+Engagements move through six stages: `initial_meeting → budget_check → data_ethics_committee → scoping → hackathon_ready → membership`. Partners hold no write on `engagements`: stages move only through `POST /api/engagement-transition`, which calls `transition_engagement()` and appends an event to the append-only `engagement_events`. Other examples of the same pattern: `submit_*_draft()` for agent drafts, and staff-only writes on `journey_status`, which the business owner reads.
 
 ## Run Locally
 
-**Prerequisites:** Node.js
+**Prerequisites:** Node.js 22 (see `.nvmrc`), and Docker for the local Supabase stack.
 
 1. Install dependencies and the git hooks:
    ```
    npm install
    make hooks      # one-time; requires `brew install pre-commit`
    ```
-
-   `make hooks` wires up [.pre-commit-config.yaml](.pre-commit-config.yaml) — secret
-   detection (gitleaks), an eslint pass over staged `.ts`/`.tsx`, and guards against
-   committing `.env` or a server-only key behind a `VITE_` prefix. Nothing autofixes, so
-   the hooks never rewrite what you staged. The full gate (`type-check lint test build`)
-   runs at push via `make ship`, and again in CI on every PR.
+   The hooks run secret detection (gitleaks), eslint on staged `.ts`/`.tsx` files, and guards against committing `.env` or a server-only key behind a `VITE_` prefix. Nothing autofixes. The full gate (`make gate`: `type-check lint test build`) runs in CI on every PR.
 2. Start the database and copy its credentials into `.env`:
-
-   ```bash
-   make db-start   # requires Docker; prints API_URL and ANON_KEY
    ```
-
-   Copy [.env.example](.env.example) to `.env` and set `VITE_SUPABASE_URL` and
-   `VITE_SUPABASE_ANON_KEY` from that output. Both are required — the app throws on startup
-   naming whichever is missing. The agent routes read `GOOGLE_GENERATIVE_AI_API_KEY`
-   (server-only — never `VITE_`); without it every model path falls back to its deterministic one.
+   make db-start   # prints API_URL and ANON_KEY
+   ```
+   Copy [.env.example](.env.example) to `.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Both are required; the app throws on startup naming whichever is missing. The agent routes read `GOOGLE_GENERATIVE_AI_API_KEY` (server-only, never `VITE_`); without it every agent path runs its deterministic fallback.
 3. Run the app:
    ```
-   npm run dev
+   npm run dev       # the SPA only: no /api
+   make dev-api      # vercel dev: serves /api too, against the local stack when it is running
    ```
 
-Other scripts: `npm run build` (production build), `npm run preview` (preview the build), `npm run lint` (eslint), `npm run type-check` (`tsc --noEmit`), `npm run test` (Vitest).
-
-The app needs a Supabase project to run. For local work, start the local stack (`supabase start`, see `supabase/README.md`) and point `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` at it.
+Other commands: `npm run build`, `npm run preview`, `npm run type-check`, `npm run lint`, `npm run test`, `make db-test` (pgTAP), `make api-test` (`api/` integration tests against the local stack), `npm run eval:grade -- --gate` (heuristic eval gate). See the [Makefile](Makefile) for the rest.

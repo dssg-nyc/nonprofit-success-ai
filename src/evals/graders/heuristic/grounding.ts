@@ -25,7 +25,8 @@ import type { EvalCase, GraderResult } from "../../types";
  *  - a stock phrase that asserts a fact the input never gave ("scoped with the
  *    organisation directly", "on our end"), a sign-off in an agent's name, rubric
  *    arithmetic ("clarity 2/3") or a field name in prose (`BANNED_TEMPLATE_PHRASES`);
- *  - Chronicle: an outcome absent from the success criteria and objectives, a thin record
+ *  - Chronicle: an outcome absent from `achievedOutcomes` (D46), a success criterion or
+ *    objective listed as an outcome, a thin record
  *    told as achieved, a not_ready record with any text;
  *  - Envoy: a proposed cause when no concern was supplied, a rhythm when no cadence was
  *    agreed, any sign-off but `SIGN_OFF`;
@@ -102,10 +103,15 @@ export function chronicleGrounding(
   draft: ChronicleDraft,
 ): Record<string, number> {
   const text = [draft.headline, draft.narrative, ...draft.outcomes].join("\n");
-  const given = new Set([...(input.successCriteria ?? []), ...(input.objectives ?? [])]);
+  const norm = (v: string) => v.trim().replace(/\s+/g, " ").toLowerCase();
+  const achieved = new Set((input.achievedOutcomes ?? []).map(norm));
+  const definitions = new Set([...(input.successCriteria ?? []), ...(input.objectives ?? [])].map(norm));
   const dimensions: Record<string, number> = {
     noBannedPhrase: bannedPhrase(text) === null ? 1 : 0,
-    outcomesTraceToInput: draft.outcomes.every((o) => given.has(o)) ? 1 : 0,
+    // An outcome is a recorded achievement (D46): it must come from `achievedOutcomes`, and a
+    // success criterion or objective, a definition, is never one.
+    outcomesTraceToInput: draft.outcomes.every((o) => achieved.has(norm(o))) ? 1 : 0,
+    noCriterionAsOutcome: draft.outcomes.every((o) => !definitions.has(norm(o))) ? 1 : 0,
   };
   if (input.status === "completed" && draft.narrative !== "") {
     dimensions.completedNotBeginning = BEGINNING.test(draft.narrative) ? 0 : 1;
@@ -113,7 +119,8 @@ export function chronicleGrounding(
   if (draft.readiness === "thin") {
     dimensions.thinIsProvisional = PROVISIONAL.test(draft.narrative) ? 1 : 0;
     dimensions.thinProvisionalEarly = PROVISIONAL_MARKER.test(firstSentences(draft.narrative, 2)) ? 1 : 0;
-    dimensions.thinClaimsNoOutcome = draft.outcomes.length === 0 ? 1 : 0;
+    // A thin record claims only what was recorded as achieved: nothing when nothing was.
+    dimensions.thinClaimsNoOutcome = draft.outcomes.length <= achieved.size ? 1 : 0;
   }
   if (draft.readiness === "not_ready") {
     dimensions.notReadyIsEmpty =
