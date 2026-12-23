@@ -59,10 +59,15 @@ describe('summariseEvents (D48)', () => {
     expect(lines[9]).toBe('held a session on 2026-03-14');
   });
 
-  it('caps each line at 200 characters', () => {
-    for (const line of summariseEvents([row('stage_advanced', '2026-03-02T08:00:00Z', { from: 'scoping', to: 'membership' })])) {
-      expect(line.length).toBeLessThanOrEqual(EVENT_SUMMARY_MAX_CHARS);
-    }
+  // A line is built from closed vocabularies, so the cap cannot be hit by real data; this
+  // pins the longest shape (a lifecycle line with both stage names) under the limit.
+  it('keeps the longest line shape within 200 characters', () => {
+    const lines = summariseEvents([
+      row('stage_advanced', '2026-03-02T08:00:00Z', { from: 'scoping', to: 'hackathon_ready' }),
+      row('stage_reverted', '2026-03-03T08:00:00Z', { from: 'hackathon_ready', to: 'scoping' }),
+    ]);
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(EVENT_SUMMARY_MAX_CHARS);
   });
 
   it('skips an unknown kind or an unparseable date rather than guessing', () => {
@@ -96,9 +101,19 @@ describe('achievedOutcomesFromEvents (D46)', () => {
       row('milestone_completed', '2026-03-03T08:00:00Z', { outcome: 'Same' }),
       ...Array.from({ length: 20 }, (_, i) => row('milestone_completed', `2026-04-${String(i + 1).padStart(2, '0')}T08:00:00Z`, { outcome: `O${i}` })),
     ];
-    const out = achievedOutcomesFromEvents(rows);
-    expect(out).toHaveLength(10);
-    expect(out.filter((o) => o === 'Same')).toHaveLength(1);
-    expect(out.some((o) => o.length > 300)).toBe(false);
+    // 21 distinct outcomes survive the filters ('Same' once, then O0..O19); the cap keeps
+    // the latest 10, oldest first, so the most recent results are never the ones dropped.
+    expect(achievedOutcomesFromEvents(rows)).toEqual(Array.from({ length: 10 }, (_, i) => `O${i + 10}`));
+  });
+
+  it('keeps a duplicate once and drops over-long text when under the cap', () => {
+    expect(
+      achievedOutcomesFromEvents([
+        row('milestone_completed', '2026-03-01T08:00:00Z', { outcome: 'x'.repeat(301) }),
+        row('milestone_completed', '2026-03-02T08:00:00Z', { outcome: 'Same' }),
+        row('milestone_completed', '2026-03-03T08:00:00Z', { outcome: 'Same' }),
+        row('milestone_completed', '2026-03-04T08:00:00Z', { outcome: 'Other' }),
+      ]),
+    ).toEqual(['Same', 'Other']);
   });
 });

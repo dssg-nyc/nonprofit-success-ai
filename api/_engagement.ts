@@ -94,14 +94,19 @@ export function summariseEvents(rows: readonly EventRow[]): string[] {
 
 /**
  * `ChronicleInput.achievedOutcomes` from `engagement_events` rows (roadmap D46): the
- * `detail.outcome` string of each `milestone_completed` event, trimmed and capped. No
+ * `detail.outcome` string of each `milestone_completed` event, trimmed and capped: the
+ * latest 10 distinct ones when there are more, returned oldest first (the same window
+ * `summariseEvents` keeps). This text is free text a person typed, and a partner may insert
+ * a `milestone_completed` event on their own engagement (0003_delivery), so it is
+ * unverified partner-supplied data: the draft it lands in is L3, approved by staff. No
  * other kind, key or field is read, so a note's text, a blocker or a lifecycle reason can
  * never become an outcome. Success criteria live on the charter, not here, and the draft
  * additionally drops any line that restates one (`achievedOutcomesOf`, agents/chronicle).
  */
 export function achievedOutcomesFromEvents(rows: readonly EventRow[]): string[] {
   const out: string[] = [];
-  for (const row of [...rows].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))) {
+  // Newest first, so the cap drops the oldest results, not the most recent ones.
+  for (const row of [...rows].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))) {
     if (row.kind !== "milestone_completed" || !isRecord(row.detail)) continue;
     const outcome = row.detail.outcome;
     if (typeof outcome !== "string") continue;
@@ -110,7 +115,7 @@ export function achievedOutcomesFromEvents(rows: readonly EventRow[]): string[] 
     out.push(text);
     if (out.length === EVENT_SUMMARY_MAX_LINES) break;
   }
-  return out;
+  return out.reverse();
 }
 
 /** The charter fields the drafts use; the rest of the JSON is ignored, and a malformed one reads as no charter. */

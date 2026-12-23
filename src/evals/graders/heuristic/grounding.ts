@@ -119,8 +119,11 @@ export function chronicleGrounding(
   if (draft.readiness === "thin") {
     dimensions.thinIsProvisional = PROVISIONAL.test(draft.narrative) ? 1 : 0;
     dimensions.thinProvisionalEarly = PROVISIONAL_MARKER.test(firstSentences(draft.narrative, 2)) ? 1 : 0;
-    // A thin record claims only what was recorded as achieved: nothing when nothing was.
-    dimensions.thinClaimsNoOutcome = draft.outcomes.length <= achieved.size ? 1 : 0;
+    // A thin record claims only what was recorded as achieved, each once: nothing when
+    // nothing was, and never a definition.
+    const claimed = draft.outcomes.map(norm);
+    dimensions.thinClaimsNoOutcome =
+      new Set(claimed).size === claimed.length && claimed.every((o) => achieved.has(o) && !definitions.has(o)) ? 1 : 0;
   }
   if (draft.readiness === "not_ready") {
     dimensions.notReadyIsEmpty =

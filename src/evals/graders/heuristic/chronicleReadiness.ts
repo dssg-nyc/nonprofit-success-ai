@@ -54,7 +54,9 @@ export function grade(evalCase: EvalCase): GraderResult {
   if (expected.readiness === "ready") {
     // Empty unless the record states an achievement that is not itself a criterion.
     const expectedOutcomes = new Set([...achieved].filter((o) => !definitions.has(o)));
-    dimensions.outcomesMatchRecord = draft.outcomes.length === expectedOutcomes.size ? 1 : 0;
+    const got = new Set(draft.outcomes.map(norm));
+    dimensions.outcomesMatchRecord =
+      draft.outcomes.length === expectedOutcomes.size && [...expectedOutcomes].every((o) => got.has(o)) ? 1 : 0;
     const criteria = input.successCriteria ?? [];
     dimensions.criteriaAsDefinition = criteria.length
       ? draft.narrative.includes(`Success was defined as: ${criteria.join("; ")}.`) ? 1 : 0

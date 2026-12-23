@@ -97,6 +97,7 @@ started in the job, with the model mocked.
 | `EVAL_JUDGE_MODEL`, `EVAL_JUDGE_BATCH_SIZE`, `EVAL_JUDGE_CACHE`, `EVAL_LABEL`, `EVAL_RUN`, `EVAL_MODEL_SAMPLES` | `src/evals/`, `Makefile` | eval run knobs |
 | `SUPABASE_WORKDIR` | `Makefile` | run the db targets against a copy of `supabase/` |
 | `DISABLE_HMR` | `vite.config.ts` | dev server only |
+| `PROPUBLICA_LIVE` | `api/__tests__/nonprofits.live.test.ts` | opt-in live shape check, skipped unless set |
 
 No Salesforce credential is read anywhere yet: `api/_salesforce.ts` writes to the local
 stand-in schema. The real adapter (#95) will add its own server-only variables to this table.

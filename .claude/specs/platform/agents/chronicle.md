@@ -60,7 +60,7 @@ a deterministic path that would only agree.
 Assembled from Supabase by the caller:
 
 - Completed `engagements` rows and their terminal state (the
-  `engagements_enforce_transitions` trigger documented in `crm/security.md` §2
+  `engagements_enforce_transitions` trigger documented in `db/security.md` §2
   row 6 guarantees a completed engagement's data is stable — safe to summarize from).
 - Architect's charter and 90-day plan outputs — the stated success criteria are the natural
   basis for "did this engagement succeed." Success criteria are quoted in the narrative as
@@ -93,8 +93,15 @@ Assembled from Supabase by the caller:
   record states was achieved: the `detail.outcome` string of `milestone_completed` events
   (`achievedOutcomesFromEvents`). It is the only source of the draft's `outcomes` (template and
   model path alike, set in code); a line restating a success criterion or objective is dropped.
-  *(Convention, not schema: no migration defines `detail.outcome`, and nothing writes it yet,
-  so `outcomes` is `[]` in practice until a writer exists. Prompt `chronicle-draft-0.08`
+  When more than 10 are recorded the latest 10 are kept, oldest first.
+  **Trust:** this is free text, unlike `eventSummaries`, and it is not verified. RLS lets a
+  partner insert a `milestone_completed` event on their own engagement
+  (`engagement_events_insert_own`, 0003_delivery), so a partner can state their own outcome
+  and it reaches the draft and the model prompt's partner-data block. The L3 approval is the
+  check today. Open decision: restrict the source to staff-authored events or a dedicated
+  writer before the pilot.
+  *(Convention, not schema: no migration defines `detail.outcome`, and no UI or route writes
+  it yet, so `outcomes` is `[]` in practice until a writer exists. Prompt `chronicle-draft-0.08`
   lists them in the partner-data block.)*
 
 ## §3 Outputs
