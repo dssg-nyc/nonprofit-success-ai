@@ -13,7 +13,7 @@ import { handler } from "./_request.js";
 
 /**
  * POST /api/engagement-transition — the only writer of engagement lifecycle state
- * (crm/lifecycle.md §2). One call to `transition_engagement()` (0005_lifecycle): it derives the
+ * (db/lifecycle.md §2). One call to `transition_engagement()` (0005_lifecycle): it derives the
  * current stage, authorizes the actor, evaluates the §4 guard and, in one transaction,
  * completes the source row, opens the target, and writes the event, the audit row and (for
  * an L3 transition) the approval. No model call anywhere: a transition is a decision, so

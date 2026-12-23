@@ -205,7 +205,7 @@ export default function App() {
               path="/business/:id"
               element={
                 user ? (
-                  <BusinessPortal />
+                  <BusinessPortal isAdmin={isAdmin} />
                 ) : (
                   <Navigate to="/login" />
                 )

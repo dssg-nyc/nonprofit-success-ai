@@ -1,8 +1,17 @@
 import type { z } from 'zod';
+import { chronicleDraftResponseSchema } from '../schemas/chronicle';
+import { engagementTransitionResponseSchema } from '../schemas/engagement';
+import { envoyDraftResponseSchema } from '../schemas/envoy';
 import { nonprofitDetailResponseSchema, nonprofitSearchResponseSchema } from '../schemas/nonprofit';
 import { pulseSignalSchema } from '../schemas/pulse';
 import { scoutApproveResponseSchema } from '../schemas/scout';
 import type {
+  ChronicleDraftRequest,
+  ChronicleDraftResponse,
+  EngagementTransitionRequest,
+  EngagementTransitionResponse,
+  EnvoyDraftRequest,
+  EnvoyDraftResponse,
   NonprofitDetailResponse,
   NonprofitSearchQuery,
   NonprofitSearchResponse,
@@ -33,6 +42,12 @@ export class ApiError extends Error {
      * (`api/_request.ts`). Shown to the user so a report can quote it.
      */
     public readonly requestId: string | null = null,
+    /**
+     * The handler's `condition` field, when it sent one: the name of the lifecycle guard a
+     * `422 guard_unmet` refused on (`api/engagement-transition.ts`). Shown to staff as
+     * sent. It explains the refusal and is never read as a result.
+     */
+    public readonly condition: string | null = null,
   ) {
     super(`api: ${code}${status !== null ? ` (${status})` : ''}`);
     this.name = 'ApiError';
@@ -93,7 +108,8 @@ export async function getJson<T>(
 async function parseResponse<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
   const requestId = response.headers.get('x-request-id');
   if (!response.ok) {
-    throw new ApiError(await errorCode(response), response.status, requestId);
+    const { code, condition } = await errorBody(response);
+    throw new ApiError(code, response.status, requestId, condition);
   }
 
   let json: unknown;
@@ -160,14 +176,46 @@ export function approveScoutIntake(
   return postJson('/api/scout-approve', body, scoutApproveResponseSchema, options);
 }
 
-async function errorCode(response: Response): Promise<string> {
+/**
+ * Move a business to a stage (`POST /api/engagement-transition`, staff bearer token). A
+ * refused guard rejects with `ApiError` code `guard_unmet` and the guard's name in
+ * `condition`.
+ */
+export function transitionEngagement(
+  body: EngagementTransitionRequest,
+  options?: RequestOptions,
+): Promise<EngagementTransitionResponse> {
+  return postJson('/api/engagement-transition', body, engagementTransitionResponseSchema, options);
+}
+
+/** Ask Envoy for a partner message draft (`POST /api/envoy-draft`, staff bearer token). Saved pending L3 approval; nothing is sent. */
+export function requestEnvoyDraft(
+  body: EnvoyDraftRequest,
+  options?: RequestOptions,
+): Promise<EnvoyDraftResponse> {
+  return postJson('/api/envoy-draft', body, envoyDraftResponseSchema, options);
+}
+
+/** Ask Chronicle for an impact-story draft (`POST /api/chronicle-draft`, staff bearer token). A `not_ready` record saves nothing and returns null ids. */
+export function requestChronicleDraft(
+  body: ChronicleDraftRequest,
+  options?: RequestOptions,
+): Promise<ChronicleDraftResponse> {
+  return postJson('/api/chronicle-draft', body, chronicleDraftResponseSchema, options);
+}
+
+async function errorBody(response: Response): Promise<{ code: string; condition: string | null }> {
   try {
-    const body = (await response.json()) as { error?: unknown };
-    if (typeof body?.error === 'string' && body.error.length > 0) return body.error;
+    const body = (await response.json()) as { error?: unknown; condition?: unknown };
+    if (typeof body?.error === 'string' && body.error.length > 0) {
+      const condition =
+        typeof body.condition === 'string' && body.condition.length > 0 ? body.condition : null;
+      return { code: body.error, condition };
+    }
   } catch {
     // Not JSON — fall through to the status.
   }
-  return `http_${response.status}`;
+  return { code: `http_${response.status}`, condition: null };
 }
 
 export type WithFallback<T> =

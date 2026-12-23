@@ -37,7 +37,7 @@ work is now an ordered list of issues (next section).
 | M4 | Migrations review and sign-off, then `db push` | Carlos · #28 | **Done** (#28 closed 2026-10-29); migrations `0001`–`0013` on `main`. Access-model and tenancy decisions (C1–C4) are still open |
 | M4 | Hosted Supabase + Vercel envs + CD secrets | Jian · #27 | Open, mostly done: hosted deploys run through `cd.yml` with the pinned CLI (`npx vercel`), production `/api/health` is 200, the env inventory is in `stack/environments.md`. Left: model keys in Actions secrets, and a yes or no from Jian on moving off the personal Vercel account |
 | M5 | CI | Ramsey · #26 | `ci`, `eval-heuristics`, `db-test` and `api-test` jobs live in `ci.yml`; the judge job (D28) needs #27's keys |
-| M2–M5 | Screens for the five agents | Tony · #29 | Open. Scout's Apply form and review queue were removed (#89). Architect has screens; Pulse and Envoy first consumers are the client journey (D52); Chronicle has none |
+| M2–M5 | Screens for the five agents | Tony · #29 | Open. Scout's Apply form and review queue were removed (#89). Architect has screens, with approve/reject and the maturity radar. Staff screens for Pulse (health, stage change), Envoy (request, approve) and Chronicle (request, approve, promote lesson) are on `/business/:id`; all approvals go through one control (`src/components/approvals/`). Not built: editing a draft, sending, the client-facing Pulse and Envoy screens (D52) |
 | — | Learning Hub, client journey, staff Journeys tab | Tony / Ramsey · #82, #87, #88, #90, #91 | **Done, on `main`**: `/learn` (free prompt library; lessons with membership), `/journey` quest trail, `/admin/journeys`; migrations `0008`–`0013`. Not tracked by a D row |
 | — | Salesforce as the CRM; no PII in the app schema | Karthik / Ramsey · #28, #52, #84 | Schema done; `api/_salesforce.ts` talks only to the local stand-in. Live integration is D51 (#95) |
 | M5 | Production monitoring (B2) | Jian · #99 | Not built; folded into D54 |
@@ -126,7 +126,7 @@ since changed (the Apply form is gone, #89), the Landed column keeps the history
 
 | # | Item | State | Blocked by | Spec |
 |---|---|---|---|---|
-| D26 | `demoStore` → Supabase — `demoStore` and demo mode are gone (#79) and the screens read Supabase; the review queue went with #89. Left: approval queue UI (from D5), lessons review UI (from D15) | PARTIAL · re-check against #29 | — | `platform/agents/scout.md`, `architect.md` |
+| D26 | `demoStore` → Supabase — `demoStore` and demo mode are gone (#79) and the screens read Supabase; the review queue went with #89. Approvals are decided where the draft is shown (Architect plan, Envoy and Chronicle panels) and a lesson is promoted from the Chronicle panel. Left: a cross-engagement approval queue (from D5), a lessons list across engagements (from D15) | PARTIAL | — | `platform/agents/scout.md`, `architect.md` |
 | D27 | In-app contract signature UI — charter preview + typed-name form (stub until D9) | GAP | D9 | `platform/services/contract-consent.md` |
 
 ### Open — Carlos: decide first, then file the build (#28 itself closed 2026-10-29)

@@ -156,9 +156,15 @@ export default function ArchitectQueue() {
           <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
             <DraftingCompass size={40} className="text-slate-300" />
           </div>
-          <h3 className="text-2xl font-bold text-slate-900">Nothing here</h3>
-          <p className="text-slate-500 mt-2">
-            {query ? 'No partner matches that name.' : tab === 'to_assess' ? 'Every approved partner has been assessed.' : 'No assessments yet.'}
+          <h3 className="text-2xl font-bold text-slate-900">
+            {query ? 'No match' : tab === 'to_assess' ? 'No partners waiting' : 'No assessments yet'}
+          </h3>
+          <p className="text-slate-500 mt-2 max-w-md mx-auto">
+            {query
+              ? 'No partner matches that name.'
+              : tab === 'to_assess'
+                ? 'This queue lists partners whose application has been reviewed. Applications now arrive through the DSSG website, and the step that brings a reviewed application into this queue is not built yet, so nothing new can appear here. An empty queue does not mean every partner has been assessed.'
+                : 'No assessments yet.'}
           </p>
         </div>
       ) : (

@@ -26,9 +26,9 @@ The built-in AI agents are the reason this scales. **The AI handles repetitive w
 | Client journey (`/journey`): quest trail, readiness quests, DSSG's decision, "what's happening now" | Built |
 | Staff Journeys tab (`/admin/journeys`): decisions, contacts, time in stage | Built |
 | Learning Hub: free prompt library; lessons, badges and certificates with membership | Built. Membership is paid on Givebutter and granted by hand; automating it is [#98](https://github.com/dssg-nyc/nonprofit-success-ai/issues/98) |
-| Architect: assessment, maturity scoring, charter and 90-day plan | Built, with screens |
+| Architect: assessment, maturity scoring, charter and 90-day plan | Built, with screens; staff approve or reject the drafted plan on its page. Its queue has no feed until [#95](https://github.com/dssg-nyc/nonprofit-success-ai/issues/95), and signing the charter is not built |
 | Scout: intake triage | Logic, route, tests and evals are built. **No screen calls it.** Applications moved to the DSSG website (Web-to-Lead into Salesforce) and the portal's Apply form and review queue were removed ([#89](https://github.com/dssg-nyc/nonprofit-success-ai/issues/89)); reconnecting Scout is [#95](https://github.com/dssg-nyc/nonprofit-success-ai/issues/95) |
-| Pulse, Envoy, Chronicle | Logic, `/api` routes, tests and evals built; **no screens yet**. Nothing is sent by Envoy |
+| Pulse, Envoy, Chronicle | Logic, `/api` routes, tests and evals built. Staff screens sit on the engagement page (`/business/:id`): health card and stage change (Pulse), request and approve a partner message (Envoy), request and approve an impact story and promote its lesson (Chronicle). Nothing is sent by Envoy, drafts cannot be edited, and there are no client-facing Pulse or Envoy screens ([#96](https://github.com/dssg-nyc/nonprofit-success-ai/issues/96)) |
 | Salesforce integration | Written against a local stand-in schema; the live REST adapter is [#95](https://github.com/dssg-nyc/nonprofit-success-ai/issues/95) |
 | Volunteer-to-client matching | Not built |
 
@@ -159,7 +159,7 @@ Nothing in the agent or shared layers imports from `app/` or `components/`, so `
 | `/learn` | `learn/PromptLibrary` | signed in (free) |
 | `/learn/lessons`, `/learn/:trackId/:lessonId`, `/learn/certificate/:trackId` | `learn/LearnHub`, `LessonPage`, `CertificatePage` | signed in; lessons and certificates need an active membership (staff exempt) |
 | `/learn/impact` | `learn/ImpactPage` | staff |
-| `/business/:id` | `business/BusinessPortal` | signed in; RLS scopes the rows |
+| `/business/:id` | `business/BusinessPortal` | signed in; RLS scopes the rows. Staff also get the Pulse health card, the stage change, and the Envoy and Chronicle panels |
 | `/admin/:section?` (`journeys`, `assessments`) | `admin/AdminReview` | staff |
 | `/projects` | `architect/OngoingProjects` | staff |
 | `/architect/assess/:intakeId`, `/architect/plan/:intakeId` | `architect/ArchitectAssessment`, `ArchitectPlan` | staff |
