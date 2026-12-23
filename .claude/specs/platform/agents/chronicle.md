@@ -60,15 +60,15 @@ a deterministic path that would only agree.
 Assembled from Supabase by the caller:
 
 - Completed `engagements` rows and their terminal state (the
-  `engagements_enforce_transitions` trigger documented in `crm/security.md` §2
+  `engagements_enforce_transitions` trigger documented in `db/security.md` §2
   row 6 guarantees a completed engagement's data is stable — safe to summarize from).
 - Architect's charter and 90-day plan outputs — the stated success criteria are the natural
   basis for "did this engagement succeed." Success criteria are quoted in the narrative as
   the definition of success ("Success was defined as: …"); they are **not** outcomes. The
-  template's `outcomes` is **empty** until an achieved-outcomes source exists on
-  `ChronicleInput` (roadmap D46). Since `chronicle-draft-0.06` the model is not asked
+  template's `outcomes` is **only** `ChronicleInput.achievedOutcomes` (roadmap D46; empty
+  when the record states none) — see below. Since `chronicle-draft-0.06` the model is not asked
   for outcomes at all: `outcomes` is omitted from `chronicleModelSchema` and set to `[]`
-  in code, so a restated criterion cannot reach the draft.
+  in code from `achievedOutcomes`, so a restated criterion cannot reach the draft.
   *(R17, 2026-10-08: run 1's model lane restated criteria as achieved outcomes under 0.05.)*
   Prompt `chronicle-draft-0.07` (R18, 2026-10-13) fixes the thin branch's tense: it states the
   record's `status` ("The record says the engagement is completed; do not say it is starting
@@ -83,9 +83,26 @@ Assembled from Supabase by the caller:
   {summary 1}; {summary 2}…"), joined and never reworded; the prompt lists them as a
   `Recorded activity, in order` field inside the partner-data block and tells the model to
   quote, not embellish. Partner-derived text, so it goes through `partnerDataBlock`. The route
-  does not read them yet — only eval fixtures and tests supply them (roadmap **D48**; R18,
-  2026-10-13: run 2's template lane lost `clear` on 6 cases that had nothing but a count to
-  say).
+  builds them from `engagement_events` (`api/_engagement.ts` `summariseEvents`, roadmap **D48**;
+  R18, 2026-10-13: run 2's template lane lost `clear` on 6 cases that had nothing but a count to
+  say): the latest 10 events, oldest first, one verb phrase each ("held a session on
+  2026-03-09"; lifecycle events add "from {stage} to {stage}"). A line is built only from the
+  closed `kind` enum, the day of `created_at` and known stage names — never `detail.text`,
+  `detail.reason`, `evidence` or any other free text, so no PII can reach it.
+- `achievedOutcomes?: string[]` (at most 10, each 1-300 characters; roadmap **D46**) — what the
+  record states was achieved: the `detail.outcome` string of `milestone_completed` events
+  (`achievedOutcomesFromEvents`). It is the only source of the draft's `outcomes` (template and
+  model path alike, set in code); a line restating a success criterion or objective is dropped.
+  When more than 10 are recorded the latest 10 are kept, oldest first.
+  **Trust:** this is free text, unlike `eventSummaries`, and it is not verified. RLS lets a
+  partner insert a `milestone_completed` event on their own engagement
+  (`engagement_events_insert_own`, 0003_delivery), so a partner can state their own outcome
+  and it reaches the draft and the model prompt's partner-data block. The L3 approval is the
+  check today. Open decision: restrict the source to staff-authored events or a dedicated
+  writer before the pilot.
+  *(Convention, not schema: no migration defines `detail.outcome`, and no UI or route writes
+  it yet, so `outcomes` is `[]` in practice until a writer exists. Prompt `chronicle-draft-0.08`
+  lists them in the partner-data block.)*
 
 ## §3 Outputs
 
@@ -205,7 +222,7 @@ This is registry rows **D15** (the edge) and **D21** (the artifact).
 
 ## Contract
 
-- **Input:** `ChronicleDraftRequest` — `engagementId` (guid), `idempotencyKey` (8-200 chars) only (v4, 2026-10-08). `orgName`, `status`, `hasPlan`, `eventCount`, `objectives?` and `successCriteria?` are read by the route through RLS (`api/_engagement.ts`) into `ChronicleInput`; a caller can no longer supply the facts readiness is derived from. `eventSummaries?` (§2) is on `ChronicleInput` but not yet read by the route (D48).
+- **Input:** `ChronicleDraftRequest` — `engagementId` (guid), `idempotencyKey` (8-200 chars) only (v4, 2026-10-08). `orgName`, `status`, `hasPlan`, `eventCount`, `objectives?` and `successCriteria?` are read by the route through RLS (`api/_engagement.ts`) into `ChronicleInput`; a caller can no longer supply the facts readiness is derived from. `eventSummaries?` and `achievedOutcomes?` (§2) are read from `engagement_events` by the route (D48, D46).
 - **Model caps:** `headline` ≤200 and `narrative` ≤4,000 chars in `chronicleModelSchema`; `outcomes` is not model-generated.
 - **Output:** `ChronicleDraftResponse` — see §3
 - **Side effects:** On `thin` and `ready`, `submit_chronicle_draft()` (0004_drafts) writes, in one transaction, one `chronicle_drafts` row (with its factors), one pending L3 `story` approval, one audit event and the engagement's lesson candidate (upsert; a promoted lesson is left alone) and returns its `lessonId`; a replay with the same key returns the original, lesson included. `not_ready` writes nothing and makes no model or RPC call.
@@ -222,7 +239,7 @@ This is registry rows **D15** (the edge) and **D21** (the artifact).
 - No delete on `chronicle_drafts` — rows are audit trail. Staff approves or rejects via status field; rejected drafts are retained.
 - `readiness` omitted from `chronicleModelSchema` — gate is deterministic, not model-supplied.
 - `not_ready` is a 200 response, not an error — "nothing to write yet" is a correct answer.
-- `outcomes` lists only what the record states was achieved. Nothing in `ChronicleInput` records an achievement today, so the template and the model path both return `[]` on every readiness (the model schema omits the field) and a criterion or objective never becomes an outcome (D46; gated by `chronicleGrounding` and `chronicleReadiness`). With no objectives the "set out to" sentence is omitted, never replaced by a stock phrase.
+- `outcomes` lists only what the record states was achieved. Only `ChronicleInput.achievedOutcomes` becomes outcomes, so the template and the model path both return `[]` when the record states none (the model schema omits the field) and a criterion or objective never becomes an outcome (D46; gated by `chronicleGrounding` and `chronicleReadiness`). With no objectives the "set out to" sentence is omitted, never replaced by a stock phrase.
 
 ## Dependencies
 

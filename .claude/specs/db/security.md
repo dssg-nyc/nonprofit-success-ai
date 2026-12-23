@@ -323,7 +323,7 @@ model, so C1 changes these expectations.
 
 | Old requirement | Source | Now at | Status |
 |---|---|---|---|
-| Business `ownerId` must match creator's `request.auth.uid` | `security_spec.md:4` | `docs/crm/security.md` §1 / `0001_core.sql` policy `businesses_insert_own` | Carried |
+| Business `ownerId` must match creator's `request.auth.uid` | `security_spec.md:4` | `db/security.md` §1 / `0001_core.sql` policy `businesses_insert_own` | Carried |
 | Engagement must reference an existing Business, `ownerId` matches creator | `security_spec.md:5` | §1 / `0001_core.sql` FK `engagements.business_id` + policy `engagements_insert_own` | Carried |
 | Users read/write only their own Business and Engagement docs | `security_spec.md:6` | §1 / `0001_core.sql` owner-scoped policies on `businesses`, `engagements` | Carried |
 | `role` immutable by client once set | `security_spec.md:7` | §1 / `0001_core.sql` trigger `users_enforce_immutable` | Carried |

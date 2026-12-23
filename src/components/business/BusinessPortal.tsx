@@ -1,12 +1,19 @@
 import { useState, useEffect } from 'react';
 import { ErrorBanner } from '../ErrorBanner';
 import { reportSupabaseError } from '../supabaseErrors';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   supabase, liveQuery, toColumns, rowToDomain, handleSupabaseError, OperationType,
 } from '../../lib/supabase';
 import type { TablesInsert } from '../../lib/database.types';
-import { Business, Engagement, EngagementStage, EngagementStatus, StageLog } from '../../types';
+import { deriveCurrentStage } from '../../lib/lifecycle';
+import { Business, Engagement, EngagementStage, EngagementStatus } from '../../types';
+import { ChroniclePanel } from '../chronicle/ChroniclePanel';
+import { EnvoyPanel } from '../envoy/EnvoyPanel';
+import { HealthCard } from '../pulse/HealthCard';
+import { StageTransition } from '../pulse/StageTransition';
+import { LOG_KIND_LABEL, foldStageLogs, formatLogTime } from './stageLog';
+import type { LogKind, StageLogEntry } from './stageLog';
 import { motion, AnimatePresence } from 'motion/react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -27,39 +34,27 @@ interface FeedItem {
   stageName: string;
   status?: EngagementStatus;
   text?: string;
+  logKind?: LogKind;
+  /** Milliseconds since the epoch; 0 when the row carries no readable time. */
   timestamp: number;
   engagement: Engagement;
 }
 
-/** Fold `engagement_events` note rows back onto the engagements the portal renders as stage logs. */
-async function attachStageLogs(engagements: Engagement[]): Promise<Engagement[]> {
-  if (engagements.length === 0) return engagements;
+type StageLogs = Map<string, StageLogEntry[]>;
+
+/** The note and session rows of `engagement_events` for these stage rows, grouped by row. */
+async function loadStageLogs(engagements: Engagement[]): Promise<StageLogs> {
   const ids = engagements.map(e => e.id).filter(Boolean);
-  if (ids.length === 0) return engagements;
+  if (ids.length === 0) return new Map();
 
   const { data, error } = await supabase
     .from('engagement_events')
     .select('engagement_id, detail, created_at, kind')
     .in('engagement_id', ids)
-    .order('created_at', { ascending: true });
+    .in('kind', ['note_added', 'session_held']);
 
-  if (error || !data) return engagements;
-
-  const byEng = new Map<string, StageLog[]>();
-  for (const row of data) {
-    // `detail` is a jsonb object; a note carries its text under `text`.
-    const text = (row.detail as { text?: string } | null)?.text;
-    if (row.kind !== 'note_added' || !text) continue;
-    const ms = Date.parse(row.created_at);
-    const logs = byEng.get(row.engagement_id) ?? [];
-    logs.push({ text, timestamp: { seconds: Number.isNaN(ms) ? 0 : ms / 1000 } });
-    byEng.set(row.engagement_id, logs);
-  }
-
-  return engagements.map(e => ({
-    ...e,
-    stageLogs: byEng.get(e.id) ?? e.stageLogs ?? [],
-  }));
+  if (error) throw error;
+  return foldStageLogs(data ?? []);
 }
 
 const STAGES: { id: EngagementStage; label: string; short: string; icon: LucideIcon; color: string }[] = [
@@ -71,7 +66,7 @@ const STAGES: { id: EngagementStage; label: string; short: string; icon: LucideI
   { id: 'membership', label: 'Membership', short: 'Membership', icon: CheckCircle, color: 'text-purple-600 bg-purple-100' },
 ];
 
-export default function BusinessPortal() {
+export default function BusinessPortal({ isAdmin = false }: { isAdmin?: boolean }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [business, setBusiness] = useState<Business | null>(null);
@@ -82,6 +77,11 @@ export default function BusinessPortal() {
   const [error, setError] = useState<string | null>(null);
   const [stageLogTab, setStageLogTab] = useState<'current' | 'history'>('current');
   const [newLogEntry, setNewLogEntry] = useState('');
+  const [logKind, setLogKind] = useState<LogKind>('note_added');
+  const [logs, setLogs] = useState<StageLogs>(new Map());
+  // Bumped after a stage change so the stage rows and the health signal are read again
+  // without waiting for the realtime channel.
+  const [refreshKey, setRefreshKey] = useState(0);
   const [feedDetail, setFeedDetail] = useState<FeedItem | null>(null);
 
   useEffect(() => {
@@ -116,17 +116,16 @@ export default function BusinessPortal() {
       'engagements',
       () => supabase.from('engagements').select('*').eq('business_id', id),
       (data) => {
-        void attachStageLogs(data).then((withLogs) => {
-          setEngagements(withLogs);
+        setEngagements(data);
+        // Open on the stage the business is at.
+        const current = deriveCurrentStage(data);
+        if (current) setActiveStage(current.stage);
+        setLoading(false);
 
-          // If we have engagements, set the latest one as active by default or the first one
-          if (withLogs.length > 0) {
-            const inProgress = withLogs.find(e => e.status === 'in_progress');
-            if (inProgress) setActiveStage(inProgress.stage);
-            else setActiveStage(withLogs[withLogs.length - 1].stage);
-          }
-
-          setLoading(false);
+        loadStageLogs(data).then(setLogs).catch((err) => {
+          setError(
+            reportSupabaseError(err, OperationType.LIST, 'engagement_events', 'Could not load the stage logs. Notes and sessions may be missing below.'),
+          );
         });
       },
       (err) => {
@@ -139,7 +138,7 @@ export default function BusinessPortal() {
     );
 
     return unsubscribe;
-  }, [id, navigate]);
+  }, [id, navigate, refreshKey]);
 
   const getCurrentEngagement = () => engagements.find(e => e.stage === activeStage);
 
@@ -152,17 +151,18 @@ export default function BusinessPortal() {
         stage: engagement.stage,
         stageName: STAGES.find(s => s.id === engagement.stage)?.label || engagement.stage,
         status: engagement.status,
-        timestamp: engagement.updatedAt?.seconds || 0,
+        timestamp: (engagement.updatedAt?.seconds ?? 0) * 1000,
         engagement
       });
-      (engagement.stageLogs || []).forEach((log, idx) => {
+      (logs.get(engagement.id) ?? []).forEach((log, idx) => {
         items.push({
           id: `${engagement.id}-log-${idx}`,
           type: 'log',
           stage: engagement.stage,
           stageName: STAGES.find(s => s.id === engagement.stage)?.label || engagement.stage,
           text: log.text,
-          timestamp: log.timestamp?.seconds || 0,
+          logKind: log.kind,
+          timestamp: Date.parse(log.at) || 0,
           engagement
         });
       });
@@ -172,10 +172,11 @@ export default function BusinessPortal() {
 
   // Stage changes are not written from the browser: engagements is read-only to partners
   // (0001_core) and stages move only through transition_engagement() (/api/engagement-
-  // transition). A partner's note is an append-only `note_added` event on the stage's row.
-  const addStageLog = async (logText: string) => {
+  // transition). A log entry is an append-only event on the stage's row: `note_added`, or
+  // for staff `session_held` (a session may be logged with no description).
+  const addStageLog = async (logText: string, kind: LogKind) => {
     const text = logText.trim();
-    if (!text) return;
+    if (!text && kind === 'note_added') return;
 
 
     const existing = getCurrentEngagement();
@@ -199,21 +200,19 @@ export default function BusinessPortal() {
           engagementId: existing.id,
           organizationId: existing.organizationId,
           createdBy: user.id,
-          kind: 'note_added',
-          detail: { text },
+          kind,
+          detail: text ? { text } : {},
         }),
       );
 
       if (error) handleSupabaseError(error, OperationType.CREATE, 'engagement_events');
       // The engagements subscription does not fire on an event insert, so append locally.
-      const entry: StageLog = { text, timestamp: { seconds: Date.now() / 1000 } };
-      setEngagements(prev => prev.map(e => e.id === existing.id
-        ? { ...e, stageLogs: [...(e.stageLogs || []), entry] }
-        : e));
+      const entry: StageLogEntry = { kind, text, at: new Date().toISOString() };
+      setLogs(prev => new Map(prev).set(existing.id, [...(prev.get(existing.id) ?? []), entry]));
       setNewLogEntry('');
-    } catch (err) {
-      console.error('BusinessPortal: note save failed — note not recorded', err);
-      setError('Could not save this note. It was not recorded.');
+    } catch {
+      // handleSupabaseError has already logged the code; the row itself is not logged.
+      setError('Could not save this entry. It was not recorded.');
     } finally {
       setSaving(false);
     }
@@ -230,6 +229,11 @@ export default function BusinessPortal() {
   }
 
   const currentEngagement = getCurrentEngagement();
+  const currentLogs = currentEngagement ? logs.get(currentEngagement.id) ?? [] : [];
+  // Where the business is, as opposed to the stage being viewed (`activeStage`).
+  const live = deriveCurrentStage(engagements);
+  const engagementIds = engagements.map(e => e.id);
+  const membershipRow = engagements.find(e => e.stage === 'membership');
 
   return (
     <div className="bg-bg-base min-h-screen">
@@ -244,13 +248,22 @@ export default function BusinessPortal() {
             <ChevronLeft size={14} />
             Portfolio Index
           </button>
-          <div className="flex items-center gap-4">
-            <div className="flex flex-col items-end">
-              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">Status</span>
-              <span className="text-xs font-bold text-emerald-600 uppercase">Live Collaboration</span>
+          {isAdmin && (
+            <div className="flex items-center gap-6">
+              <Link
+                to="/projects"
+                className="text-slate-400 hover:text-dssg-blue transition-all font-bold text-[10px] uppercase tracking-[0.2em]"
+              >
+                Projects
+              </Link>
+              <Link
+                to={`/architect/plan/${business.id}`}
+                className="text-slate-400 hover:text-dssg-blue transition-all font-bold text-[10px] uppercase tracking-[0.2em]"
+              >
+                Architect plan
+              </Link>
             </div>
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-sm shadow-emerald-200" />
-          </div>
+          )}
         </div>
       </div>
 
@@ -347,10 +360,10 @@ export default function BusinessPortal() {
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-slate-800 uppercase tracking-tight truncate">{item.stageName}</p>
                       <p className="text-[10px] text-slate-500 font-medium">
-                        {item.type === 'status' ? `Status: ${item.status}` : 'Log entry'}
+                        {item.type === 'status' ? `Status: ${item.status}` : LOG_KIND_LABEL[item.logKind ?? 'note_added']}
                       </p>
                       <p className="text-[9px] text-slate-400 mt-1">
-                        {new Date(item.timestamp * 1000).toLocaleDateString()}
+                        {item.timestamp ? new Date(item.timestamp).toLocaleDateString() : 'Date unknown'}
                       </p>
                     </div>
                   </div>
@@ -360,7 +373,7 @@ export default function BusinessPortal() {
           </div>
 
           {/* Budget/Project Detail — Stat Block Pattern */}
-          <div className={`col-span-12 lg:col-span-5 row-span-2 bento-card p-10 flex flex-col justify-between ${
+          <div className={`col-span-12 lg:col-span-5 ${isAdmin && live ? 'row-span-2' : 'row-span-4'} bento-card p-10 flex flex-col justify-between ${
             activeStage === 'hackathon_ready' ? 'bg-slate-900 text-white border-slate-800' : ''
           }`}>
             <div className="flex justify-between items-start">
@@ -374,40 +387,30 @@ export default function BusinessPortal() {
                   {activeStage === 'budget_check' ? 'Financial Roadmap' : 'Milestone Detail'}
                 </p>
               </div>
-              {activeStage === 'budget_check' && <div className="px-2 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-bold rounded">FY2026 ACTIVE</div>}
             </div>
 
             <div className="mt-8">
               {activeStage === 'budget_check' ? (
-                <div className="flex flex-col gap-4">
+                currentEngagement?.budget_amount == null ? (
+                  <p className="text-lg font-medium text-slate-500">No budget amount recorded for this stage.</p>
+                ) : (
                   <div className="flex items-baseline gap-2">
                     <span className="text-5xl font-display font-bold text-dssg-blue tracking-tighter">
-                      ${currentEngagement?.budget_amount?.toLocaleString() || '0.00'}
+                      ${currentEngagement.budget_amount.toLocaleString()}
                     </span>
                     <span className="text-sm font-bold text-slate-300 uppercase tracking-widest">USD</span>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex-grow h-2 bg-slate-100 rounded-full overflow-hidden">
-                      <div className="h-full bg-dssg-orange w-[75%] rounded-full shadow-sm shadow-orange-200" />
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-400">75% ALLOCATED</span>
-                  </div>
-                </div>
+                )
               ) : activeStage === 'hackathon_ready' ? (
-                <div>
-                  <p className="text-3xl font-display font-bold text-white mb-3 leading-tight">{currentEngagement?.hackathon_project || 'Define Solution Architecture'}</p>
-                  <p className="text-sm text-blue-100/70 font-medium leading-relaxed">Co-developing diagnostic models for local supply chain efficiency.</p>
-                </div>
+                <p className="text-3xl font-display font-bold text-white leading-tight">
+                  {currentEngagement?.hackathon_project || 'No hackathon project recorded yet.'}
+                </p>
+              ) : currentEngagement?.notes ? (
+                <p className="text-lg font-medium text-slate-700 leading-snug whitespace-pre-line">{currentEngagement.notes}</p>
               ) : (
-                <div className="flex flex-col gap-3">
-                  <p className="text-lg font-medium text-slate-700 leading-snug italic">
-                    "{currentEngagement?.notes?.slice(0, 80) || 'Engagement documentation protocol active. Input milestones below.'}"
-                  </p>
-                  <div className="flex items-center gap-2 opacity-50">
-                    <History size={14} className="text-dssg-blue" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">Historical Context Logged</span>
-                  </div>
-                </div>
+                <p className="text-lg font-medium text-slate-500">
+                  {currentEngagement ? 'No notes recorded for this stage.' : 'This stage has not started.'}
+                </p>
               )}
             </div>
           </div>
@@ -446,15 +449,14 @@ export default function BusinessPortal() {
                     <div className="space-y-2">
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">Stage Logs</p>
                       <div className="max-h-40 overflow-y-auto space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                        {(currentEngagement?.stageLogs || []).length === 0 ? (
+                        {currentLogs.length === 0 ? (
                           <p className="text-[10px] text-slate-400 italic">No logs yet</p>
                         ) : (
-                          (currentEngagement?.stageLogs || []).map((log, idx) => (
+                          currentLogs.map((log, idx) => (
                             <div key={idx} className="text-[10px] bg-white p-2 rounded border border-slate-100">
-                              <p className="text-slate-600 font-medium">{log.text}</p>
-                              <p className="text-[9px] text-slate-400 mt-1">
-                                {new Date((log.timestamp?.seconds ?? NaN) * 1000).toLocaleString()}
-                              </p>
+                              <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400">{LOG_KIND_LABEL[log.kind]}</p>
+                              {log.text && <p className="text-slate-600 font-medium">{log.text}</p>}
+                              <p className="text-[9px] text-slate-400 mt-1">{formatLogTime(log.at)}</p>
                             </div>
                           ))
                         )}
@@ -463,18 +465,29 @@ export default function BusinessPortal() {
 
                     <div className="space-y-2">
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest pl-1">Add Log Entry</p>
+                      {isAdmin && (
+                        <select
+                          value={logKind}
+                          onChange={(e) => setLogKind(e.target.value as LogKind)}
+                          aria-label="Kind of log entry"
+                          className="w-full p-2 bg-slate-50 border border-slate-100 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-blue-100"
+                        >
+                          <option value="note_added">Note</option>
+                          <option value="session_held">Session held</option>
+                        </select>
+                      )}
                       <textarea
                         className="w-full h-20 p-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-medium focus:ring-2 focus:ring-blue-100 outline-none resize-none"
-                        placeholder="Document milestone or update..."
+                        placeholder={logKind === 'session_held' ? 'What the session covered (optional)' : 'Document milestone or update...'}
                         value={newLogEntry}
                         onChange={(e) => setNewLogEntry(e.target.value)}
                       />
                       <button
-                        onClick={() => void addStageLog(newLogEntry)}
-                        disabled={saving || !newLogEntry.trim()}
+                        onClick={() => void addStageLog(newLogEntry, isAdmin ? logKind : 'note_added')}
+                        disabled={saving || (!newLogEntry.trim() && !(isAdmin && logKind === 'session_held'))}
                         className="w-full py-2 bg-dssg-orange text-white rounded-lg text-[10px] font-bold uppercase disabled:opacity-50 hover:bg-orange-600 transition-all"
                       >
-                        {saving ? 'Saving...' : 'Add Log'}
+                        {saving ? 'Saving...' : isAdmin && logKind === 'session_held' ? 'Log session' : 'Add Log'}
                       </button>
                     </div>
                   </div>
@@ -489,15 +502,13 @@ export default function BusinessPortal() {
                             {STAGES.find(s => s.id === engagement.stage)?.label}
                           </p>
                           <div className="space-y-2">
-                            {(engagement.stageLogs || []).length === 0 ? (
+                            {(logs.get(engagement.id) ?? []).length === 0 ? (
                               <p className="text-[9px] text-slate-400 italic">No logs</p>
                             ) : (
-                              (engagement.stageLogs || []).map((log, idx) => (
+                              (logs.get(engagement.id) ?? []).map((log, idx) => (
                                 <div key={idx} className="text-[9px] bg-white p-2 rounded border border-slate-100">
-                                  <p className="text-slate-600">{log.text}</p>
-                                  <p className="text-[8px] text-slate-400 mt-1">
-                                    {new Date((log.timestamp?.seconds ?? NaN) * 1000).toLocaleString()}
-                                  </p>
+                                  <p className="text-slate-600">{log.text || LOG_KIND_LABEL[log.kind]}</p>
+                                  <p className="text-[8px] text-slate-400 mt-1">{formatLogTime(log.at)}</p>
                                 </div>
                               ))
                             )}
@@ -510,24 +521,35 @@ export default function BusinessPortal() {
 
           </div>
 
-          {/* Account Management (Bento: Small Horizontal) */}
-          <div className="col-span-12 lg:col-span-5 row-span-2 bento-card bg-emerald-50 border-emerald-100 p-8 flex items-center justify-between">
-            <div>
-              <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-600 mb-4">Account Manager</h2>
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-emerald-200 flex items-center justify-center font-bold text-emerald-800 text-sm">ER</div>
-                <div>
-                  <p className="font-bold text-slate-800">Elena Rodriguez</p>
-                  <p className="text-[10px] text-emerald-700 font-medium">e.rodriguez@nyc-dssg.org</p>
-                </div>
-              </div>
+          {/* Pulse health for the stage the business is at (staff only). */}
+          {isAdmin && live && (
+            <div className="col-span-12 lg:col-span-5 row-span-2">
+              <HealthCard engagementId={live.row.id} refreshKey={refreshKey} />
             </div>
-            <button className="px-6 py-3 bg-white text-emerald-600 border border-emerald-200 rounded-xl text-xs font-bold shadow-sm hover:shadow-md transition-all">
-              Message Elena
-            </button>
-          </div>
+          )}
 
         </div>
+
+        {/* Staff workspace: stage change, partner message, impact story. */}
+        {isAdmin && (
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            <StageTransition
+              businessId={business.id}
+              currentStage={live?.stage ?? null}
+              onTransitioned={() => setRefreshKey(k => k + 1)}
+            />
+            {live ? (
+              <>
+                <EnvoyPanel engagementId={live.row.id} engagementIds={engagementIds} />
+                <ChroniclePanel engagementId={membershipRow?.id ?? live.row.id} engagementIds={engagementIds} />
+              </>
+            ) : (
+              <p className="lg:col-span-2 bento-card p-6 text-xs text-slate-500">
+                Messages and the impact story become available once this business has a first stage.
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Feed Detail Modal */}
@@ -552,7 +574,7 @@ export default function BusinessPortal() {
                   {feedDetail.stageName}
                 </p>
                 <h3 className="text-2xl font-display font-bold text-dssg-blue">
-                  {feedDetail.type === 'status' ? 'Status Update' : 'Log Entry'}
+                  {feedDetail.type === 'status' ? 'Status Update' : LOG_KIND_LABEL[feedDetail.logKind ?? 'note_added']}
                 </h3>
               </div>
 
@@ -579,14 +601,14 @@ export default function BusinessPortal() {
                 ) : (
                   <div>
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Log Entry</p>
-                    <p className="text-sm text-slate-700 bg-slate-50 p-4 rounded-lg leading-relaxed">{feedDetail.text}</p>
+                    <p className="text-sm text-slate-700 bg-slate-50 p-4 rounded-lg leading-relaxed">{feedDetail.text || 'No description recorded.'}</p>
                   </div>
                 )}
 
                 <div>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Timestamp</p>
                   <p className="text-sm text-slate-600">
-                    {new Date(feedDetail.timestamp * 1000).toLocaleString()}
+                    {feedDetail.timestamp ? new Date(feedDetail.timestamp).toLocaleString() : 'Time unknown'}
                   </p>
                 </div>
               </div>

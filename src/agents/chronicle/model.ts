@@ -1,10 +1,10 @@
 import { deriveHitlTier } from "../../guardrails/hitl.js";
 import { callModel } from "../../model/gateway.js";
 import type { ChronicleDraft, ChronicleInput } from "../../types/index.js";
-import { assessChronicleReadiness, generateChronicleDraft } from "./draft.js";
+import { achievedOutcomesOf, assessChronicleReadiness, generateChronicleDraft } from "./draft.js";
 import { buildChroniclePrompt, chronicleModelSchema } from "./schema.js";
 
-export const CHRONICLE_DRAFT_PROMPT_VERSION = "chronicle-draft-0.07";
+export const CHRONICLE_DRAFT_PROMPT_VERSION = "chronicle-draft-0.08";
 
 /**
  * The model-backed Chronicle path; `draft.ts` `generateChronicleDraft()` is its
@@ -44,10 +44,10 @@ export async function draftChronicleWithModel(
       ...object,
       engagementId: input.engagementId,
       readiness,
-      // No achievement is recorded in the input (roadmap D46), so none is claimed on the
-      // model path either: the model is not asked for outcomes (`chronicleModelSchema`)
-      // and could not set them if it tried. Same as `generateChronicleDraft()`.
-      outcomes: [],
+      // Outcomes are the record's `achievedOutcomes` (roadmap D46), set in code: the model
+      // is not asked for outcomes (`chronicleModelSchema`) and could not set them if it
+      // tried. Empty when the record states none. Same as `generateChronicleDraft()`.
+      outcomes: achievedOutcomesOf(input),
       hitlTier: deriveHitlTier("chronicle"),
     },
     runId,

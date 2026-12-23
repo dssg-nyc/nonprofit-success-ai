@@ -43,7 +43,7 @@ select ok((select id from filed) is not null, 'an anonymous session files an App
 reset role;
 
 select results_eq(
-  $$ select salesforce_lead_id, website, org_type, deliverables, resources, stakeholders, impact, compensation
+  $$ select salesforce_lead_id::text, website, org_type, deliverables, resources, stakeholders, impact, compensation
        from scout_intakes where id = (select id from filed) $$,
   $$ values ('00QDS0000000002AAA'::text, 'https://payload.example.org'::text, '501c3'::text,
              array['Dashboard', 'Database Management']::text[], 'Sheets'::text, 'Our ED and data lead.'::text,
@@ -58,7 +58,7 @@ select results_eq(
 );
 
 select results_eq(
-  $$ select mission_source, website_lookup, deliverables, salesforce_lead_id from scout_intakes where id = (select id from filed_old) $$,
+  $$ select mission_source, website_lookup, deliverables, salesforce_lead_id::text from scout_intakes where id = (select id from filed_old) $$,
   $$ values ('applicant'::text, 'skipped'::text, '{}'::text[], null::text) $$,
   'an old-form payload still files, as the applicant''s own mission'
 );

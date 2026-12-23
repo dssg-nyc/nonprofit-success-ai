@@ -11,7 +11,7 @@ import type { UserClient } from "./_auth.js";
 import { checkModelBudget } from "./_budget.js";
 import { modelKeyConfigured } from "./_env.js";
 import { parseJsonBody } from "./_http.js";
-import { loadEngagementFacts } from "./_engagement.js";
+import { loadChronicleEvents, loadEngagementFacts } from "./_engagement.js";
 import { handler } from "./_request.js";
 
 /**
@@ -171,7 +171,7 @@ export const POST = handler("chronicle-draft", async (request: Request) => {
   const loaded = await loadEngagementFacts(client, engagement);
   if (!loaded.ok) return loaded.response;
   const { status, orgName, hasPlan, eventCount, objectives, successCriteria } = loaded.facts;
-  const input: ChronicleInput = {
+  const facts: ChronicleInput = {
     engagementId: req.engagementId,
     status,
     orgName,
@@ -181,10 +181,11 @@ export const POST = handler("chronicle-draft", async (request: Request) => {
     ...(successCriteria ? { successCriteria } : {}),
   };
 
-  // Nothing to write a story from: the empty draft, no model call, nothing saved.
-  if (assessChronicleReadiness(input) === "not_ready") {
+  // Nothing to write a story from: the empty draft, no model call, nothing saved. Readiness
+  // needs only the facts above, so the event rows are not read for a draft that says nothing.
+  if (assessChronicleReadiness(facts) === "not_ready") {
     const empty: ChronicleDraftResponse = {
-      ...generateChronicleDraft(input),
+      ...generateChronicleDraft(facts),
       source: "fallback",
       approvalId: null,
       draftId: null,
@@ -208,6 +209,17 @@ export const POST = handler("chronicle-draft", async (request: Request) => {
     return json({ error: "engagement_lookup_failed" }, 502);
   }
   if (!membershipStage) return json({ error: "membership_stage_required" }, 422);
+
+  // The event rows, as one PII-free line per event (D48) and the recorded achievements
+  // (D46). Read only now that a draft will be written. A read error stops here (502):
+  // a story drafted without the record it summarises would look complete and not be.
+  const events = await loadChronicleEvents(client, req.engagementId);
+  if (!events.ok) return events.response;
+  const input: ChronicleInput = {
+    ...facts,
+    ...(events.eventSummaries ? { eventSummaries: events.eventSummaries } : {}),
+    ...(events.achievedOutcomes ? { achievedOutcomes: events.achievedOutcomes } : {}),
+  };
 
   // readiness, engagementId and the tier are stamped in agents/chronicle/model.ts — never
   // taken from the model. A fallback saves the deterministic draft.

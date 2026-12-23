@@ -259,6 +259,7 @@ squashed files may still be edited in place; after it, take the next free number
 | `spine.test.sql` | Telemetry, approvals, audit events, milestones / tasks, documents, `agent_run_metrics` |
 | `rpcs.test.sql` | The draft commands, `transition_engagement()`, lessons, `provenance_chain` — blocks that build on each other's rows |
 | `salesforce.test.sql` | The stand-in's boundary: no direct table reads, `upsert_applicant()` idempotency and name/title split, `get_contacts()` admin-only. Needs `migrations/reference/salesforce/schema.sql` loaded (every `db reset` / `db start` does) |
+| `cross_tenant.test.sql` | Two nonprofits, a third-org owner and a staff user against `journey_quests`, `journey_status`, `lesson_progress`, `learning_profiles`, `learning_memberships`: no cross-tenant read, update, delete or re-homing of a row; staff write limits; the service role as the only membership writer (#99) |
 
 It documents what the schema does today, including the org model (see above), not what
 C1 will make it. Every row count is scoped to fixture ids, so rows left in the local

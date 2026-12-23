@@ -127,7 +127,7 @@ deterministic.
 **Pulse does not write `engagements.stage`.** Per the 2026-08-06 meeting
 resolution, this service only *observes* engagement health. U5 was resolved 2026-08-21 —
 the writer is a server-side domain command, `POST /api/engagement-transition`
-([crm/lifecycle.md](../../crm/lifecycle.md) §2) — and this service is deliberately not it.
+([db/lifecycle.md](../../db/lifecycle.md) §2) — and this service is deliberately not it.
 Making the observer the writer would make health signals self-fulfilling.
 
 **An at-risk signal does not auto-trigger a communication draft.** Pulse surfaces the
@@ -149,7 +149,7 @@ signal to staff, who then decide to initiate via Envoy.
 - Reached via `GET /api/pulse-health?engagementId=` (caller JWT, `api/_auth.ts`), called from the SPA by `src/lib/api.ts` `fetchPulse()`. Dashboard components receive a `PulseSignal` and do not call Supabase directly for health state.
 - Read-only Supabase client (anon key with RLS) is sufficient — no service-role access needed.
 - An unknown stage has no window rather than a default one — no stage added by migration without updating `STAGE_WINDOW_DAYS` can mark every engagement in it stalled.
-- Pulse does not write `engagements.stage`. The writer is the transition command ([crm/lifecycle.md](../../crm/lifecycle.md) §2); Pulse reads only.
+- Pulse does not write `engagements.stage`. The writer is the transition command ([db/lifecycle.md](../../db/lifecycle.md) §2); Pulse reads only.
 - An at-risk result must not auto-trigger an Envoy draft — surfaces signal to staff only.
 
 ## Dependencies
@@ -197,7 +197,7 @@ Cited from [`roadmap.md`](../../../roadmap.md) — this spec does not mint numbe
 1. ~~What columns does `engagement_events` expose for blocker flags?~~ **Resolved — an event-type enum value:** `kind = blocker_raised` (`0001_core.sql` enum, `0003_delivery.sql` table).
 2. Should health history be tracked (a `health_snapshots` table written periodically) for trend reporting, or is always-current sufficient for the MVP dashboard?
 3. ~~Are the thresholds uniform across stages, or per-stage?~~ **Resolved 2026-08-21 — both.** The silence thresholds (`STALLED_SILENCE_DAYS`, `AT_RISK_SILENCE_DAYS`) are uniform; stage overrun is per-stage via `STAGE_WINDOW_DAYS`. Still open: whether the six window values are right, which needs data from a producer for `engagement_events` (question 4).
-4. Who writes `engagement_events` — the table and its RLS exist; no producer does. The transition command becomes the first ([crm/lifecycle.md](../../crm/lifecycle.md) §4 writes an event on every transition), but it does not cover `session_held` or `note_added`. Until a fuller producer lands, engagements with no events read as `at_risk` with "no recorded activity".
+4. Who writes `engagement_events` — the table and its RLS exist; no producer does. The transition command becomes the first ([db/lifecycle.md](../../db/lifecycle.md) §4 writes an event on every transition), but it does not cover `session_held` or `note_added`. Until a fuller producer lands, engagements with no events read as `at_risk` with "no recorded activity".
 5. Whether a scheduled weekly digest is worth adding on top of pull-on-read (would call the same function).
 6. Whether Envoy comms history should feed back as an activity signal (reverse direction of the Pulse→Envoy relationship — undesigned).
 
@@ -210,7 +210,7 @@ Cited from [`roadmap.md`](../../../roadmap.md) — this spec does not mint numbe
 | Green-field state | `design-system.md:52` | (this doc) | Closed — spec complete |
 | Silence thresholds `STALL_DAYS = 30` + `STAGE_OVERRUN_DAYS = 14` offset | earlier draft of this doc | §3, §4 | Changed 2026-08-21 — corrected to `STALLED_SILENCE_DAYS = 21` / `AT_RISK_SILENCE_DAYS = 14` with a per-stage `STAGE_WINDOW_DAYS` table, reconciled against the prototype's `pulse/health.ts`. The draft contradicted the only working implementation and inverted the overrun verdict (`at_risk` → `stalled`) |
 | Five ordered rules over four inputs | prior Pulse spec §Taxonomy | §3 | Carried — restored the five-rule shape; an earlier draft folded it to four and lost the silence/overrun distinction |
-| Health service does not write `engagements.stage` (Q2 resolution) | 2026-08-06 meeting, via `design-system.md` §5 U5 | §7 / Rules | Carried — U5 resolved elsewhere 2026-08-21 ([crm/lifecycle.md](../../crm/lifecycle.md) §2); this service stays read-only |
+| Health service does not write `engagements.stage` (Q2 resolution) | 2026-08-06 meeting, via `design-system.md` §5 U5 | §7 / Rules | Carried — U5 resolved elsewhere 2026-08-21 ([db/lifecycle.md](../../db/lifecycle.md) §2); this service stays read-only |
 | Health-signal handoff to DSSG staff | `design-system.md:79` (handoff diagram) | §Responsibility, §3 Outputs | Carried |
 | Health taxonomy undesigned | prior Pulse spec §Outputs | §3 Health taxonomy | Closed — `on_track`/`at_risk`/`stalled` |
 | "Activity signal" undefined | prior Pulse spec §Inputs | §2 Inputs | Closed — `engagement_events`, 0003_delivery |

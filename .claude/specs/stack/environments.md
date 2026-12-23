@@ -1,7 +1,9 @@
 # Environments — local, staging, production
 
-**Status:** deploys are paused (see What is missing); the hosted Supabase projects (staging and prod) are
-tracked in #27 (Jian). This describes the intended shape and what is missing.
+**Status (2026-12-23):** hosted deploys are live. `cd.yml` deploys a preview on every PR
+and `--prod` on push to `main`, each only after CI passes, and each is checked against
+`/api/health`. Production answers `200 {"ok":true,"supabase":"ok"}`. What is still open on
+#27 is listed under "What is missing".
 
 ## The three environments
 
@@ -50,33 +52,72 @@ npx supabase link --project-ref <staging-ref>
 npx supabase db push
 ```
 
+## Env inventory
+
+Every variable the code or the workflows read, found by grepping `process.env`,
+`import.meta.env`, `secrets.` and `vars.` on 2026-12-23. Values are never written here.
+"Vercel" means the project's environment variables, set per scope (Development / Preview /
+Production); `.env` is the git-ignored local file (`cp .env.example .env`).
+
+### Runtime: the deployed app
+
+| Variable | Side | Read by | Lives in | Holder |
+|---|---|---|---|---|
+| `VITE_SUPABASE_URL` | client (public) | `src/lib/supabase.ts`; server fallback in `api/_env.ts`, `src/observability/recorder.ts` | Vercel, `.env` | Vercel project owner |
+| `VITE_SUPABASE_ANON_KEY` | client (public) | `src/lib/supabase.ts`; server fallback in `api/_env.ts` | Vercel, `.env` | Vercel project owner |
+| `VITE_GIVEBUTTER_MEMBERSHIP_URL` | client (public) | `src/components/learn/membership/MembershipButton.tsx` | Vercel, `.env` | Vercel project owner |
+| `VITE_OFFICE_HOURS_BOOKING_URL` | client (public) | `src/components/learn/WorkshopsPanel.tsx` | Vercel, `.env` | Vercel project owner |
+| `VITE_WORKSHOPS_CALENDAR_EMBED_URL` | client (public) | `src/components/learn/WorkshopsPanel.tsx` | Vercel, `.env` | Vercel project owner |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | server (public values) | `api/_env.ts`; optional, win over the `VITE_` names when set | Vercel (optional), set by `make dev-api` / `make api-test` locally | Vercel project owner |
+| `SUPABASE_SERVICE_ROLE_KEY` | **server only, secret** | `src/observability/recorder.ts` (writes `agent_runs`), nowhere else | Vercel, `.env` | Vercel project owner; issued by the Supabase project owner |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | **server only, secret** | `api/_env.ts`, `src/model/gateway.ts`; unset means every agent route uses its deterministic fallback | Vercel, `.env` | Vercel project owner; issued from the Google AI account |
+| `CRON_SECRET` | **server only, secret** | `api/keepalive.ts` (Vercel Cron sends it as the bearer) | Vercel (Production) | Vercel project owner |
+| `MODEL_CALLS_PER_HOUR` | server, not secret | `api/_budget.ts`; optional, has a default | Vercel (optional) | Vercel project owner |
+| `GATEWAY_MODEL`, `GATEWAY_THINKING_LEVEL`, `GATEWAY_PRICING` | server, not secret | `src/model/gateway.ts`, `src/model/pricing.ts`; optional overrides | Vercel or `.env` (optional) | Ramsey |
+| `LOG_LEVEL` | server, not secret | `src/observability/log.ts`; optional | Vercel or `.env` (optional) | Ramsey |
+
+### CI and CD: GitHub Actions
+
+| Name | Kind | Read by | State | Holder |
+|---|---|---|---|---|
+| `VERCEL_TOKEN` | secret | `cd.yml` deploy and health check | set 2026-08-22, from a personal Vercel scope | repo admin |
+| `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | secret | `cd.yml` | set 2026-08-22, same personal scope | repo admin |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | secret, optional | `cd.yml` health check; `vercel curl` mints its own bypass without it | not set | repo admin |
+| `DEPLOY_ENABLED` | variable | `cd.yml` `deploy` job condition | `true` since 2026-10-25 | repo admin |
+| `GOOGLE_GENERATIVE_AI_API_KEY`, `OPENAI_API_KEY` | secret | the judge eval job (D28), not yet written | **not set** | repo admin |
+
+CI itself (`ci.yml`) reads no secret: `db-test` and `api-test` run against a local stack
+started in the job, with the model mocked.
+
+### Local only
+
+| Variable | Read by | Notes |
+|---|---|---|
+| `OPENAI_API_KEY` | `src/evals/graders/judges/` | cross-family judge; evals only, never deployed |
+| `EVAL_JUDGE_MODEL`, `EVAL_JUDGE_BATCH_SIZE`, `EVAL_JUDGE_CACHE`, `EVAL_LABEL`, `EVAL_RUN`, `EVAL_MODEL_SAMPLES` | `src/evals/`, `Makefile` | eval run knobs |
+| `SUPABASE_WORKDIR` | `Makefile` | run the db targets against a copy of `supabase/` |
+| `DISABLE_HMR` | `vite.config.ts` | dev server only |
+| `PROPUBLICA_LIVE` | `api/__tests__/nonprofits.live.test.ts` | opt-in live shape check, skipped unless set |
+
+No Salesforce credential is read anywhere yet: `api/_salesforce.ts` writes to the local
+stand-in schema. The real adapter (#95) will add its own server-only variables to this table.
+
 ## What is missing
 
-> **Deploys are paused (2026-10-23).** `cd.yml`'s `deploy` job runs only when the repo
-> variable `DEPLOY_ENABLED` is `true`, and it is unset. The Actions secrets point at
-> Ramsey's personal Vercel project, which has no Supabase env. Jian deploys the MVP from
-> a personal hobby Vercel account, and the Supabase project named in #27
-> (`cbxipnbmxyjnrhvzxmsh`) does not resolve, so every deploy failed `/api/health`. CI
-> still runs on every PR. Once item 1 lands, set the Vercel secrets and run
-> `gh variable set DEPLOY_ENABLED --body true`.
+1. **Model keys in Actions secrets.** Only the three Vercel secrets are set, so the judge
+   eval job (D28) cannot run. Needs `GOOGLE_GENERATIVE_AI_API_KEY` and `OPENAI_API_KEY`.
+2. **The Vercel account.** Deploys still run from a personal Vercel scope, and the Actions
+   secrets were issued from it. #27 asks for a dssg-nyc team project; that is a yes or no
+   from Jian. On a yes: create the team project, overwrite the three `VERCEL_*` secrets
+   with the team's, revoke the personal token.
+3. **Staging and production databases.** Not confirmed here whether Preview and Production
+   point at two separate Supabase projects, as "Two Supabase projects, not one" requires.
+   Check the Vercel project's `VITE_SUPABASE_URL` per scope before real partner data lands.
+4. **Auth redirect URLs** must be registered per environment: preview URLs change per PR,
+   so the Supabase project behind Preview needs them in Authentication -> URL Configuration.
 
-1. **The hosted projects** — staging and prod Supabase, their Vercel env values and the
-   CD secrets — are tracked in #27 (Jian). Until they land, only the local stack has a
-   database behind it.
-2. **`cd.yml` deploys from the workflow, not Vercel's Git integration** (disabled: Settings
-   -> Git -> Ignored Build Step). It triggers on `pull_request` and on push to `main`, calls
-   `ci.yml` as a reusable workflow (`workflow_call`), and deploys only after it passes — a
-   preview deploy on PRs, `--prod` on `main`. Previews read the `Preview` scope, so they
-   need #27's staging values to have a database.
-3. **Auth redirect URLs** must be registered per environment — a staging Supabase project
-   needs the preview URLs in Authentication -> URL Configuration, and preview URLs change
-   per PR.
-
-## Current reality, stated plainly
-
-Right now there is **one** environment that fully works: local. The Firebase-to-Supabase
-migration is complete in code — auth and every component are on Supabase — but production
-has a deployed frontend whose hosted Supabase project is tracked in #27 (Jian).
-
-Do not treat the production URL as working software until a hosted project is behind it
-and its migrations are pushed (#28).
+How deploys run: `cd.yml` deploys from the workflow, not Vercel's Git integration
+(disabled: Settings -> Git -> Ignored Build Step). It calls `ci.yml` as a reusable workflow
+and deploys only after it passes, using the Vercel CLI pinned in `package.json`
+(`npx vercel`, never a global `latest`). `gh variable set DEPLOY_ENABLED --body false`
+stops deploys without a code change.

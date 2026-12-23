@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLIENT_JOURNEY_STEPS } from '../../../lib/clientJourney';
-import { STAGE_PROMPT_IDS, promptsForStep } from '../stagePrompts';
+import { STAGE_PROMPT_IDS, promptsForStep } from '../stagePromptMap';
 
 describe('stage prompt suggestions', () => {
   it('suggests two real library prompts for every journey step', () => {

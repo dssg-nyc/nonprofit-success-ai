@@ -131,6 +131,35 @@ describe("generateChronicleDraft — ready", () => {
     ).toEqual([]);
   });
 
+  it("outcomes are exactly the recorded achievedOutcomes, in order (D46)", () => {
+    const result = draft({ achievedOutcomes: ["Dashboard live", "Reports ready in a day"] });
+    expect(result.outcomes).toEqual(["Dashboard live", "Reports ready in a day"]);
+    expect(result.narrative).toContain("Success was defined as:");
+  });
+
+  it("empty or absent achievedOutcomes leave outcomes empty (D46)", () => {
+    expect(draft({ achievedOutcomes: [] }).outcomes).toEqual([]);
+    expect(draft({ achievedOutcomes: undefined }).outcomes).toEqual([]);
+  });
+
+  it("never promotes a success criterion or objective to an outcome, even if it reaches achievedOutcomes (D46)", () => {
+    const result = draft({
+      achievedOutcomes: [
+        "  quarterly funder report produced in UNDER a day ",
+        READY.objectives![0],
+        "Dashboard live",
+        "Dashboard live",
+        "   ",
+      ],
+    });
+    expect(result.outcomes).toEqual(["Dashboard live"]);
+  });
+
+  it("a thin record claims recorded outcomes too, and writes nothing on not_ready (D46)", () => {
+    expect(draft({ eventCount: 1, achievedOutcomes: ["Dashboard live"] }).outcomes).toEqual(["Dashboard live"]);
+    expect(draft({ status: "in_progress", achievedOutcomes: ["Dashboard live"] }).outcomes).toEqual([]);
+  });
+
   it("grounds the narrative in the recorded event count", () => {
     expect(draft().narrative).toContain("12 recorded touchpoints");
   });
