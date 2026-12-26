@@ -98,6 +98,9 @@
   .text-dssg-blue { color: #e6f0ff; }
   .hover\:text-dssg-blue:hover, .group:hover .group-hover\:text-dssg-blue { color: #ffc58e; }
   .text-slate-300 { color: #93a9cb; }
+  /* Pale blue type on blue panels keeps its pale value (the 50 and 100 fills above are dark). */
+  .text-blue-50, .text-blue-100 { color: #dbeafe; }
+  .text-blue-100\/70 { color: #dbeafeb3; }
 
   input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { background-color: #061a3a; color: #fff; }
   ::placeholder { color: #7f97bd; }
