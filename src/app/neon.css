@@ -1,0 +1,145 @@
+/*
+ * Neon design system, matching www.nyc-dssg.org: navy night, orange sun, Orbitron headings,
+ * VT323 labels. Screen only, so printed briefs and certificates keep the light version.
+ * It works by re-pointing the colour variables Tailwind utilities read, then fixing the few
+ * utilities whose meaning changes on a dark ground (white panels, solid blue buttons).
+ */
+@media screen {
+  :root {
+    color-scheme: dark;
+
+    --color-slate-50: #061a3a;  --color-gray-50: #061a3a;
+    --color-slate-100: #14356a; --color-gray-100: #14356a;
+    --color-slate-200: #2c5288; --color-gray-200: #2c5288;
+    --color-slate-300: #4a6a98; --color-gray-300: #4a6a98;
+    --color-slate-400: #93a9cb; --color-gray-400: #93a9cb;
+    --color-slate-500: #a9bedd; --color-gray-500: #a9bedd;
+    --color-slate-600: #c0d2ec; --color-gray-600: #c0d2ec;
+    --color-slate-700: #d3e2f7; --color-slate-800: #e4eefc;
+    --color-slate-900: #f2f7ff; --color-gray-900: #f2f7ff;
+
+    --color-blue-50: #0f2d5c;    --color-blue-100: #17407a;   --color-blue-600: #6fb1ff; --color-blue-700: #8cc2ff;
+    --color-emerald-50: #0b2f2c; --color-emerald-100: #14483d; --color-emerald-200: #1f6551;
+    --color-emerald-600: #4fd3a0; --color-emerald-700: #7ee2b8; --color-emerald-800: #a7eccf;
+    --color-amber-50: #2e2410;   --color-amber-100: #4a3812;  --color-amber-200: #6e5318; --color-amber-300: #8f6c1d;
+    --color-amber-600: #f5b942;  --color-amber-700: #fbcc6b;  --color-amber-800: #fddf9e;
+    --color-red-50: #33141f;     --color-red-100: #5a2232;    --color-red-600: #ff8087; --color-red-700: #ff9ca2; --color-red-800: #ffc0c4;
+    --color-rose-50: #33141f;    --color-rose-100: #5a2232;   --color-rose-200: #7c2c41; --color-rose-600: #ff8aa0; --color-rose-700: #ffa8b8;
+    --color-orange-50: #33210f;
+    --color-purple-50: #221a4a;  --color-purple-100: #3a2b72; --color-purple-600: #c4a6ff;
+    --color-indigo-100: #232a63; --color-indigo-600: #a5b4fc;
+
+    --color-dssg-blue: #4c9bff;
+    --color-dssg-blue-light: #7cb8ff;
+    --color-dssg-orange: #ff9c54;
+    --color-dssg-orange-light: #ffc58e;
+    --color-bg-base: #03132e;
+    --color-border-mute: #395e90;
+
+    --font-display: "Orbitron", "Inter", sans-serif;
+    --font-serif: "Orbitron", "Inter", sans-serif;
+
+    --paper: #03132e;
+    --paper-deep: #0d2a55;
+    --surface: #0a2146;
+    --surface-border: #2c5288;
+    --primary-blue: #e6f0ff;
+    --secondary-blue: #9cc8ff;
+    --ink: #d7e7fc;
+    --gray-600: #c0d2ec;
+    --gray-700: #d3e2f7;
+    --gray-800: #e4eefc;
+  }
+
+  body {
+    background: linear-gradient(155deg, #03132e 8%, #082c5d 77%, #0d396a) fixed;
+    color: #d7e7fc;
+  }
+  .bg-bg-base, .min-h-screen.bg-slate-50 { background-color: transparent; }
+
+  h1, h2, h3 { font-family: "Orbitron", "Inter", sans-serif; text-transform: uppercase; letter-spacing: 0.01em; color: #fff; }
+  h1, h2, h3, h1 *, h2 *, h3 * { font-style: normal; }
+  h1 { text-shadow: 0 0 22px #f47e2d50; }
+  h1 .italic { color: #ffc58e; }
+  h3 { font-size: 1.1rem; }
+  h1.text-dssg-blue, h2.text-dssg-blue, h3.text-dssg-blue { color: #fff; }
+
+  a { color: #9cc8ff; }
+  a:hover { color: #ffc58e; }
+
+  /* Small caps labels use the pixel face. */
+  .uppercase.tracking-widest, .uppercase.tracking-wider { font-family: "VT323", "JetBrains Mono", monospace; font-weight: 400; }
+  .uppercase.tracking-widest[class*="text-[9px]"], .uppercase.tracking-widest[class*="text-[10px]"], .uppercase.tracking-wider[class*="text-[10px]"] { font-size: 0.95rem; letter-spacing: 0.08em; }
+
+  /* White panels become navy panels. */
+  .bg-white { background-color: #0a2146; }
+  .bg-white\/80 { background-color: #0a2146e6; }
+  .bg-\[\#FFFDF8\] { background-color: #0a2146; }
+  .bento-card { background-color: #0a2146; border-color: #2c5288; border-top: 2px solid #ff9c54; }
+  .btn-secondary { background-color: #0a2146; border-color: #4c9bff; color: #e6f0ff; }
+  .section-light, .section-white { background-color: transparent; color: #d7e7fc; }
+  .nav-user-role { color: #4fd3a0; }
+
+  /* Solid buttons are orange with navy type. */
+  .btn-primary, .bg-dssg-blue, .bg-dssg-orange { background-color: #ff9c54; color: #05142d; }
+  .btn-primary:hover, .hover\:bg-dssg-blue-light:hover, .hover\:bg-dssg-orange-light:hover, .hover\:bg-blue-700:hover,
+  .group:hover .group-hover\:bg-dssg-blue { background-color: #ffc58e; color: #05142d; }
+  .group:hover .group-hover\:text-white { color: #05142d; }
+  .bg-emerald-600 { background-color: #0f7a56; }
+  .hover\:bg-emerald-700:hover { background-color: #0b6647; }
+  .bg-slate-900 { background-color: #0b3a78; color: #fff; }
+  .hover\:bg-slate-800:hover { background-color: #15509c; }
+  .bg-slate-900\/60, .bg-gray-900\/40 { background-color: #000a1ccc; }
+  .backdrop\:bg-slate-900\/60::backdrop { background-color: #000a1ccc; }
+
+  /* Large blue feature panels stay blue. */
+  .bento-card.bg-dssg-blue, .bg-gradient-to-br.from-dssg-blue { background: linear-gradient(160deg, #0a3672, #082552); color: #fff; }
+
+  .text-dssg-blue { color: #e6f0ff; }
+  .hover\:text-dssg-blue:hover, .group:hover .group-hover\:text-dssg-blue { color: #ffc58e; }
+  .text-slate-300 { color: #93a9cb; }
+  /* Pale blue type on blue panels keeps its pale value (the 50 and 100 fills above are dark). */
+  .text-blue-50, .text-blue-100 { color: #dbeafe; }
+  .text-blue-100\/70 { color: #dbeafeb3; }
+
+  input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { background-color: #061a3a; color: #fff; }
+  ::placeholder { color: #7f97bd; }
+  :focus-visible { outline-color: #7cb8ff; }
+
+  .modern-header { background: #020f26f0; border-bottom-color: #1e4a8f; }
+  .modern-header.scrolled { background: #020f26; }
+  .modern-header .logo-title { font-family: "Orbitron", "Inter", sans-serif; color: #fff; }
+  .modern-header .logo-subtitle { color: #ffc58e; }
+  .modern-header .logo-img, .footer-logo-img { border-radius: 50%; background: #f3ecdd; }
+  .modern-header .nav-link.active { color: #ffc58e; }
+  .modern-header .nav-link.button-nav { background: #f47e2d; color: #05142d; }
+  .modern-header .nav-link.button-nav:hover { background: #ffc58e; }
+  .modern-footer { background: #020f26; border-top: 1px solid #1e4a8f; }
+}
+
+.margin-rain { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
+@media print { .margin-rain { display: none; } }
+
+/* Sections rise in as they scroll into view (useSectionReveal). */
+.reveal { opacity: 0; transform: translateY(1.5rem); }
+.reveal.reveal-in { opacity: 1; transform: none; transition: opacity 500ms ease-out, transform 500ms ease-out; }
+
+/* Sign-in: brand panel with the Vitruvian Sun beside the form. */
+.auth-split { display: flex; align-items: stretch; justify-content: center; padding: 2.5rem 1rem; }
+.auth-split > .auth-card { border-radius: 0 1rem 1rem 0; }
+.auth-brand { width: 24rem; min-height: 36rem; position: relative; overflow: hidden; padding: 2.2rem; border: 1px solid #395e90; border-right: 0; border-radius: 1rem 0 0 1rem; background: linear-gradient(170deg, #082552, #0a3672); }
+.auth-brand-kicker { font: 400 1.3rem "VT323", monospace; color: #ffc58e; text-transform: uppercase; letter-spacing: 0.07em; margin: 0; }
+.auth-brand-title { font: 800 1.9rem/1.25 "Orbitron", sans-serif; color: #fff; text-transform: uppercase; margin: 0.7rem 0 0; }
+.auth-sun { position: absolute; z-index: 1; width: 15rem; height: 15rem; left: 50%; bottom: 2rem; transform: translateX(-50%); filter: drop-shadow(0 0 1.7rem #f47e2d92); }
+.auth-sun::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(#ffd99b, #ffb56c 42%, #f7894c 74%, #ee6d43 98%); mask-image: repeating-linear-gradient(#000 0 10px, transparent 10px 15px); }
+.auth-sun::after { content: ""; position: absolute; inset: 4.5%; background: #351421; opacity: 0.91; mask: url(/images/vitruvian-etch.svg) center / 100% 100% no-repeat; }
+.auth-grid { position: absolute; left: -20%; right: -20%; bottom: 0; height: 8rem; border-top: 1px solid #6cb1ef87; background-image: linear-gradient(#61b6ff60 1px, transparent 1px), linear-gradient(90deg, #61b6ff60 1px, transparent 1px); background-size: 2.1rem 1.48rem; transform: perspective(13rem) rotateX(38deg); transform-origin: bottom; }
+@media (max-width: 760px) {
+  .auth-split { flex-direction: column; align-items: center; justify-content: flex-start; padding: 1rem; }
+  .auth-brand { width: 100%; max-width: 28rem; min-height: 11rem; padding: 1.2rem; border-right: 1px solid #395e90; border-radius: 1rem 1rem 0 0; }
+  .auth-split > .auth-card { border-radius: 0 0 1rem 1rem; }
+  .auth-brand-kicker { font-size: 1.05rem; max-width: 12rem; }
+  .auth-brand-title { font-size: 1.2rem; }
+  .auth-sun { left: auto; right: 1rem; bottom: 1rem; width: 6.5rem; height: 6.5rem; transform: none; }
+  .auth-grid { height: 3rem; }
+}

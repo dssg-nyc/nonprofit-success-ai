@@ -4,6 +4,7 @@ import { takeLoginNotice, type LoginIntent } from '../../lib/loginIntent';
 import { motion } from 'motion/react';
 import { Mail, Lock } from 'lucide-react';
 import { GoogleLogo } from './GoogleLogo';
+import AuthBrand from './AuthBrand';
 
 const TABS: { id: LoginIntent; label: string }[] = [
   { id: 'nonprofit', label: 'For Nonprofits' },
@@ -74,16 +75,14 @@ export default function Login() {
   const isDiplomat = tab === 'diplomat';
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-slate-50">
+    <div className="flex items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-slate-50 auth-split">
+      <AuthBrand />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200"
+        className="auth-card w-full max-w-md bg-white p-8 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200"
       >
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white border border-slate-100 rounded-2xl mb-4 shadow-xl shadow-slate-200/50 p-2">
-            <img src="/images/logo3.png" alt="DSSG NYC" className="w-full h-full object-contain" />
-          </div>
           <h2 className="text-3xl font-display font-bold text-dssg-blue tracking-tight">
             {isResetting ? 'Reset Password' : isRegistering ? 'Join the Mission' : 'Partner Portal'}
           </h2>
@@ -124,8 +123,11 @@ export default function Login() {
             </p>
           ) : (
             <p className="text-sm text-slate-600 leading-relaxed">
-              For partner organizations. Sign in to track your engagement, or start with the
-              first-time applicant survey.
+              For partner organizations. Sign in to track your engagement, or{' '}
+              <a href="https://www.nyc-dssg.org/apply" className="font-bold underline">
+                apply for the in-kind tech grant
+              </a>
+              .
             </p>
           )}
 

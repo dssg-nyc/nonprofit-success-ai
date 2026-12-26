@@ -304,29 +304,31 @@ export default function BusinessPortal() {
               </span>
             </div>
 
-            <div className="flex items-center justify-between px-6 relative">
-              {STAGES.map((s, idx) => {
-                const stageData = engagements.find(e => e.stage === s.id);
-                const isCompleted = stageData?.status === 'completed';
-                const isActive = activeStage === s.id;
+            <div className="overflow-x-auto pb-2">
+              <div className="flex items-center justify-between gap-3 min-w-[34rem] px-6 relative">
+                {STAGES.map((s, idx) => {
+                  const stageData = engagements.find(e => e.stage === s.id);
+                  const isCompleted = stageData?.status === 'completed';
+                  const isActive = activeStage === s.id;
 
-                return (
-                  <div key={s.id} className="flex flex-col items-center gap-4 relative z-10 group cursor-pointer" onClick={() => setActiveStage(s.id)}>
-                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-500 border ${
-                      isCompleted ? 'bg-dssg-blue text-white shadow-xl shadow-blue-900/20 border-dssg-blue' :
-                      isActive ? 'bg-white border-2 border-dssg-blue ring-4 ring-blue-50 text-dssg-blue' :
-                      'bg-slate-50 text-slate-300 border-slate-100'
-                    }`}>
-                      {isCompleted ? <CheckCircle size={28} /> : <span className="font-display font-bold text-lg leading-none">0{idx + 1}</span>}
+                  return (
+                    <div key={s.id} className="flex flex-col items-center gap-4 relative z-10 group cursor-pointer" onClick={() => setActiveStage(s.id)}>
+                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-500 border ${
+                        isCompleted ? 'bg-dssg-blue text-white shadow-xl shadow-blue-900/20 border-dssg-blue' :
+                        isActive ? 'bg-white border-2 border-dssg-blue ring-4 ring-blue-50 text-dssg-blue' :
+                        'bg-slate-50 text-slate-300 border-slate-100'
+                      }`}>
+                        {isCompleted ? <CheckCircle size={28} /> : <span className="font-display font-bold text-lg leading-none">0{idx + 1}</span>}
+                      </div>
+                      <span className={`text-[9px] font-bold uppercase tracking-[0.3em] ${isActive ? 'text-dssg-blue' : 'text-slate-400 opacity-60'}`}>
+                        {s.short}
+                      </span>
                     </div>
-                    <span className={`text-[9px] font-bold uppercase tracking-[0.3em] ${isActive ? 'text-dssg-blue' : 'text-slate-400 opacity-60'}`}>
-                      {s.short}
-                    </span>
-                  </div>
-                );
-              })}
-              {/* Connector Line Base Pattern */}
-              <div className="absolute left-[8%] right-[8%] top-[35%] h-[2px] bg-slate-100 -z-0 hidden lg:block" />
+                  );
+                })}
+                {/* Connector Line Base Pattern */}
+                <div className="absolute left-[8%] right-[8%] top-[35%] h-[2px] bg-slate-100 -z-0 hidden lg:block" />
+              </div>
             </div>
           </div>
 
