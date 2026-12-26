@@ -30,7 +30,7 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
       <div className="header-container">
         <div className="logo-section">
           <Link to="/" className="logo-link" onClick={closeMenu}>
-            <img src="/images/logo3.png" alt="" className="logo-img" />
+            <img src="/images/logo-circle.webp" alt="" className="logo-img" />
             <span className="logo-text">
               <span className="logo-title">NYC-DSSG</span>
               <span className="logo-subtitle">Success Portal</span>
