@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { supabase, updatePassword } from '../../lib/supabase';
+import AuthBrand from './AuthBrand';
 
 const MIN_LENGTH = 8;
 
@@ -58,8 +59,9 @@ export default function ResetPassword() {
     'w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:ring-2 focus:ring-dssg-blue focus:border-transparent transition-all outline-none';
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-slate-50">
-      <div className="w-full max-w-md bg-white p-6 sm:p-8 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200">
+    <div className="flex items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-slate-50 auth-split">
+      <AuthBrand />
+      <div className="auth-card w-full max-w-md bg-white p-6 sm:p-8 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200">
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-dssg-blue tracking-tight text-center mb-6">
           Set a new password
         </h2>
