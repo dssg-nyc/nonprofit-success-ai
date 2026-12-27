@@ -1486,6 +1486,20 @@ export type Database = {
           },
         ];
       };
+      volunteer_team_members: {
+        Row: { joined_at: string; team_id: string; user_id: string };
+        ComputedFields: never;
+        Insert: { joined_at?: string; team_id: string; user_id: string };
+        Update: { joined_at?: string; team_id?: string; user_id?: string };
+        Relationships: [];
+      };
+      volunteer_teams: {
+        Row: { created_at: string; id: string; invite_code: string };
+        ComputedFields: never;
+        Insert: { created_at?: string; id?: string; invite_code?: string };
+        Update: { created_at?: string; id?: string; invite_code?: string };
+        Relationships: [];
+      };
       users: {
         Row: {
           created_at: string;
@@ -1671,6 +1685,7 @@ export type Database = {
         Returns: Json;
       };
       check_model_budget: { Args: { p_limit?: number }; Returns: number };
+      create_volunteer_team: { Args: Record<PropertyKey, never>; Returns: Json };
       current_engagement_stage: {
         Args: { p_business_id: string };
         Returns: {
@@ -1682,6 +1697,8 @@ export type Database = {
         Args: { p_business_id: string; p_engagement_id: string };
         Returns: string;
       };
+      join_volunteer_team: { Args: { p_invite_code: string }; Returns: Json };
+      my_volunteer_team: { Args: Record<PropertyKey, never>; Returns: Json };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       promote_lesson: { Args: { p_lesson_id: string; p_notes?: string }; Returns: Json };
       submit_architect_draft: {
