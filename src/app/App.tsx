@@ -28,6 +28,7 @@ import SiteFooter from "../components/layout/SiteFooter";
 import type { AppUser, AppRole } from "../lib/supabase";
 
 // Screens the sign-in page never needs are fetched when first opened, to keep the first load small.
+const JoinInvite = lazy(() => import("../components/volunteer/JoinInvite"));
 const VolunteerHome = lazy(() => import("../components/volunteer/VolunteerHome"));
 const Dashboard = lazy(() => import("../components/dashboard/Dashboard"));
 const BusinessPortal = lazy(() => import("../components/business/BusinessPortal"));
@@ -153,18 +154,22 @@ export default function App() {
                 )
               }
             />
-            {/* Volunteers (#108): hidden unless the flag is on. Staff can open it to preview. */}
+            {/* Volunteers (#108): hidden unless the flag is on. */}
             <Route
               path="/volunteer"
               element={
                 !user ? (
                   <Navigate to="/login" />
-                ) : volunteersEnabled() && (isVolunteer || isAdmin) ? (
+                ) : volunteersEnabled() ? (
                   <VolunteerHome />
                 ) : (
                   <Navigate to={home} replace />
                 )
               }
+            />
+            <Route
+              path="/join/:code"
+              element={volunteersEnabled() ? <JoinInvite uid={user?.uid ?? null} /> : <Navigate to="/" replace />}
             />
             {/* Learning Hub (#82): the prompt library is free to every signed-in member. */}
             <Route
