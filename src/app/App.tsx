@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { onAuthChange, fetchRole, signOut } from "../lib/supabase";
 import { motion } from "motion/react";
@@ -16,28 +16,30 @@ import {
   setLoginNotice,
   volunteersEnabled,
 } from "../lib/loginIntent";
-import VolunteerHome from "../components/volunteer/VolunteerHome";
-import Dashboard from "../components/dashboard/Dashboard";
-import BusinessPortal from "../components/business/BusinessPortal";
 import ClientJourneyPage from "../components/client/ClientJourneyPage";
 import ClientJourneyStepPage from "../components/client/ClientJourneyStepPage";
 import ProjectBrief from "../components/client/ProjectBrief";
-import LearnHub from "../components/learn/LearnHub";
-import LessonPage from "../components/learn/LessonPage";
-import PromptLibrary from "../components/learn/PromptLibrary";
 import MembershipGate from "../components/learn/membership/MembershipGate";
-import CertificatePage from "../components/learn/CertificatePage";
-import ImpactPage from "../components/learn/ImpactPage";
-import AdminReview from "../components/admin/AdminReview";
-import ArchitectAssessment from "../components/architect/ArchitectAssessment";
-import ArchitectPlan from "../components/architect/ArchitectPlan";
-import OngoingProjects from "../components/architect/OngoingProjects";
 import SiteHeader from "../components/layout/SiteHeader";
 import MarginRain from "../components/layout/MarginRain";
 import RevealOnScroll from "../components/layout/RevealOnScroll";
 import SiteFooter from "../components/layout/SiteFooter";
 
 import type { AppUser, AppRole } from "../lib/supabase";
+
+// Screens the sign-in page never needs are fetched when first opened, to keep the first load small.
+const VolunteerHome = lazy(() => import("../components/volunteer/VolunteerHome"));
+const Dashboard = lazy(() => import("../components/dashboard/Dashboard"));
+const BusinessPortal = lazy(() => import("../components/business/BusinessPortal"));
+const LearnHub = lazy(() => import("../components/learn/LearnHub"));
+const LessonPage = lazy(() => import("../components/learn/LessonPage"));
+const PromptLibrary = lazy(() => import("../components/learn/PromptLibrary"));
+const CertificatePage = lazy(() => import("../components/learn/CertificatePage"));
+const ImpactPage = lazy(() => import("../components/learn/ImpactPage"));
+const AdminReview = lazy(() => import("../components/admin/AdminReview"));
+const ArchitectAssessment = lazy(() => import("../components/architect/ArchitectAssessment"));
+const ArchitectPlan = lazy(() => import("../components/architect/ArchitectPlan"));
+const OngoingProjects = lazy(() => import("../components/architect/OngoingProjects"));
 
 export default function App() {
   const [user, setUser] = useState<AppUser | null>(null);
@@ -115,6 +117,7 @@ export default function App() {
           onLogout={handleLogout}
         />
         <main className="flex-grow">
+          <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
           <Routes>
             <Route
               path="/login"
@@ -284,7 +287,10 @@ export default function App() {
               path="/"
               element={<Navigate to={user ? home : "/login"} />}
             />
+            {/* An address that matches nothing would otherwise show an empty page. */}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </main>
 
         <SiteFooter />
