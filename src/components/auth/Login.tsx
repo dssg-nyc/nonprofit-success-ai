@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { supabase, signInWithGoogle, requestPasswordReset } from '../../lib/supabase';
-import { takeLoginNotice, volunteersEnabled, type LoginIntent } from '../../lib/loginIntent';
+import {
+  clearLoginIntent,
+  hasPasswordSignIn,
+  takeLoginNotice,
+  volunteersEnabled,
+  writeLoginIntent,
+  type LoginIntent,
+} from '../../lib/loginIntent';
 import { motion } from 'motion/react';
 import { Mail, Lock } from 'lucide-react';
 import { GoogleLogo } from './GoogleLogo';
@@ -40,12 +47,16 @@ export default function Login() {
 
       // No profile write here. The public.users row is created by the on_auth_user_created
       // trigger (0001_core.sql), so it cannot be skipped by a signup path that forgets it.
+      // Written before the call: App.tsx reads it as soon as the session arrives, to pick the home.
+      writeLoginIntent(tab);
+
       if (isRegistering) {
         const { data, error: authError } = await supabase.auth.signUp({ email, password });
         if (authError) throw authError;
         // With email confirmation on, sign-up returns no session and the auth listener
         // never fires, so say what happens next instead of leaving the button idle.
         if (!data.session) {
+          clearLoginIntent();
           setInfo('Check your email to confirm your account, then sign in.');
           setIsRegistering(false);
         }
@@ -55,6 +66,7 @@ export default function Login() {
       const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
       if (authError) throw authError;
     } catch (err: unknown) {
+      clearLoginIntent();
       setError(err instanceof Error ? err.message : 'Sign-in failed.');
     } finally {
       setLoading(false);
@@ -74,8 +86,7 @@ export default function Login() {
   };
 
   const isDiplomat = tab === 'diplomat';
-  // Only nonprofits have an email and password form; the other two sign in with Google.
-  const isNonprofit = tab === 'nonprofit';
+  const hasForm = hasPasswordSignIn(tab);
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-slate-50 auth-split">
@@ -87,7 +98,13 @@ export default function Login() {
       >
         <div className="text-center mb-6">
           <h2 className="text-3xl font-display font-bold text-dssg-blue tracking-tight">
-            {tab === 'volunteer' ? 'Volunteer Portal' : isResetting ? 'Reset Password' : isRegistering ? 'Join the Mission' : 'Partner Portal'}
+            {hasForm && isResetting
+              ? 'Reset Password'
+              : hasForm && isRegistering
+                ? 'Join the Mission'
+                : tab === 'volunteer'
+                  ? 'Volunteer Portal'
+                  : 'Partner Portal'}
           </h2>
           <p className="text-slate-500 mt-2 text-xs font-medium">
             DSSG NYC's Success Portal for {TABS.length > 2 ? 'Partner Orgs, Project Managers and Volunteers' : 'Partner Org and Project Managers'}
@@ -121,7 +138,7 @@ export default function Login() {
         <div id="login-panel" role="tabpanel" aria-labelledby={`login-tab-${tab}`} className="space-y-4">
           {tab === 'volunteer' ? (
             <p className="text-sm text-slate-600 leading-relaxed">
-              For tech volunteers. Sign in with your Google account to see the 48-hour sprint and your
+              For tech volunteers. Sign in with Google or your email to see the 48-hour sprint and your
               assignment.
             </p>
           ) : isDiplomat ? (
@@ -149,7 +166,7 @@ export default function Login() {
             <span>{isDiplomat ? 'Sign in with Google' : 'Continue with Google'}</span>
           </button>
 
-          {isNonprofit && (
+          {hasForm && (
             <>
               <div className="relative py-4">
                 <div className="absolute inset-0 flex items-center">
@@ -242,7 +259,7 @@ export default function Login() {
             </>
           )}
 
-          {!isNonprofit && error && (
+          {!hasForm && error && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -253,7 +270,7 @@ export default function Login() {
           )}
         </div>
 
-        {isNonprofit && (
+        {hasForm && (
           <div className="mt-8 pt-6 border-t border-slate-100 text-center">
             <button
               onClick={() => {
