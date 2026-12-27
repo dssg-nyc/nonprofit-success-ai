@@ -46,7 +46,7 @@ export default function SiteFooter() {
         <div className="footer-top">
           <div className="footer-brand">
             <div className="footer-logo">
-              <img src="/images/logo3.png" alt="" className="footer-logo-img" />
+              <img src="/images/logo-circle.webp" alt="" className="footer-logo-img" />
               <div className="footer-brand-text">
                 <span className="footer-brand-name">NYC DSSG</span>
                 <span className="footer-brand-sub">Data Science for Social Good</span>

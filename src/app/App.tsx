@@ -23,6 +23,8 @@ import ArchitectAssessment from "../components/architect/ArchitectAssessment";
 import ArchitectPlan from "../components/architect/ArchitectPlan";
 import OngoingProjects from "../components/architect/OngoingProjects";
 import SiteHeader from "../components/layout/SiteHeader";
+import MarginRain from "../components/layout/MarginRain";
+import RevealOnScroll from "../components/layout/RevealOnScroll";
 import SiteFooter from "../components/layout/SiteFooter";
 
 import type { AppUser, AppRole } from "../lib/supabase";
@@ -89,6 +91,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen flex flex-col">
+        <MarginRain />
+        <RevealOnScroll />
         <SiteHeader
           user={user}
           isAdmin={isAdmin}

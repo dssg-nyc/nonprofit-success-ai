@@ -79,9 +79,9 @@ export default function QuestHero({
       {/* Scenery, clipped to the rounded hero. The picker menu stays outside the clip. */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl" aria-hidden="true">
         {!subway && <motion.div style={{ ...STARS, y: s(floor) }} className="absolute inset-0 opacity-90" />}
-        <motion.div style={{ y: s(sky) }} className="absolute -right-8 top-[285px] opacity-75 sm:opacity-100 sm:right-[10%] sm:top-[120px]">
+        <motion.div style={{ y: s(sky) }} className="absolute -right-5 top-[192px] opacity-90 sm:opacity-100 sm:right-[10%] sm:top-[120px]">
           {subway ? (
-            <div className="w-28 h-28 sm:w-44 sm:h-44 rounded-full" style={SUN} />
+            <div className="w-24 h-24 sm:w-44 sm:h-44 rounded-full" style={SUN} />
           ) : (
             <div className="relative w-24 h-24 sm:w-40 sm:h-40">
               <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#FDD5B1,#F47E2D_55%,#C9530E)] shadow-[0_0_60px_rgba(244,126,45,0.55)]" />
