@@ -172,8 +172,9 @@ out of the schema; the originals are in `reference/archived/`.
 | `0011_learning_membership.sql` | `learning_memberships` (#82): one row per member with paid lesson access (`status` active/lapsed, `source` givebutter/staff, optional `expires_at`). Member reads own row, staff (`users.role = 'admin'`) read all; no client writes — staff or a future Givebutter webhook write with the service role. The prompt library needs no membership |
 | `0012_intake_form.sql` | The Apply form asks DSSG's Google Form questions (#84). New `scout_intakes` columns: `website`, `org_type`, `deliverables`, `resources`, `stakeholders`, `impact`, `compensation` (fixed lists checked word for word), `salesforce_lead_id` (00Q), and the website-mission provenance `mission_source` / `mission_source_url` / `website_lookup`. Website text only with a successful read and a source page. `submit_scout_intake()` is replaced to file them; its signature, grants and tier rules are unchanged. The stand-in gains `salesforce.lead` and `salesforce.upsert_lead()` |
 | `0013_journey.sql` | `journey_quests` (#90): one row per readiness quest a member checked off; own rows only, no anonymous writes. `journey_status`: per business, DSSG's decision on the application (`in_review`/`approved`/`redirected`/`declined`), a reason the client sees, and the DSSG contact's first name and role. Staff (`users.role = 'admin'`, not `is_admin()`) insert and update; the business owner reads. No functions |
+| `0014_volunteer_teams.sql` | "Hack with your friends" (#108): `volunteer_teams` and `volunteer_team_members`, no policies or grants. `my_volunteer_team()`, `create_volunteer_team()` and `join_volunteer_team(code)` are the only way in: five per team, one team per volunteer, no anonymous sessions, no names or emails |
 
-Nineteen tables, RLS enabled and forced on every one; every id defaults to
+Twenty-one tables, RLS enabled and forced on every one; every id defaults to
 `gen_random_uuid()`. Every `organization_id` references `organizations`, and admin reads
 on telemetry and approvals are scoped to the caller's orgs via `user_org_ids()`.
 
