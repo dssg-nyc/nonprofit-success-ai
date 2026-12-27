@@ -6,7 +6,17 @@ import { motion } from "motion/react";
 // Components
 import Login from "../components/auth/Login";
 import ResetPassword from "../components/auth/ResetPassword";
-import { admitSignIn, clearLoginIntent, readLoginIntent, setLoginNotice } from "../lib/loginIntent";
+import {
+  admitSignIn,
+  cameInAsVolunteer,
+  clearLoginIntent,
+  forgetDoor,
+  readLoginIntent,
+  rememberDoor,
+  setLoginNotice,
+  volunteersEnabled,
+} from "../lib/loginIntent";
+import VolunteerHome from "../components/volunteer/VolunteerHome";
 import Dashboard from "../components/dashboard/Dashboard";
 import BusinessPortal from "../components/business/BusinessPortal";
 import ClientJourneyPage from "../components/client/ClientJourneyPage";
@@ -43,7 +53,8 @@ export default function App() {
       // no session, so the intent is kept until a session actually arrives.
       if (u) {
         const nextRole = await fetchRole();
-        const verdict = admitSignIn(readLoginIntent(), nextRole, u.email);
+        const intent = readLoginIntent();
+        const verdict = admitSignIn(intent, nextRole, u.email);
         clearLoginIntent();
         if (!verdict.allowed) {
           setLoginNotice(verdict.notice ?? "Sign-in was refused.");
@@ -53,6 +64,7 @@ export default function App() {
           setLoading(false);
           return;
         }
+        rememberDoor(u.uid, intent);
         setUser(u);
         setRole(nextRole);
       } else {
@@ -65,6 +77,7 @@ export default function App() {
   }, []);
 
   const handleLogout = () => {
+    forgetDoor();
     setUser(null);
     setRole(null);
     void signOut();
@@ -74,7 +87,8 @@ export default function App() {
   // Only a session Supabase issued through Google counts as Google-verified.
   const isGoogle = user?.provider === "google";
   // Staff land on the partner portfolio; a nonprofit client lands on its own journey.
-  const home = isAdmin ? "/dashboard" : "/journey";
+  const isVolunteer = volunteersEnabled() && !isAdmin && !!user && cameInAsVolunteer(user.uid);
+  const home = isAdmin ? "/dashboard" : isVolunteer ? "/volunteer" : "/journey";
 
   if (loading) {
     return (
@@ -96,6 +110,7 @@ export default function App() {
         <SiteHeader
           user={user}
           isAdmin={isAdmin}
+          isVolunteer={isVolunteer}
           isGoogle={isGoogle}
           onLogout={handleLogout}
         />
@@ -118,7 +133,7 @@ export default function App() {
                   <Dashboard />
                 ) : (
                   // The portfolio overview is a staff screen. A client's home is its journey.
-                  <Navigate to="/journey" replace />
+                  <Navigate to={home} replace />
                 )
               }
             />
@@ -131,6 +146,19 @@ export default function App() {
                   <ClientJourneyPage userId={user.uid} />
                 ) : (
                   <ClientJourneyPage userId={user.uid} />
+                )
+              }
+            />
+            {/* Volunteers (#108): hidden unless the flag is on. Staff can open it to preview. */}
+            <Route
+              path="/volunteer"
+              element={
+                !user ? (
+                  <Navigate to="/login" />
+                ) : volunteersEnabled() && (isVolunteer || isAdmin) ? (
+                  <VolunteerHome />
+                ) : (
+                  <Navigate to={home} replace />
                 )
               }
             />
