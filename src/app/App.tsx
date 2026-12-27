@@ -16,6 +16,7 @@ import {
   setLoginNotice,
   volunteersEnabled,
 } from "../lib/loginIntent";
+import { feedbackRole } from "../lib/feedback";
 import ClientJourneyPage from "../components/client/ClientJourneyPage";
 import ClientJourneyStepPage from "../components/client/ClientJourneyStepPage";
 import ProjectBrief from "../components/client/ProjectBrief";
@@ -28,6 +29,7 @@ import SiteFooter from "../components/layout/SiteFooter";
 import type { AppUser, AppRole } from "../lib/supabase";
 
 // Screens the sign-in page never needs are fetched when first opened, to keep the first load small.
+const MonthlyFeedback = lazy(() => import("../components/feedback/MonthlyFeedback"));
 const JoinInvite = lazy(() => import("../components/volunteer/JoinInvite"));
 const VolunteerHome = lazy(() => import("../components/volunteer/VolunteerHome"));
 const Dashboard = lazy(() => import("../components/dashboard/Dashboard"));
@@ -119,6 +121,11 @@ export default function App() {
           onLogout={handleLogout}
         />
         <main className="flex-grow">
+          {user && (
+            <Suspense fallback={null}>
+              <MonthlyFeedback key={user.uid} uid={user.uid} role={feedbackRole(isAdmin, isVolunteer)} />
+            </Suspense>
+          )}
           <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
           <Routes>
             <Route
