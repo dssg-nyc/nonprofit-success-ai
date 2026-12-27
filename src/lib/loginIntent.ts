@@ -4,6 +4,11 @@
 
 export type LoginIntent = 'nonprofit' | 'diplomat' | 'volunteer';
 
+/** Which tabs offer email and password beside Google. The team tab is Google only. */
+export function hasPasswordSignIn(tab: LoginIntent): boolean {
+  return tab !== 'diplomat';
+}
+
 /** The only email domain that may sign in through the Data Diplomats door. */
 export const TEAM_EMAIL_DOMAIN = 'datadiplomats.org';
 

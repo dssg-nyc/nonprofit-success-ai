@@ -3,6 +3,7 @@ import {
   admitSignIn,
   cameInAsVolunteer,
   forgetDoor,
+  hasPasswordSignIn,
   readLoginIntent,
   rememberDoor,
   volunteersEnabled,
@@ -60,5 +61,13 @@ describe('volunteer door', () => {
     rememberDoor('u1', 'volunteer');
     forgetDoor();
     expect(cameInAsVolunteer('u1')).toBe(false);
+  });
+});
+
+describe('email and password sign-in', () => {
+  it('is offered to nonprofits and volunteers, not the team tab', () => {
+    expect(hasPasswordSignIn('nonprofit')).toBe(true);
+    expect(hasPasswordSignIn('volunteer')).toBe(true);
+    expect(hasPasswordSignIn('diplomat')).toBe(false);
   });
 });
