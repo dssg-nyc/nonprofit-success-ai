@@ -89,9 +89,19 @@ export function admitSignIn(
   return { allowed: true };
 }
 
-/** The Volunteers tab is built behind a flag (#108) and stays hidden until launch. */
-export function volunteersEnabled(flag: string | undefined = import.meta.env?.VITE_VOLUNTEERS_ENABLED): boolean {
-  return flag === 'true';
+/** The repo's own deployment, where unlaunched work can be tried out. Not the launched portal. */
+export const TEST_HOST = 'nonprofit-success-ai-chi.vercel.app';
+
+/**
+ * The Volunteers tab (#108) stays hidden until launch: on only for the test deployment, or
+ * where VITE_VOLUNTEERS_ENABLED is 'true'. Setting it to 'false' turns it off everywhere.
+ */
+export function volunteersEnabled(
+  flag: string | undefined = import.meta.env?.VITE_VOLUNTEERS_ENABLED,
+  host: string | undefined = globalThis.location?.hostname,
+): boolean {
+  if (flag === 'false') return false;
+  return flag === 'true' || host === TEST_HOST;
 }
 
 const DOOR_KEY = 'dssg_volunteer_door';
