@@ -89,8 +89,9 @@ export default function App() {
   // Only a session Supabase issued through Google counts as Google-verified.
   const isGoogle = user?.provider === "google";
   // Staff land on the partner portfolio; a nonprofit client lands on its own journey.
-  const isVolunteer = volunteersEnabled() && !isAdmin && !!user && cameInAsVolunteer(user.uid);
-  const home = isAdmin ? "/dashboard" : isVolunteer ? "/volunteer" : "/journey";
+  // Staff who pick the Volunteers tab see the volunteer home too, so they can try it.
+  const isVolunteer = volunteersEnabled() && !!user && cameInAsVolunteer(user.uid);
+  const home = isVolunteer ? "/volunteer" : isAdmin ? "/dashboard" : "/journey";
 
   if (loading) {
     return (
