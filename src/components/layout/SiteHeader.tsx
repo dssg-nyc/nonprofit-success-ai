@@ -10,10 +10,11 @@ interface SiteHeaderProps {
   user: AppUser | null;
   isAdmin: boolean;
   isGoogle?: boolean;
+  isVolunteer?: boolean;
   onLogout: () => void;
 }
 
-export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHeaderProps) {
+export default function SiteHeader({ user, isAdmin, isGoogle, isVolunteer, onLogout }: SiteHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -54,8 +55,8 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
         <nav id="primary-nav" className={`nav-menu ${isMenuOpen ? "is-open" : ""}`} aria-label="Main navigation">
           {user ? (
             <>
-              <NavLink to="/dashboard" className="nav-link" onClick={closeMenu}>
-                Overview
+              <NavLink to={isVolunteer ? "/volunteer" : "/dashboard"} className="nav-link" onClick={closeMenu}>
+                {isVolunteer ? "My Sprint" : "Overview"}
               </NavLink>
               {isAdmin && (
                 <NavLink to="/admin" className="nav-link" onClick={closeMenu}>
@@ -77,7 +78,7 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
                 <div className="nav-user-meta">
                   <span className="nav-user-email">{user.email}</span>
                   <span className="nav-user-role">
-                    {isAdmin ? "DSSG Admin" : "Active Client"}
+                    {isAdmin ? "DSSG Admin" : isVolunteer ? "Volunteer" : "Active Client"}
                     {isGoogle && (
                       <>
                         {" "}

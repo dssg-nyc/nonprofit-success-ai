@@ -2,7 +2,7 @@
 // where the sign-in is allowed to land. It never grants a role: the role is read from
 // public.users, which only the service role can elevate.
 
-export type LoginIntent = 'nonprofit' | 'diplomat';
+export type LoginIntent = 'nonprofit' | 'diplomat' | 'volunteer';
 
 /** The only email domain that may sign in through the Data Diplomats door. */
 export const TEAM_EMAIL_DOMAIN = 'datadiplomats.org';
@@ -21,7 +21,7 @@ export function writeLoginIntent(intent: LoginIntent): void {
 export function readLoginIntent(): LoginIntent | null {
   try {
     const value = sessionStorage.getItem(INTENT_KEY);
-    return value === 'nonprofit' || value === 'diplomat' ? value : null;
+    return value === 'nonprofit' || value === 'diplomat' || value === 'volunteer' ? value : null;
   } catch {
     return null;
   }
@@ -87,4 +87,41 @@ export function admitSignIn(
     };
   }
   return { allowed: true };
+}
+
+/** The Volunteers tab is built behind a flag (#108) and stays hidden until launch. */
+export function volunteersEnabled(flag: string | undefined = import.meta.env?.VITE_VOLUNTEERS_ENABLED): boolean {
+  return flag === 'true';
+}
+
+const DOOR_KEY = 'dssg_volunteer_door';
+
+/**
+ * Remembers across reloads that this account came in by the Volunteers tab. Like the tab
+ * itself it only picks the home screen and grants no access: there is no volunteer role yet.
+ */
+export function rememberDoor(uid: string, intent: LoginIntent | null): void {
+  if (!intent) return; // A restored session carries no tab; keep what was chosen.
+  try {
+    if (intent === 'volunteer') localStorage.setItem(DOOR_KEY, uid);
+    else localStorage.removeItem(DOOR_KEY);
+  } catch {
+    // Storage blocked: the person lands on the default home.
+  }
+}
+
+export function cameInAsVolunteer(uid: string): boolean {
+  try {
+    return localStorage.getItem(DOOR_KEY) === uid;
+  } catch {
+    return false;
+  }
+}
+
+export function forgetDoor(): void {
+  try {
+    localStorage.removeItem(DOOR_KEY);
+  } catch {
+    // ignore
+  }
 }

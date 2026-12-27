@@ -11,6 +11,8 @@ interface ImportMetaEnv {
   readonly VITE_OFFICE_HOURS_BOOKING_URL?: string;
   /** Givebutter membership page for Learning Hub lessons (https, givebutter.com only). */
   readonly VITE_GIVEBUTTER_MEMBERSHIP_URL?: string;
+  /** 'true' shows the Volunteers tab and /volunteer (#108). Leave unset until launch. */
+  readonly VITE_VOLUNTEERS_ENABLED?: string;
 }
 
 interface ImportMeta {

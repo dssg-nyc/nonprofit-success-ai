@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { supabase, signInWithGoogle, requestPasswordReset } from '../../lib/supabase';
-import { takeLoginNotice, type LoginIntent } from '../../lib/loginIntent';
+import { takeLoginNotice, volunteersEnabled, type LoginIntent } from '../../lib/loginIntent';
 import { motion } from 'motion/react';
 import { Mail, Lock } from 'lucide-react';
 import { GoogleLogo } from './GoogleLogo';
@@ -9,6 +9,7 @@ import AuthBrand from './AuthBrand';
 const TABS: { id: LoginIntent; label: string }[] = [
   { id: 'nonprofit', label: 'For Nonprofits' },
   { id: 'diplomat', label: 'For Data Diplomats' },
+  ...(volunteersEnabled() ? [{ id: 'volunteer' as const, label: 'Volunteers' }] : []),
 ];
 
 export default function Login() {
@@ -73,6 +74,8 @@ export default function Login() {
   };
 
   const isDiplomat = tab === 'diplomat';
+  // Only nonprofits have an email and password form; the other two sign in with Google.
+  const isNonprofit = tab === 'nonprofit';
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-slate-50 auth-split">
@@ -84,14 +87,14 @@ export default function Login() {
       >
         <div className="text-center mb-6">
           <h2 className="text-3xl font-display font-bold text-dssg-blue tracking-tight">
-            {isResetting ? 'Reset Password' : isRegistering ? 'Join the Mission' : 'Partner Portal'}
+            {tab === 'volunteer' ? 'Volunteer Portal' : isResetting ? 'Reset Password' : isRegistering ? 'Join the Mission' : 'Partner Portal'}
           </h2>
           <p className="text-slate-500 mt-2 text-xs font-medium">
-            DSSG NYC's Success Portal for Partner Org and Project Managers
+            DSSG NYC's Success Portal for {TABS.length > 2 ? 'Partner Orgs, Project Managers and Volunteers' : 'Partner Org and Project Managers'}
           </p>
         </div>
 
-        <div role="tablist" aria-label="Who is signing in" className="grid grid-cols-2 gap-1 p-1 mb-6 bg-slate-100 rounded-xl">
+        <div role="tablist" aria-label="Who is signing in" className={`grid ${TABS.length > 2 ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 mb-6 bg-slate-100 rounded-xl`}>
           {TABS.map((item) => (
             <button
               key={item.id}
@@ -116,7 +119,12 @@ export default function Login() {
         </div>
 
         <div id="login-panel" role="tabpanel" aria-labelledby={`login-tab-${tab}`} className="space-y-4">
-          {isDiplomat ? (
+          {tab === 'volunteer' ? (
+            <p className="text-sm text-slate-600 leading-relaxed">
+              For tech volunteers. Sign in with your Google account to see the 48-hour sprint and your
+              assignment.
+            </p>
+          ) : isDiplomat ? (
             <p className="text-sm text-slate-600 leading-relaxed">
               For DSSG and Data Diplomats team members. Sign in with your @datadiplomats.org Google
               account. Other email domains are turned away, and DSSG grants team access.
@@ -141,7 +149,7 @@ export default function Login() {
             <span>{isDiplomat ? 'Sign in with Google' : 'Continue with Google'}</span>
           </button>
 
-          {!isDiplomat && (
+          {isNonprofit && (
             <>
               <div className="relative py-4">
                 <div className="absolute inset-0 flex items-center">
@@ -234,7 +242,7 @@ export default function Login() {
             </>
           )}
 
-          {isDiplomat && error && (
+          {!isNonprofit && error && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -245,7 +253,7 @@ export default function Login() {
           )}
         </div>
 
-        {!isDiplomat && (
+        {isNonprofit && (
           <div className="mt-8 pt-6 border-t border-slate-100 text-center">
             <button
               onClick={() => {
