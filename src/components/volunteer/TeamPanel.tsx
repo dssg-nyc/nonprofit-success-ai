@@ -9,7 +9,7 @@ interface Team {
 }
 
 /** The volunteer's team and the link that brings friends onto it (#108). */
-export default function TeamPanel() {
+export default function TeamPanel({ onJoined }: { onJoined: () => void }) {
   const [team, setTeam] = useState<Team | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(true);
@@ -25,6 +25,11 @@ export default function TeamPanel() {
         const { error } = await supabase.rpc('join_volunteer_team', { p_invite_code: code });
         const failure = error ? teamError(error) : null;
         if (!failure || failure.final) clearInvite();
+        if (!failure) {
+          // Remembered on the account, so the profile is still asked after a reload.
+          await supabase.auth.updateUser({ data: { joined_by_invite: true } });
+          onJoined();
+        }
         notice = failure?.message ?? "You're in. You and your friends are on the same team.";
       }
       const { data, error } = await supabase.rpc('my_volunteer_team');
@@ -42,7 +47,7 @@ export default function TeamPanel() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [onJoined]);
 
   const createTeam = async () => {
     setBusy(true);

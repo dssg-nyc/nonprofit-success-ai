@@ -1,11 +1,16 @@
+import { useCallback, useState } from 'react';
 import { SPRINT_HOURS, SPRINT_STAGES, TEAM_MAX } from '../../lib/volunteerSprint';
 import TeamPanel from './TeamPanel';
+import VolunteerProfile from './VolunteerProfile';
 
 /**
  * The volunteer's home before an assignment exists (#108): what the sprint looks like and
  * what happens next. Nothing here is per-person yet, so nothing is made up to fill it.
  */
 export default function VolunteerHome() {
+  const [joined, setJoined] = useState(false);
+  const onJoined = useCallback(() => setJoined(true), []);
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">
       <section className="bento-card p-6 md:p-8">
@@ -19,7 +24,9 @@ export default function VolunteerHome() {
         </p>
       </section>
 
-      <TeamPanel />
+      <TeamPanel onJoined={onJoined} />
+
+      <VolunteerProfile joined={joined} />
 
       <section aria-labelledby="assignment-heading" className="bento-card p-6 md:p-8">
         <h2 id="assignment-heading" className="text-lg font-display font-bold text-dssg-blue">
