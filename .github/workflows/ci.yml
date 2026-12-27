@@ -42,6 +42,9 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: latest
+      # The stack's ports sit inside Linux's ephemeral range, so an outgoing connection can
+      # hold one first ("port is already allocated"). Keep the kernel off them.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: supabase db start
       - run: |
           out=$(mktemp)
@@ -63,5 +66,8 @@ jobs:
         with:
           version: latest
       - run: npm ci
+      # The stack's ports sit inside Linux's ephemeral range, so an outgoing connection can
+      # hold one first ("port is already allocated"). Keep the kernel off them.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: supabase start
       - run: make api-test
