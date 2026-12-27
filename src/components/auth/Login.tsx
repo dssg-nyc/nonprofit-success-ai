@@ -8,6 +8,7 @@ import {
   writeLoginIntent,
   type LoginIntent,
 } from '../../lib/loginIntent';
+import { pendingInvite } from '../../lib/volunteerInvite';
 import { motion } from 'motion/react';
 import { Mail, Lock } from 'lucide-react';
 import { GoogleLogo } from './GoogleLogo';
@@ -20,7 +21,9 @@ const TABS: { id: LoginIntent; label: string }[] = [
 ];
 
 export default function Login() {
-  const [tab, setTab] = useState<LoginIntent>('nonprofit');
+  // Someone who opened a friend's invite link starts on the Volunteers tab.
+  const [invited] = useState(() => volunteersEnabled() && pendingInvite() !== null);
+  const [tab, setTab] = useState<LoginIntent>(invited ? 'volunteer' : 'nonprofit');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
@@ -138,8 +141,9 @@ export default function Login() {
         <div id="login-panel" role="tabpanel" aria-labelledby={`login-tab-${tab}`} className="space-y-4">
           {tab === 'volunteer' ? (
             <p className="text-sm text-slate-600 leading-relaxed">
-              For tech volunteers. Sign in with Google or your email to see the 48-hour sprint and your
-              assignment.
+              {invited
+                ? 'A friend invited you to hack with them. Sign in or create an account to join their team.'
+                : 'For tech volunteers. Sign in with Google or your email to see the 48-hour sprint and your assignment.'}
             </p>
           ) : isDiplomat ? (
             <p className="text-sm text-slate-600 leading-relaxed">
