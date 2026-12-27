@@ -1041,6 +1041,29 @@ export type Database = {
         };
         Relationships: [];
       };
+      feedback_responses: {
+        Row: {
+          created_at: string;
+          id: string;
+          improve: string | null;
+          month: string;
+          rating: number | null;
+          role: string;
+          skipped: boolean;
+          user_id: string;
+          working: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          improve?: string | null;
+          rating?: number | null;
+          role: string;
+          skipped?: boolean;
+          working?: string | null;
+        };
+        Update: { [_ in never]: never };
+        Relationships: [];
+      };
       journey_quests: {
         Row: {
           completed_at: string;
