@@ -6,6 +6,7 @@ import {
   readLoginIntent,
   rememberDoor,
   volunteersEnabled,
+  TEST_HOST,
   writeLoginIntent,
 } from '../loginIntent';
 
@@ -25,10 +26,16 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('volunteers flag', () => {
-  it('is off unless exactly "true"', () => {
-    expect(volunteersEnabled(undefined)).toBe(false);
-    expect(volunteersEnabled('1')).toBe(false);
-    expect(volunteersEnabled('true')).toBe(true);
+  it('is off on the launched portal unless exactly "true"', () => {
+    expect(volunteersEnabled(undefined, 'portal.nyc-dssg.org')).toBe(false);
+    expect(volunteersEnabled('1', 'portal.nyc-dssg.org')).toBe(false);
+    expect(volunteersEnabled('true', 'portal.nyc-dssg.org')).toBe(true);
+  });
+
+  it('is on for the test deployment unless turned off', () => {
+    expect(volunteersEnabled(undefined, TEST_HOST)).toBe(true);
+    expect(volunteersEnabled('', TEST_HOST)).toBe(true);
+    expect(volunteersEnabled('false', TEST_HOST)).toBe(false);
   });
 });
 
