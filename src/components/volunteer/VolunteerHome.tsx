@@ -1,4 +1,5 @@
 import { SPRINT_HOURS, SPRINT_STAGES, TEAM_MAX } from '../../lib/volunteerSprint';
+import TeamPanel from './TeamPanel';
 
 /**
  * The volunteer's home before an assignment exists (#108): what the sprint looks like and
@@ -17,6 +18,8 @@ export default function VolunteerHome() {
           {SPRINT_HOURS} hours. A Data Diplomat gives you the assignment.
         </p>
       </section>
+
+      <TeamPanel />
 
       <section aria-labelledby="assignment-heading" className="bento-card p-6 md:p-8">
         <h2 id="assignment-heading" className="text-lg font-display font-bold text-dssg-blue">
