@@ -27,10 +27,15 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('volunteers flag', () => {
-  it('is off on the launched portal unless exactly "true"', () => {
-    expect(volunteersEnabled(undefined, 'portal.nyc-dssg.org')).toBe(false);
-    expect(volunteersEnabled('1', 'portal.nyc-dssg.org')).toBe(false);
-    expect(volunteersEnabled('true', 'portal.nyc-dssg.org')).toBe(true);
+  it('is on for the official portal unless turned off', () => {
+    expect(volunteersEnabled(undefined, 'portal.nyc-dssg.org')).toBe(true);
+    expect(volunteersEnabled('false', 'portal.nyc-dssg.org')).toBe(false);
+  });
+
+  it('is off on any other host unless exactly "true"', () => {
+    expect(volunteersEnabled(undefined, 'preview.example.com')).toBe(false);
+    expect(volunteersEnabled('1', 'preview.example.com')).toBe(false);
+    expect(volunteersEnabled('true', 'preview.example.com')).toBe(true);
   });
 
   it('is on for the test deployment unless turned off', () => {
