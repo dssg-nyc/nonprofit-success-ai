@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CHECKPOINTS,
+  briefingLines,
+  certificateDate,
+  certificateFileName,
+  certificateName,
+  certificateStatement,
+  formatCountdown,
+  missionEnd,
+} from '../mission';
+import { PRODUCTION_HOST, TEST_HOST, missionEnabled } from '../loginIntent';
+import { SPRINT_STAGES } from '../volunteerSprint';
+
+describe('mission', () => {
+  it('stays off the official portal until approved', () => {
+    expect(missionEnabled(undefined, PRODUCTION_HOST)).toBe(false);
+    expect(missionEnabled(undefined, TEST_HOST)).toBe(true);
+    expect(missionEnabled('true', PRODUCTION_HOST)).toBe(true);
+    expect(missionEnabled('false', TEST_HOST)).toBe(false);
+  });
+
+  it('counts down in hours past a day and never goes negative', () => {
+    expect(formatCountdown(48 * 3600 * 1000)).toBe('48:00:00');
+    expect(formatCountdown(61_000)).toBe('00:01:01');
+    expect(formatCountdown(-5)).toBe('00:00:00');
+    expect(formatCountdown(Number.NaN)).toBe('00:00:00');
+  });
+
+  it('has checkpoints for every stage', () => {
+    expect(CHECKPOINTS).toHaveLength(SPRINT_STAGES.length);
+  });
+
+  it('names the nonprofit in the briefing and the statement', () => {
+    expect(briefingLines({ nonprofit: 'Test Org', objective: 'x' })[0]).toContain('Test Org');
+    expect(certificateStatement('Test Org')).toContain('building for Test Org.');
+  });
+
+  it('cleans the printed name and the file name', () => {
+    expect(certificateName('  Ana \n\u202e  Lima ')).toBe('Ana Lima');
+    expect(certificateName('x'.repeat(90))).toHaveLength(60);
+    expect(certificateFileName('Ana Lima')).toBe('dssg-certificate-ana-lima.png');
+    expect(certificateFileName('../..')).toBe('dssg-certificate-volunteer.png');
+  });
+
+  it('dates completion 48 hours after the start, in New York', () => {
+    expect(certificateDate(missionEnd(new Date('2027-01-08T23:00:00Z')))).toBe('January 10, 2027');
+  });
+});
