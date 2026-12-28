@@ -15,6 +15,7 @@ import {
   rememberDoor,
   setLoginNotice,
   volunteersEnabled,
+  missionEnabled,
 } from "../lib/loginIntent";
 import { feedbackRole } from "../lib/feedback";
 import ClientJourneyPage from "../components/client/ClientJourneyPage";
@@ -32,6 +33,7 @@ import type { AppUser, AppRole } from "../lib/supabase";
 const MonthlyFeedback = lazy(() => import("../components/feedback/MonthlyFeedback"));
 const JoinInvite = lazy(() => import("../components/volunteer/JoinInvite"));
 const VolunteerHome = lazy(() => import("../components/volunteer/VolunteerHome"));
+const MissionPreview = lazy(() => import("../components/mission/MissionPreview"));
 const Dashboard = lazy(() => import("../components/dashboard/Dashboard"));
 const BusinessPortal = lazy(() => import("../components/business/BusinessPortal"));
 const LearnHub = lazy(() => import("../components/learn/LearnHub"));
@@ -134,6 +136,8 @@ export default function App() {
                 user ? <Navigate to={home} /> : <Login />
               }
             />
+            {/* Test site only (#108): a walkthrough of the mission, with nothing saved. */}
+            <Route path="/mission-preview" element={missionEnabled() ? <MissionPreview /> : <Navigate to="/" replace />} />
             {/* Outside the user check: the reset link arrives with a recovery session. */}
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route
