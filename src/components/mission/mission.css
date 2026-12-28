@@ -1,0 +1,26 @@
+/* Mission control (#108): navy night, orange sun, a radar sweep and a briefing that types in.
+   Motion is switched off globally for prefers-reduced-motion (index.css). */
+.mission { position: relative; overflow: hidden; border: 1px solid #2c5288; border-radius: 1rem; padding: 1.5rem;
+  background: radial-gradient(circle at 85% 0%, rgba(255,156,84,0.18), transparent 45%), #061a3a; color: #d7e7fc; }
+.mission::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(76,155,255,0.05) 3px 4px); }
+.mission-label { font-family: 'VT323', monospace; font-size: 1.15rem; letter-spacing: 0.14em; text-transform: uppercase; color: #ff9c54; margin: 0; }
+.mission-title { font-family: Orbitron, sans-serif; font-size: clamp(1.4rem, 5vw, 2.4rem); color: #fff; margin: 0.4rem 0 1rem; overflow-wrap: anywhere; }
+.mission-line { font-size: 1.05rem; color: #d7e7fc; margin: 0 0 0.6rem; opacity: 0; animation: mission-in 0.7s ease-out forwards; overflow-wrap: anywhere; }
+.mission-line:nth-of-type(2) { animation-delay: 0.6s; }
+.mission-line:nth-of-type(3) { animation-delay: 1.2s; }
+@keyframes mission-in { from { opacity: 0; transform: translateX(-18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.mission-clock { font-family: Orbitron, sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; font-size: clamp(2.4rem, 12vw, 5rem); color: #fff;
+  text-shadow: 0 0 18px rgba(255,156,84,0.75); line-height: 1.1; margin: 0.5rem 0; }
+.mission-track { height: 10px; border-radius: 99px; background: #14356a; overflow: hidden; }
+.mission-track > div { height: 100%; background: linear-gradient(90deg, #4c9bff, #ff9c54); transition: width 0.6s ease; }
+.mission-btn { position: relative; z-index: 1; font-family: Orbitron, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 0.9rem 1.6rem; border-radius: 0.75rem; background: #ff9c54; color: #03132e; animation: mission-pulse 2.2s ease-in-out infinite; }
+.mission-btn:disabled { opacity: 0.55; animation: none; }
+@keyframes mission-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,156,84,0.55); } 50% { box-shadow: 0 0 0 12px rgba(255,156,84,0); } }
+.mission-radar { position: absolute; top: -70px; right: -70px; width: 220px; height: 220px; border-radius: 50%; opacity: 0.35; pointer-events: none;
+  border: 1px solid #4c9bff; background: conic-gradient(from 0deg, rgba(76,155,255,0.6), transparent 70deg); animation: mission-sweep 5s linear infinite; }
+@keyframes mission-sweep { to { transform: rotate(360deg); } }
+.mission-stamp { display: inline-block; font-family: Orbitron, sans-serif; font-weight: 800; color: #ff9c54; border: 3px solid #ff9c54; border-radius: 0.5rem;
+  padding: 0.35rem 0.9rem; transform: rotate(-4deg); animation: mission-stamp 0.8s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes mission-stamp { from { opacity: 0; transform: rotate(-4deg) scale(2.6); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }

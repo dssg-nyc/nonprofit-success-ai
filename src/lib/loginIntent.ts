@@ -112,6 +112,18 @@ export function volunteersEnabled(
   return flag === 'true' || host === TEST_HOST || host === PRODUCTION_HOST;
 }
 
+/**
+ * The mission experience and signed certificate (#108) are shown on the test site first.
+ * Off on the official portal until it is approved there, even after a fork sync.
+ */
+export function missionEnabled(
+  flag: string | undefined = import.meta.env?.VITE_MISSION_ENABLED,
+  host: string | undefined = globalThis.location?.hostname,
+): boolean {
+  if (flag === 'false') return false;
+  return flag === 'true' || host !== PRODUCTION_HOST;
+}
+
 const DOOR_KEY = 'dssg_volunteer_door';
 
 /**
