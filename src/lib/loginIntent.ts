@@ -97,8 +97,11 @@ export function admitSignIn(
 /** The repo's own deployment, where unlaunched work can be tried out. Not the launched portal. */
 export const TEST_HOST = 'nonprofit-success-ai-chi.vercel.app';
 
+/** The official portal, where the volunteer experience is launched. */
+export const PRODUCTION_HOST = 'portal.nyc-dssg.org';
+
 /**
- * The Volunteers tab (#108) stays hidden until launch: on only for the test deployment, or
+ * The Volunteers tab (#108) is on for the official portal and the test deployment, or
  * where VITE_VOLUNTEERS_ENABLED is 'true'. Setting it to 'false' turns it off everywhere.
  */
 export function volunteersEnabled(
@@ -106,7 +109,7 @@ export function volunteersEnabled(
   host: string | undefined = globalThis.location?.hostname,
 ): boolean {
   if (flag === 'false') return false;
-  return flag === 'true' || host === TEST_HOST;
+  return flag === 'true' || host === TEST_HOST || host === PRODUCTION_HOST;
 }
 
 const DOOR_KEY = 'dssg_volunteer_door';
