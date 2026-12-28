@@ -21,8 +21,8 @@ Goal: a volunteer finishes feeling that the work meant something.
   Set it when assigning: `assign_volunteer_mission(code, nonprofit, objective, effort)`.
 - The signature image is never committed or served publicly. Upload it to the private
   `certificate-assets` bucket as `signature.png` (created by `0016_volunteer_missions`).
-- Off on portal.nyc-dssg.org until approved (`missionEnabled`). Walk through it on the test
-  site at `/mission-preview`.
+- Live for assigned teams (`VITE_MISSION_ENABLED=false` turns it off). `/mission-preview`
+  is on the test site only.
 
 ## Not built yet
 

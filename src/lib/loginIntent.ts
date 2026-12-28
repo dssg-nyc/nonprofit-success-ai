@@ -113,15 +113,17 @@ export function volunteersEnabled(
 }
 
 /**
- * The mission experience and signed certificate (#108) are shown on the test site first.
- * Off on the official portal until it is approved there, even after a fork sync.
+ * The mission and signed certificate (#108) for a team that staff have assigned. Needs
+ * migration 0016 and the stored signature, both in place on the hosted project. Setting
+ * VITE_MISSION_ENABLED to 'false' turns it off everywhere.
  */
-export function missionEnabled(
-  flag: string | undefined = import.meta.env?.VITE_MISSION_ENABLED,
-  host: string | undefined = globalThis.location?.hostname,
-): boolean {
-  if (flag === 'false') return false;
-  return flag === 'true' || host !== PRODUCTION_HOST;
+export function missionEnabled(flag: string | undefined = import.meta.env?.VITE_MISSION_ENABLED): boolean {
+  return flag !== 'false';
+}
+
+/** /mission-preview, the walkthrough with nothing saved: test site and local work only. */
+export function missionPreviewEnabled(host: string | undefined = globalThis.location?.hostname): boolean {
+  return missionEnabled() && (host === TEST_HOST || host === 'localhost');
 }
 
 const DOOR_KEY = 'dssg_volunteer_door';

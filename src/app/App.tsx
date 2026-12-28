@@ -15,7 +15,7 @@ import {
   rememberDoor,
   setLoginNotice,
   volunteersEnabled,
-  missionEnabled,
+  missionPreviewEnabled,
 } from "../lib/loginIntent";
 import { feedbackRole } from "../lib/feedback";
 import ClientJourneyPage from "../components/client/ClientJourneyPage";
@@ -137,7 +137,7 @@ export default function App() {
               }
             />
             {/* Test site only (#108): a walkthrough of the mission, with nothing saved. */}
-            <Route path="/mission-preview" element={missionEnabled() ? <MissionPreview /> : <Navigate to="/" replace />} />
+            <Route path="/mission-preview" element={missionPreviewEnabled() ? <MissionPreview /> : <Navigate to="/" replace />} />
             {/* Outside the user check: the reset link arrives with a recovery session. */}
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route
