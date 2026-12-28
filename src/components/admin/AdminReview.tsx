@@ -1,8 +1,10 @@
 import React from 'react';
 import { NavLink, Navigate, useParams } from 'react-router-dom';
-import { ShieldCheck, DraftingCompass, Mountain } from 'lucide-react';
+import { ShieldCheck, DraftingCompass, Mountain, Flag } from 'lucide-react';
 import ArchitectQueue from '../architect/ArchitectQueue';
 import JourneysAdmin from './JourneysAdmin';
+import AssignMission from './AssignMission';
+import { missionEnabled } from '../../lib/loginIntent';
 
 /**
  * The one admin surface: each agent's suggestions, lined up for a human decision.
@@ -10,6 +12,7 @@ import JourneysAdmin from './JourneysAdmin';
  *   /admin/journeys    — client journeys: decisions, DSSG contacts, time in stage (#90).
  *   /admin/assessments — Architect. Every approved partner by name, with the drafted
  *                         Current-State Assessment waiting for confirmation.
+ *   /admin/missions    — volunteer teams: which nonprofit each builds for (#108).
  *
  * Who sees it is decided in App.tsx (admins today). Clients never reach this route; their
  * view is the Overview and their own partner page.
@@ -18,9 +21,10 @@ import JourneysAdmin from './JourneysAdmin';
 const SECTIONS = [
   { key: 'journeys', label: 'Journeys', icon: Mountain, agent: 'Clients' },
   { key: 'assessments', label: 'Assessments', icon: DraftingCompass, agent: 'Architect' },
+  ...(missionEnabled() ? [{ key: 'missions', label: 'Missions', icon: Flag, agent: 'Volunteers' } as const] : []),
 ] as const;
 
-type Section = typeof SECTIONS[number]['key'];
+type Section = 'journeys' | 'assessments' | 'missions';
 
 const isSection = (s: string | undefined): s is Section => SECTIONS.some(x => x.key === s);
 
@@ -58,7 +62,9 @@ export default function AdminReview() {
         </div>
       </div>
 
-      {section === 'journeys' ? <JourneysAdmin /> : <ArchitectQueue />}
+      {section === 'journeys' && <JourneysAdmin />}
+      {section === 'assessments' && <ArchitectQueue />}
+      {section === 'missions' && <AssignMission />}
     </div>
   );
 }

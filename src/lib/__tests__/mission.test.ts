@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHECKPOINTS,
+  assignmentFrom,
   briefingLines,
   certificateDate,
   certificateFileName,
@@ -43,6 +44,15 @@ describe('mission', () => {
     );
     for (const bad of [undefined, null, '', 'ABC', '[effort]', '{{effort}}', 'TBD', 'We need help. '.repeat(20)]) {
       expect(certificateImpact(bad)).toBe('');
+    }
+  });
+
+  it('turns the staff form into an assignment', () => {
+    const code = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    const form = { team: `https://portal.nyc-dssg.org/join/${code}`, nonprofit: ' Test Org ', objective: 'A tool', effort: '' };
+    expect(assignmentFrom(form)).toEqual({ ok: true, args: { p_invite_code: code, p_nonprofit: 'Test Org', p_objective: 'A tool' } });
+    for (const bad of [{ team: 'nope' }, { nonprofit: ' ' }, { objective: '' }, { effort: 'TBD' }]) {
+      expect(assignmentFrom({ ...form, ...bad }).ok).toBe(false);
     }
   });
 
