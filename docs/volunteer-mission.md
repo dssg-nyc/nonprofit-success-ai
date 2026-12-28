@@ -26,5 +26,5 @@ Goal: a volunteer finishes feeling that the work meant something.
 
 ## Not built yet
 
-A staff screen to assign missions (today: `assign_volunteer_mission()`), shared checkpoint
+A list of teams for staff (they paste a team's invite link on `/admin/missions`), shared checkpoint
 ticks, attendance checks, and a public page to verify a certificate id.
