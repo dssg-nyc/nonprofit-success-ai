@@ -18,6 +18,7 @@ const MOMENTS = [
  */
 export default function MissionPreview() {
   const [nonprofit, setNonprofit] = useState('Your partner nonprofit');
+  const [effort, setEffort] = useState('volunteer intake tracking');
   const [hoursIn, setHoursIn] = useState<number | null>(null);
   const [startedAt, setStartedAt] = useState<Date | null>(null);
   const jump = (hours: number | null) => {
@@ -27,6 +28,7 @@ export default function MissionPreview() {
   const mission: Mission = {
     nonprofit: nonprofit.trim() || 'Your partner nonprofit',
     objective: 'the scoped outcome your Data Diplomat sets with the nonprofit.',
+    effort,
     startedAt,
   };
 
@@ -40,6 +42,15 @@ export default function MissionPreview() {
             value={nonprofit}
             maxLength={80}
             onChange={(e) => setNonprofit(e.target.value)}
+            className="mt-1 block w-full max-w-md px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-800"
+          />
+        </label>
+        <label className="block text-sm">
+          Effort from their grant application (example; blank leaves the sentence off)
+          <input
+            value={effort}
+            maxLength={80}
+            onChange={(e) => setEffort(e.target.value)}
             className="mt-1 block w-full max-w-md px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-800"
           />
         </label>

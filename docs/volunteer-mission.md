@@ -15,6 +15,10 @@ Goal: a volunteer finishes feeling that the work meant something.
 - No invented impact numbers. The certificate says what is known: the person was on a team
   in a 48-hour sprint for a named nonprofit.
 - Staff assign the nonprofit; the database keeps the clock.
+- The impact sentence uses a few words staff write from the project requirements in the
+  nonprofit's grant application (`Project_Requirements__c` on the Salesforce Lead; the portal
+  does not read it back). Blank, placeholder or over-long text leaves the sentence off.
+  Set it when assigning: `assign_volunteer_mission(code, nonprofit, objective, effort)`.
 - The signature image is never committed or served publicly. Upload it to the private
   `certificate-assets` bucket as `signature.png` (created by `0016_volunteer_missions`).
 - Off on portal.nyc-dssg.org until approved (`missionEnabled`). Walk through it on the test

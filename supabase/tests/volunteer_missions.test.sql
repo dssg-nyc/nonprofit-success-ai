@@ -2,7 +2,7 @@
 
 \ir _shared/fixtures.psql
 
-select plan(10);
+select plan(11);
 
 select tests.login_as(:alice_id);
 select create_volunteer_team();
@@ -15,10 +15,11 @@ select throws_ok(
 select throws_ok($$ select * from volunteer_missions $$, '42501', null, 'missions cannot be read directly');
 
 select tests.login_as(:admin_id);
-select assign_volunteer_mission(current_setting('tests.code')::uuid, 'Test Org', 'A test outcome');
+select assign_volunteer_mission(current_setting('tests.code')::uuid, 'Test Org', 'A test outcome', 'test data cleanup');
 
 select tests.login_as(:alice_id);
 select is(my_volunteer_mission() ->> 'started_at', null, 'assigned but not started');
+select is(my_volunteer_mission() ->> 'effort', 'test data cleanup', 'the effort reaches the team');
 select isnt(start_volunteer_mission() ->> 'started_at', null, 'accepting starts the clock');
 select is(my_volunteer_mission() ->> 'certificate_id', null, 'no certificate while the clock runs');
 

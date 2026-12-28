@@ -11,6 +11,8 @@ const HOUR_MS = 60 * 60 * 1000;
 export interface Mission {
   nonprofit: string;
   objective: string;
+  /** The effort from the nonprofit's grant application, in a few words. Staff write it. */
+  effort?: string | null;
   /** null until the team accepts. */
   startedAt: Date | null;
 }
@@ -50,6 +52,7 @@ export function certificateName(raw: string | null | undefined): string {
 export interface CertificateData {
   volunteer: string;
   nonprofit: string;
+  effort?: string | null;
   /** The day the 48 hours ended. */
   completedOn: Date;
   certificateId?: string;
@@ -60,6 +63,28 @@ export function certificateStatement(nonprofit: string): string {
     `took part in a ${SPRINT_HOURS}-hour volunteer sprint for social good, giving their skills as part of ` +
     `a team building for ${nonprofit}.`
   );
+}
+
+const PLACEHOLDER = /[[\]{}<>]|^(abc|xyz|tbd|todo|n\/?a|none|null|undefined|test)$/i;
+
+/**
+ * The short name of the effort, or '' when there is nothing fit to print. A long application
+ * answer or a placeholder is left off the certificate, never cut or pasted in.
+ */
+export function certificateEffort(raw: string | null | undefined): string {
+  const text = (raw ?? '')
+    .replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[.!,;:]+$/, '')
+    .replace(/\s+efforts?$/i, '');
+  return text.length < 3 || text.length > 80 || PLACEHOLDER.test(text) ? '' : text;
+}
+
+/** The impact sentence, or '' so the certificate simply goes without it. */
+export function certificateImpact(effort: string | null | undefined): string {
+  const name = certificateEffort(effort);
+  return name ? `The volunteer made significant progress in the nonprofit’s ${name} efforts.` : '';
 }
 
 export function certificateDate(date: Date): string {

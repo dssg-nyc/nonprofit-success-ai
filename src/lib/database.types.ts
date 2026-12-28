@@ -1722,7 +1722,7 @@ export type Database = {
       };
       my_volunteer_mission: { Args: Record<PropertyKey, never>; Returns: Json };
       start_volunteer_mission: { Args: Record<PropertyKey, never>; Returns: Json };
-      assign_volunteer_mission: { Args: { p_invite_code: string; p_nonprofit: string; p_objective: string }; Returns: undefined };
+      assign_volunteer_mission: { Args: { p_invite_code: string; p_nonprofit: string; p_objective: string; p_effort?: string }; Returns: undefined };
       join_volunteer_team: { Args: { p_invite_code: string }; Returns: Json };
       my_volunteer_team: { Args: Record<PropertyKey, never>; Returns: Json };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };

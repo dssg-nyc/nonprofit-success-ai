@@ -6,6 +6,7 @@ import MissionControl from './MissionControl';
 interface Row {
   nonprofit: string;
   objective: string;
+  effort?: string | null;
   started_at: string | null;
   server_now: string;
   certificate_id: string | null;
@@ -43,6 +44,7 @@ export default function VolunteerMission({ fallback }: { fallback: React.ReactNo
   const mission: Mission = {
     nonprofit: row.nonprofit,
     objective: row.objective,
+    effort: row.effort,
     startedAt: row.started_at ? new Date(row.started_at) : null,
   };
 

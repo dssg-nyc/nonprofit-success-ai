@@ -4,6 +4,7 @@ import {
   briefingLines,
   certificateDate,
   certificateFileName,
+  certificateImpact,
   certificateName,
   certificateStatement,
   formatCountdown,
@@ -34,6 +35,15 @@ describe('mission', () => {
   it('names the nonprofit in the briefing and the statement', () => {
     expect(briefingLines({ nonprofit: 'Test Org', objective: 'x' })[0]).toContain('Test Org');
     expect(certificateStatement('Test Org')).toContain('building for Test Org.');
+  });
+
+  it('adds the impact sentence only for a short, real effort', () => {
+    expect(certificateImpact(' donor database cleanup effort. ')).toBe(
+      'The volunteer made significant progress in the nonprofit’s donor database cleanup efforts.',
+    );
+    for (const bad of [undefined, null, '', 'ABC', '[effort]', '{{effort}}', 'TBD', 'We need help. '.repeat(20)]) {
+      expect(certificateImpact(bad)).toBe('');
+    }
   });
 
   it('cleans the printed name and the file name', () => {
