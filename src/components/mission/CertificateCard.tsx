@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { drawCertificate, loadSignature } from '../../lib/certificate';
-import { certificateFileName, certificateName, certificateStatement } from '../../lib/mission';
+import { drawCertificate, loadSignature, loadSunArt } from '../../lib/certificate';
+import { certificateFileName, certificateImpact, certificateName, certificateStatement } from '../../lib/mission';
 
 interface Props {
   nonprofit: string;
+  effort?: string | null;
   completedOn: Date;
   certificateId?: string;
   defaultName: string;
@@ -11,10 +12,11 @@ interface Props {
 }
 
 /** The finished certificate: the volunteer checks how their name reads, then downloads it. */
-export default function CertificateCard({ nonprofit, completedOn, certificateId, defaultName, preview }: Props) {
+export default function CertificateCard({ nonprofit, effort, completedOn, certificateId, defaultName, preview }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [name, setName] = useState(defaultName);
   const [signature, setSignature] = useState<HTMLImageElement | null>(null);
+  const [sunArt, setSunArt] = useState<HTMLImageElement | null>(null);
   const [checked, setChecked] = useState(false);
   const volunteer = certificateName(name);
 
@@ -25,6 +27,9 @@ export default function CertificateCard({ nonprofit, completedOn, certificateId,
       setSignature(image);
       setChecked(true);
     });
+    void loadSunArt().then((image) => {
+      if (active) setSunArt(image);
+    });
     return () => {
       active = false;
     };
@@ -34,7 +39,7 @@ export default function CertificateCard({ nonprofit, completedOn, certificateId,
     let active = true;
     const draw = () => {
       if (active && canvas.current) {
-        drawCertificate(canvas.current, { volunteer, nonprofit, completedOn, certificateId }, signature, preview);
+        drawCertificate(canvas.current, { volunteer, nonprofit, effort, completedOn, certificateId }, signature, preview, sunArt);
       }
     };
     draw();
@@ -43,7 +48,7 @@ export default function CertificateCard({ nonprofit, completedOn, certificateId,
     return () => {
       active = false;
     };
-  }, [volunteer, nonprofit, completedOn, certificateId, signature, preview]);
+  }, [volunteer, nonprofit, effort, completedOn, certificateId, signature, preview, sunArt]);
 
   const download = () => {
     canvas.current?.toBlob((blob) => {
@@ -71,7 +76,7 @@ export default function CertificateCard({ nonprofit, completedOn, certificateId,
       <canvas
         ref={canvas}
         role="img"
-        aria-label={`Certificate: ${volunteer || 'your name'} ${certificateStatement(nonprofit)}`}
+        aria-label={`Certificate: ${volunteer || 'your name'} ${certificateStatement(nonprofit)} ${certificateImpact(effort)}`}
         className="w-full max-w-3xl h-auto rounded-lg"
       />
       {checked && !signature && (

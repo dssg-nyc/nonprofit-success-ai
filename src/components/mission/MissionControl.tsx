@@ -83,6 +83,7 @@ export default function MissionControl({ mission, clockOffset = 0, defaultName, 
         {preview || certificateId ? (
           <CertificateCard
             nonprofit={mission.nonprofit}
+            effort={mission.effort}
             completedOn={missionEnd(mission.startedAt!)}
             certificateId={certificateId}
             defaultName={defaultName}
