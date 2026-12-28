@@ -9,6 +9,9 @@ create table volunteer_missions (
   team_id     uuid primary key references volunteer_teams (id) on delete cascade,
   nonprofit   text not null check (char_length(btrim(nonprofit)) between 1 and 80),
   objective   text not null check (char_length(btrim(objective)) between 1 and 280),
+  -- A few words staff write from the grant application's project requirements, printed on
+  -- the certificate. Null leaves that sentence off.
+  effort      text check (char_length(btrim(effort)) between 3 and 80),
   started_at  timestamptz,
   created_at  timestamptz not null default now()
 );
@@ -25,6 +28,7 @@ as $$
   select jsonb_build_object(
            'nonprofit', v.nonprofit,
            'objective', v.objective,
+           'effort', v.effort,
            'started_at', v.started_at,
            'server_now', now(),
            'certificate_id',
@@ -51,7 +55,7 @@ end;
 $$;
 
 -- Staff name the team by its invite code. A mission that has started cannot be rewritten.
-create function assign_volunteer_mission(p_invite_code uuid, p_nonprofit text, p_objective text) returns void
+create function assign_volunteer_mission(p_invite_code uuid, p_nonprofit text, p_objective text, p_effort text default null) returns void
 language plpgsql security definer set search_path = ''
 as $$
 declare
@@ -64,20 +68,20 @@ begin
   if v_team is null then
     raise exception 'invite_not_found';
   end if;
-  insert into public.volunteer_missions (team_id, nonprofit, objective)
-  values (v_team, btrim(p_nonprofit), btrim(p_objective))
+  insert into public.volunteer_missions (team_id, nonprofit, objective, effort)
+  values (v_team, btrim(p_nonprofit), btrim(p_objective), nullif(btrim(p_effort), ''))
   on conflict (team_id) do update
-     set nonprofit = excluded.nonprofit, objective = excluded.objective
+     set nonprofit = excluded.nonprofit, objective = excluded.objective, effort = excluded.effort
    where public.volunteer_missions.started_at is null;
 end;
 $$;
 
 revoke all on function my_volunteer_mission() from public, anon;
 revoke all on function start_volunteer_mission() from public, anon;
-revoke all on function assign_volunteer_mission(uuid, text, text) from public, anon;
+revoke all on function assign_volunteer_mission(uuid, text, text, text) from public, anon;
 grant execute on function my_volunteer_mission() to authenticated;
 grant execute on function start_volunteer_mission() to authenticated;
-grant execute on function assign_volunteer_mission(uuid, text, text) to authenticated;
+grant execute on function assign_volunteer_mission(uuid, text, text, text) to authenticated;
 
 -- The signature lives in a private bucket. Read: staff, or a volunteer whose mission is
 -- complete. No write policy: it is uploaded once from the Supabase dashboard.
