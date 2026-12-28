@@ -87,6 +87,35 @@ export function certificateImpact(effort: string | null | undefined): string {
   return name ? `The volunteer made significant progress in the nonprofit’s ${name} efforts.` : '';
 }
 
+export interface AssignmentForm {
+  team: string;
+  nonprofit: string;
+  objective: string;
+  effort: string;
+}
+
+/** What staff typed, as arguments for assign_volunteer_mission(), or what to fix. */
+export function assignmentFrom(
+  form: AssignmentForm,
+):
+  | { ok: true; args: { p_invite_code: string; p_nonprofit: string; p_objective: string; p_effort?: string } }
+  | { ok: false; error: string } {
+  const code = form.team.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0];
+  const nonprofit = form.nonprofit.trim();
+  const objective = form.objective.trim();
+  if (!code) return { ok: false, error: "Paste the team's invite link." };
+  if (!nonprofit) return { ok: false, error: 'Name the nonprofit.' };
+  if (!objective) return { ok: false, error: 'Say what the team should build.' };
+  const effort = certificateEffort(form.effort);
+  if (form.effort.trim() && !effort) {
+    return { ok: false, error: 'Write the effort as a short phrase (3 to 80 characters), or leave it blank.' };
+  }
+  return {
+    ok: true,
+    args: { p_invite_code: code, p_nonprofit: nonprofit, p_objective: objective, ...(effort ? { p_effort: effort } : {}) },
+  };
+}
+
 export function certificateDate(date: Date): string {
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
 }
