@@ -10,15 +10,15 @@ import {
   formatCountdown,
   missionEnd,
 } from '../mission';
-import { PRODUCTION_HOST, TEST_HOST, missionEnabled } from '../loginIntent';
+import { PRODUCTION_HOST, TEST_HOST, missionEnabled, missionPreviewEnabled } from '../loginIntent';
 import { SPRINT_STAGES } from '../volunteerSprint';
 
 describe('mission', () => {
-  it('stays off the official portal until approved', () => {
-    expect(missionEnabled(undefined, PRODUCTION_HOST)).toBe(false);
-    expect(missionEnabled(undefined, TEST_HOST)).toBe(true);
-    expect(missionEnabled('true', PRODUCTION_HOST)).toBe(true);
-    expect(missionEnabled('false', TEST_HOST)).toBe(false);
+  it('is on unless switched off, with the preview kept off the official portal', () => {
+    expect(missionEnabled(undefined)).toBe(true);
+    expect(missionEnabled('false')).toBe(false);
+    expect(missionPreviewEnabled(TEST_HOST)).toBe(true);
+    expect(missionPreviewEnabled(PRODUCTION_HOST)).toBe(false);
   });
 
   it('counts down in hours past a day and never goes negative', () => {
