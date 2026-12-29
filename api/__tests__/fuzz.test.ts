@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { admitSignIn, volunteersEnabled, type LoginIntent } from '../../src/lib/loginIntent';
+import { assignmentFrom, certificateEffort, certificateFileName, certificateName, formatCountdown } from '../../src/lib/mission';
 import { inviteUrl, isInviteCode, teamError } from '../../src/lib/volunteerInvite';
 import { QUESTIONS, WEB_TO_LEAD, profileError, webToLeadEntries, type Answers } from '../../src/lib/volunteerProfile';
 import { SPRINT_HOURS, SPRINT_STAGES, sprintState } from '../../src/lib/volunteerSprint';
@@ -126,6 +127,28 @@ describe(`fuzz (seed ${SEED})`, () => {
       expect(sprint.msLeft).toBeGreaterThanOrEqual(0);
       expect(sprint.msLeft).toBeLessThanOrEqual(SPRINT_HOURS * 3_600_000);
       if (sprint.status === 'running') expect(SPRINT_STAGES[sprint.stageIndex!]).toBeDefined();
+    }
+  });
+
+  it('certificate and assignment text stays printable for any input', () => {
+    for (let i = 0; i < RUNS; i++) {
+      const value = junk();
+      const text = typeof value === 'string' ? value : JSON.stringify(value);
+      // Padding walks the 60-character cut across emoji and combined letters.
+      const name = certificateName('a'.repeat(Math.floor(random() * 61)) + text);
+      expect([...name].length).toBeLessThanOrEqual(60);
+      expect(name, text).not.toMatch(/\p{Surrogate}|[\p{Cc}\u202a-\u202e\u2066-\u2069]/u);
+      expect(certificateFileName(text), text).toMatch(/^dssg-certificate-[\p{L}\p{M}\p{N}-]+\.png$/u);
+
+      const effort = certificateEffort(text);
+      expect(effort === '' || (effort.length >= 3 && effort.length <= 80), text).toBe(true);
+
+      const form = { team: random() < 0.5 ? '00000000-0000-4000-8000-000000000000' : text, nonprofit: text, objective: String(pick(HOSTILE)), effort: String(pick(HOSTILE)) };
+      const parsed = assignmentFrom(form);
+      if (parsed.ok) expect(isInviteCode(parsed.args.p_invite_code)).toBe(true);
+      else expect(parsed.ok === false && parsed.error.length).toBeGreaterThan(0);
+
+      expect(formatCountdown(pick([NaN, Infinity, -1, random() * 2e8]))).toMatch(/^\d{2,}:\d\d:\d\d$/);
     }
   });
 });

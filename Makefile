@@ -24,9 +24,9 @@ dev-api:  ## Vercel dev server (serves /api too), against the local stack when i
 	url=$$(pick API_URL); anon=$$(pick ANON_KEY); \
 	if [ -n "$$url" ] && [ -n "$$anon" ]; then \
 		echo "dev-api: local stack at $$url"; \
-		SUPABASE_URL=$$url SUPABASE_ANON_KEY=$$anon VITE_SUPABASE_URL=$$url VITE_SUPABASE_ANON_KEY=$$anon npx vercel dev; \
+		SUPABASE_URL=$$url SUPABASE_ANON_KEY=$$anon VITE_SUPABASE_URL=$$url VITE_SUPABASE_ANON_KEY=$$anon npx vercel@latest dev; \
 	else \
-		echo "dev-api: local stack not running, using .env"; npx vercel dev; \
+		echo "dev-api: local stack not running, using .env"; npx vercel@latest dev; \
 	fi
 
 type-check:  ## tsc --noEmit
