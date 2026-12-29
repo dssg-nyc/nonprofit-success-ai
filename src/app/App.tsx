@@ -133,7 +133,7 @@ function Portal() {
   const home = trainingEnabled() && pendingTrainingInvite() ? "/training/join" : trainingRole === "ended" && !isAdmin ? "/training" : inTraining && !isAdmin ? "/training" : isVolunteer ? "/volunteer" : isAdmin ? "/dashboard" : "/journey";
 
   // Development and the test site only: sample data for a role, never a real one.
-  const preview = pathname.startsWith("/training") ? trainingPreviewRole(search) : null;
+  const preview = pathname.startsWith("/training") ? trainingPreviewRole(search, isAdmin || undefined) : null;
   const learner = preview ?? (inTraining && !isAdmin ? trainingRole : null);
 
   if (loading) {
@@ -157,7 +157,7 @@ function Portal() {
         isAdmin={isAdmin}
         isVolunteer={isVolunteer}
         isGoogle={isGoogle}
-        training={learner && { label: learner === "fellow" ? "Fellow" : "Associate", home: preview ? `/training?preview=${preview}` : "/training" }}
+        training={learner && !isAdmin && { label: learner === "fellow" ? "Fellow" : "Associate", home: preview ? `/training?preview=${preview}` : "/training" }}
         onLogout={handleLogout}
       />
       <main className="flex-grow">
@@ -213,6 +213,9 @@ function Portal() {
                 <TrainingWorkspace key={preview} userId={user?.uid ?? "preview"} preview={preview} />
               ) : !user ? (
                 <Navigate to="/login" />
+              ) : isAdmin ? (
+                // Staff are not enrolled, so their tab opens the sample views.
+                <Navigate to="/training?preview=fellow" replace />
               ) : inTraining || trainingRole === "unknown" ? (
                 // Unknown: the workspace asks again, and offers a retry if it cannot load.
                 <TrainingWorkspace userId={user.uid} preview={null} />

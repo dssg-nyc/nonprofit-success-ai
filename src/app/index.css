@@ -516,8 +516,36 @@
   transform: translateY(-7px) rotate(-45deg);
 }
 
+/* Staff have five links: give them room before the menu button takes over. */
+.logo-title {
+  white-space: nowrap;
+}
+
+.nav-logout {
+  white-space: nowrap;
+}
+
+@media (min-width: 1181px) and (max-width: 1440px) {
+  .nav-menu {
+    gap: 0.25rem;
+  }
+
+  .nav-menu .nav-link {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .nav-user-email {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 /* Mobile responsiveness */
-@media (max-width: 1000px) {
+@media (max-width: 1180px) {
   .nav-toggle {
     display: flex;
   }
