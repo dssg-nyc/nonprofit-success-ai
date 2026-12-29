@@ -17,6 +17,7 @@ import {
   volunteersEnabled,
   missionPreviewEnabled,
 } from "../lib/loginIntent";
+import { trainingEnabled, trainingPreviewRole } from "../lib/training";
 import { feedbackRole } from "../lib/feedback";
 import ClientJourneyPage from "../components/client/ClientJourneyPage";
 import ClientJourneyStepPage from "../components/client/ClientJourneyStepPage";
@@ -33,6 +34,7 @@ import type { AppUser, AppRole } from "../lib/supabase";
 const MonthlyFeedback = lazy(() => import("../components/feedback/MonthlyFeedback"));
 const JoinInvite = lazy(() => import("../components/volunteer/JoinInvite"));
 const VolunteerHome = lazy(() => import("../components/volunteer/VolunteerHome"));
+const TrainingWorkspace = lazy(() => import("../components/training/TrainingWorkspace"));
 const MissionPreview = lazy(() => import("../components/mission/MissionPreview"));
 const Dashboard = lazy(() => import("../components/dashboard/Dashboard"));
 const BusinessPortal = lazy(() => import("../components/business/BusinessPortal"));
@@ -162,6 +164,20 @@ export default function App() {
                   <ClientJourneyPage userId={user.uid} />
                 ) : (
                   <ClientJourneyPage userId={user.uid} />
+                )
+              }
+            />
+            {/* Training path (#124): hidden unless VITE_TRAINING_ENABLED is true. Role comes from
+                the enrollment row once the migration is applied; until then only a dev preview. */}
+            <Route
+              path="/training"
+              element={
+                !user ? (
+                  <Navigate to="/login" />
+                ) : trainingEnabled() && trainingPreviewRole(window.location.search) ? (
+                  <TrainingWorkspace role={trainingPreviewRole(window.location.search)!} />
+                ) : (
+                  <Navigate to={home} replace />
                 )
               }
             />
