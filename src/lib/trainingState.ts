@@ -1,5 +1,6 @@
-import type { TrainingRole, TrainingSectionId } from './training';
+import type { TrainingSectionId } from './training';
 import { TRAINING_WEEKS } from './trainingContent';
+import type { TrainingRole } from './trainingGate';
 
 /**
  * What the training screens know about a learner (#124), shaped exactly like my_training() in
@@ -107,6 +108,15 @@ export function nextStep(steps: readonly WeekStep[]): WeekStep | null {
   return steps.find((s) => !s.done && !s.locked) ?? steps.find((s) => !s.done) ?? null;
 }
 
+/** The week the home card points at: the open one, or the first one left unfinished once it is done. */
+export function focusWeek(state: TrainingState): number {
+  const open = state.cohort.open_week;
+  const left = (week: number) => weekSteps(state, week).some((s) => !s.done);
+  if (left(open)) return open;
+  for (let week = 1; week < open; week += 1) if (left(week)) return week;
+  return open;
+}
+
 export const BADGES = ['Storyteller', 'Connector', 'Coach', 'Strategist'] as const;
 
 /** A week's badge: every step done and the work accepted. */
@@ -141,7 +151,8 @@ export function newsSince(state: TrainingState, seen: Seen | null): { text: stri
   return news;
 }
 
-// --- Actions: one list, sent to the database when live and applied in memory in the preview ---
+// --- Actions: one list, sent to the database when live and applied in memory in the preview.
+// A ticked item is applied in memory in both, which saves loading everything again. ---
 
 export type TrainingAction =
   | { type: 'item'; item: string; done: boolean }
@@ -154,16 +165,16 @@ export type TrainingAction =
   | { type: 'availability'; region: string; timeZone: string; windows: string[] }
   | { type: 'help'; topic: string; note: string };
 
-/** The same action, applied to a sample. Nothing here is saved or graded. */
-export function applyToSample(state: TrainingState, action: TrainingAction, now: string): TrainingState {
+/** The same action, applied in memory. Nothing here is saved or graded. */
+export function applyInMemory(state: TrainingState, action: TrainingAction, now: string): TrainingState {
   const mine = (week: number, change: (r: WeekRecord) => WeekRecord): TrainingState => ({
     ...state,
     weeks: state.weeks.map((r) => (r.week === week ? change(r) : r)),
   });
-  const theirs = (match: (m: SquadMember) => boolean, week: number, change: (r: WeekRecord) => WeekRecord): TrainingState['squad'] =>
+  const theirs = (week: number, change: (r: WeekRecord, m: SquadMember) => WeekRecord): TrainingState['squad'] =>
     state.squad && {
       ...state.squad,
-      members: state.squad.members?.map((m) => (match(m) ? { ...m, weeks: m.weeks.map((r) => (r.week === week ? change(r) : r)) } : m)) ?? null,
+      members: state.squad.members?.map((m) => ({ ...m, weeks: m.weeks.map((r) => (r.week === week ? change(r, m) : r)) })) ?? null,
     };
   switch (action.type) {
     case 'item':
@@ -181,25 +192,18 @@ export function applyToSample(state: TrainingState, action: TrainingAction, now:
       return { ...state, squad: { ...state.squad, sessions: [...others, { week: action.week, starts_at: action.startsAt, taught_at: null }] } };
     }
     case 'teach': {
-      const next = mine(action.week, (r) => ({ ...r, taught_at: now }));
       return {
-        ...next,
-        squad: theirs(() => true, action.week, (r) => r) && {
-          ...state.squad!,
-          members: state.squad!.members!.map((m) => ({
-            ...m,
-            weeks: m.weeks.map((r) => (r.week === action.week ? { ...r, session: action.present.includes(m.id) ? 'present' : 'pending' } : r)),
-          })),
-        },
+        ...mine(action.week, (r) => ({ ...r, taught_at: now })),
+        squad: theirs(action.week, (r, m) => ({ ...r, session: action.present.includes(m.id) ? 'present' : 'pending' })),
       };
     }
     case 'session':
-      return { ...state, squad: theirs((m) => m.id === action.id, action.week, (r) => ({ ...r, session: action.state })) };
+      return { ...state, squad: theirs(action.week, (r, m) => (m.id === action.id ? { ...r, session: action.state } : r)) };
     case 'review':
       return {
         ...state,
-        squad: theirs((m) => m.id === action.id, action.week, (r) =>
-          r.work ? { ...r, work: { ...r.work, status: action.accept ? 'accepted' : 'revise', feedback: action.feedback || null, reviewed_at: now } } : r),
+        squad: theirs(action.week, (r, m) =>
+          m.id === action.id && r.work ? { ...r, work: { ...r.work, status: action.accept ? 'accepted' : 'revise', feedback: action.feedback || null, reviewed_at: now } } : r),
       };
     case 'availability':
       return { ...state, region: action.region, time_zone: action.timeZone, windows: action.windows };
@@ -217,6 +221,7 @@ const MESSAGES: Record<string, string> = {
   quiz_done: 'You already got all three. Nothing left to do here.',
   no_attempts_left: 'You have used every attempt for this week.',
   already_accepted: 'This work is already accepted.',
+  no_squad: 'Staff have not given you a squad yet.',
   not_your_squad: 'That person is not in your squad now.',
   nothing_to_review: 'There is nothing new to review. Refresh the page.',
   feedback_required: 'Say what to change first.',
@@ -240,8 +245,10 @@ const MESSAGES: Record<string, string> = {
   person_not_found: 'That person is no longer in this cohort.',
 };
 
-/** A plain sentence for a database refusal. */
-export function trainingError(error: { code?: string; message?: string }): string {
+export const NOT_LOADED = 'This page could not load the latest. Check your connection.';
+
+/** A plain sentence for a database refusal. `other` is for anything unexpected, such as no connection. */
+export function trainingError(error: { code?: string; message?: string }, other = 'That did not save. Check your connection and try again.'): string {
   if (error.code === 'PGRST202') return 'Training is not switched on yet. The database update still has to be applied.';
-  return MESSAGES[error.message ?? ''] ?? 'That did not save. Check your connection and try again.';
+  return MESSAGES[error.message ?? ''] ?? other;
 }

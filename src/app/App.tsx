@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { onAuthChange, fetchRole, signOut, supabase } from "../lib/supabase";
 import { motion } from "motion/react";
 
@@ -17,7 +17,7 @@ import {
   volunteersEnabled,
   missionPreviewEnabled,
 } from "../lib/loginIntent";
-import { trainingEnabled, trainingPreviewRole } from "../lib/training";
+import { trainingEnabled, trainingPreviewRole, trainingRoleAfter } from "../lib/trainingGate";
 import { pendingTrainingInvite } from "../lib/trainingInvite";
 import { feedbackRole } from "../lib/feedback";
 import ClientJourneyPage from "../components/client/ClientJourneyPage";
@@ -51,18 +51,29 @@ const ArchitectPlan = lazy(() => import("../components/architect/ArchitectPlan")
 const OngoingProjects = lazy(() => import("../components/architect/OngoingProjects"));
 
 export default function App() {
+  return (
+    <BrowserRouter>
+      <Portal />
+    </BrowserRouter>
+  );
+}
+
+function Portal() {
+  const { pathname, search } = useLocation();
   const [user, setUser] = useState<AppUser | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
   // True until Supabase reports the restored session (or its absence). Routing before then
   // would bounce a signed-in user on a page reload to /login.
   const [loading, setLoading] = useState(true);
-  // "fellow", "associate", "ended", or null for anyone never enrolled (#124).
+  // "fellow", "associate", "ended", "unknown" if it could not be read, or null for anyone never enrolled (#124).
   const [trainingRole, setTrainingRole] = useState<string | null>(null);
 
   useEffect(() => {
     // One sign-in arrives as several events. Once an account is refused, the rest of its events
     // must not let it in by another door while the sign-out is still on its way.
     let refused: string | null = null;
+    // Whose training role we hold. A lookup that fails later keeps it.
+    let known: { uid: string; role: string | null } | null = null;
     const unsubscribe = onAuthChange(async (u) => {
       // The Google redirect lands here with a session. Check the tab the person chose
       // against the profile role before letting the session in. The initial callback has
@@ -86,8 +97,13 @@ export default function App() {
         }
         clearLoginIntent();
         rememberDoor(u.uid, intent);
-        // Unset if the training tables are not there yet, so nothing else is affected.
-        if (trainingEnabled()) setTrainingRole((await supabase.rpc("my_training_role")).data ?? null);
+        if (trainingEnabled()) {
+          const before = known?.uid === u.uid ? known.role : null;
+          let found = trainingRoleAfter(await supabase.rpc("my_training_role"), before);
+          if (found === "unknown") found = trainingRoleAfter(await supabase.rpc("my_training_role"), before);
+          known = { uid: u.uid, role: found };
+          setTrainingRole(found);
+        }
         setUser(u);
         setRole(nextRole);
       } else {
@@ -117,7 +133,7 @@ export default function App() {
   const home = trainingEnabled() && pendingTrainingInvite() ? "/training/join" : trainingRole === "ended" && !isAdmin ? "/training" : inTraining && !isAdmin ? "/training" : isVolunteer ? "/volunteer" : isAdmin ? "/dashboard" : "/journey";
 
   // Development and the test site only: sample data for a role, never a real one.
-  const preview = window.location.pathname.startsWith("/training") ? trainingPreviewRole(window.location.search) : null;
+  const preview = pathname.startsWith("/training") ? trainingPreviewRole(search) : null;
   const learner = preview ?? (inTraining && !isAdmin ? trainingRole : null);
 
   if (loading) {
@@ -133,226 +149,226 @@ export default function App() {
   }
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen flex flex-col">
-        <MarginRain />
-        <RevealOnScroll />
-        <SiteHeader
-          user={user}
-          isAdmin={isAdmin}
-          isVolunteer={isVolunteer}
-          isGoogle={isGoogle}
-          training={learner && { label: learner === "fellow" ? "Fellow" : "Associate", home: preview ? `/training?preview=${preview}` : "/training" }}
-          onLogout={handleLogout}
-        />
-        <main className="flex-grow">
-          {user && (
-            <Suspense fallback={null}>
-              <MonthlyFeedback key={user.uid} uid={user.uid} role={feedbackRole(isAdmin, isVolunteer)} />
-            </Suspense>
-          )}
-          <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
-          <Routes>
-            <Route
-              path="/login"
-              element={
-                user ? <Navigate to={home} /> : <Login />
-              }
-            />
-            {/* Test site only (#108): a walkthrough of the mission, with nothing saved. */}
-            <Route path="/mission-preview" element={missionPreviewEnabled() ? <MissionPreview /> : <Navigate to="/" replace />} />
-            {/* Outside the user check: the reset link arrives with a recovery session. */}
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route
-              path="/dashboard"
-              element={
-                !user ? (
-                  <Navigate to="/login" />
-                ) : isAdmin ? (
-                  <Dashboard />
-                ) : (
-                  // The portfolio overview is a staff screen. A client's home is its journey.
-                  <Navigate to={home} replace />
-                )
-              }
-            />
-            <Route
-              path="/journey"
-              element={
-                !user ? (
-                  <Navigate to="/login" />
-                ) : isAdmin ? (
-                  <ClientJourneyPage userId={user.uid} />
-                ) : (
-                  <ClientJourneyPage userId={user.uid} />
-                )
-              }
-            />
-            {/* Training path (#124): hidden unless VITE_TRAINING_ENABLED is true. */}
-            <Route path="/training/join" element={trainingEnabled() ? <JoinTraining uid={user?.uid ?? null} /> : <Navigate to="/" replace />} />
-            <Route
-              path="/training/:section?"
-              element={
-                preview ? (
-                  <TrainingWorkspace key={preview} userId={user?.uid ?? "preview"} preview={preview} />
-                ) : !user ? (
-                  <Navigate to="/login" />
-                ) : inTraining ? (
-                  <TrainingWorkspace userId={user.uid} preview={null} />
-                ) : trainingRole === "ended" ? (
-                  <JoinTraining uid={user.uid} ended />
-                ) : (
-                  <Navigate to={home} replace />
-                )
-              }
-            />
-            {/* Volunteers (#108): hidden unless the flag is on. */}
-            <Route
-              path="/volunteer"
-              element={
-                !user ? (
-                  <Navigate to="/login" />
-                ) : volunteersEnabled() ? (
-                  <VolunteerHome />
-                ) : (
-                  <Navigate to={home} replace />
-                )
-              }
-            />
-            <Route
-              path="/join/:code"
-              element={volunteersEnabled() ? <JoinInvite uid={user?.uid ?? null} /> : <Navigate to="/" replace />}
-            />
-            {/* Learning Hub (#82): the prompt library is free to every signed-in member. */}
-            <Route
-              path="/learn"
-              element={
-                !user ? (
-                  <Navigate to="/login" />
-                ) : isAdmin ? (
-                  <PromptLibrary />
-                ) : (
-                  <PromptLibrary />
-                )
-              }
-            />
-            {/* Lessons, badges, certificates: available with membership (0011_learning_membership). */}
-            <Route
-              path="/learn/lessons"
-              element={
-                !user ? (
-                  <Navigate to="/login" />
-                ) : isAdmin ? (
-                  <LearnHub userId={user.uid} isStaff />
-                ) : (
-                  <LearnHub userId={user.uid} />
-                )
-              }
-            />
-            {/* Staff only: aggregates under 0010_learning_impact's staff read policy. */}
-            <Route
-              path="/learn/impact"
-              element={!user ? <Navigate to="/login" /> : isAdmin ? <ImpactPage /> : <Navigate to="/learn" />}
-            />
-            <Route path="/learn/templates" element={<Navigate to="/learn" replace />} />
-            <Route
-              path="/learn/certificate/:trackId"
-              element={
-                !user ? (
-                  <Navigate to="/login" />
-                ) : isAdmin ? (
-                  <MembershipGate userId={user.uid} isStaff><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
-                ) : (
-                  <MembershipGate userId={user.uid}><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
-                )
-              }
-            />
-            <Route
-              path="/learn/:trackId/:lessonId"
-              element={
-                !user ? (
-                  <Navigate to="/login" />
-                ) : isAdmin ? (
-                  <MembershipGate userId={user.uid} isStaff><LessonPage userId={user.uid} /></MembershipGate>
-                ) : (
-                  <MembershipGate userId={user.uid}><LessonPage userId={user.uid} /></MembershipGate>
-                )
-              }
-            />
-            <Route
-              path="/journey/brief"
-              element={user ? <ProjectBrief userId={user.uid} /> : <Navigate to="/login" />}
-            />
-            <Route
-              path="/journey/:stepSlug"
-              element={
-                user ? (
-                  <ClientJourneyStepPage userId={user.uid} />
-                ) : (
-                  <Navigate to="/login" />
-                )
-              }
-            />
-            <Route path="/onboarding" element={<Navigate to="/journey" replace />} />
-            <Route
-              path="/business/:id"
-              element={
-                user ? (
-                  <BusinessPortal />
-                ) : (
-                  <Navigate to="/login" />
-                )
-              }
-            />
-            <Route path="/apply" element={<Navigate to="/journey" replace />} />
-            <Route
-              path="/admin/:section?"
-              element={
-                user && isAdmin ? (
-                  <AdminReview />
-                ) : (
-                  <Navigate to={user ? "/dashboard" : "/login"} />
-                )
-              }
-            />
-            <Route path="/scout/review" element={<Navigate to="/admin" replace />} />
-            <Route path="/scout/decisions" element={<Navigate to="/admin" replace />} />
-            <Route
-              path="/projects"
-              element={user && isAdmin ? <OngoingProjects /> : <Navigate to={user ? "/dashboard" : "/login"} />}
-            />
-            <Route
-              path="/architect/assess/:intakeId"
-              element={
-                user && isAdmin ? (
-                  <ArchitectAssessment />
-                ) : (
-                  <Navigate to={user ? "/dashboard" : "/login"} />
-                )
-              }
-            />
-            <Route
-              path="/architect/plan/:intakeId"
-              element={
-                user && isAdmin ? (
-                  <ArchitectPlan />
-                ) : (
-                  <Navigate to={user ? "/dashboard" : "/login"} />
-                )
-              }
-            />
-            <Route
-              path="/"
-              element={<Navigate to={user ? home : "/login"} />}
-            />
-            {/* An address that matches nothing would otherwise show an empty page. */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+    <div className="min-h-screen flex flex-col">
+      <MarginRain />
+      <RevealOnScroll />
+      <SiteHeader
+        user={user}
+        isAdmin={isAdmin}
+        isVolunteer={isVolunteer}
+        isGoogle={isGoogle}
+        training={learner && { label: learner === "fellow" ? "Fellow" : "Associate", home: preview ? `/training?preview=${preview}` : "/training" }}
+        onLogout={handleLogout}
+      />
+      <main className="flex-grow">
+        {/* The survey has no learner version yet (0015_feedback), and would file them as nonprofits. */}
+        {user && !learner && (
+          <Suspense fallback={null}>
+            <MonthlyFeedback key={user.uid} uid={user.uid} role={feedbackRole(isAdmin, isVolunteer)} />
           </Suspense>
-        </main>
+        )}
+        <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              user ? <Navigate to={home} /> : <Login />
+            }
+          />
+          {/* Test site only (#108): a walkthrough of the mission, with nothing saved. */}
+          <Route path="/mission-preview" element={missionPreviewEnabled() ? <MissionPreview /> : <Navigate to="/" replace />} />
+          {/* Outside the user check: the reset link arrives with a recovery session. */}
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route
+            path="/dashboard"
+            element={
+              !user ? (
+                <Navigate to="/login" />
+              ) : isAdmin ? (
+                <Dashboard />
+              ) : (
+                // The portfolio overview is a staff screen. A client's home is its journey.
+                <Navigate to={home} replace />
+              )
+            }
+          />
+          <Route
+            path="/journey"
+            element={
+              !user ? (
+                <Navigate to="/login" />
+              ) : isAdmin ? (
+                <ClientJourneyPage userId={user.uid} />
+              ) : (
+                <ClientJourneyPage userId={user.uid} />
+              )
+            }
+          />
+          {/* Training path (#124): hidden unless VITE_TRAINING_ENABLED is true. */}
+          <Route path="/training/join" element={trainingEnabled() ? <JoinTraining uid={user?.uid ?? null} /> : <Navigate to="/" replace />} />
+          <Route
+            path="/training/:section?"
+            element={
+              preview ? (
+                <TrainingWorkspace key={preview} userId={user?.uid ?? "preview"} preview={preview} />
+              ) : !user ? (
+                <Navigate to="/login" />
+              ) : inTraining || trainingRole === "unknown" ? (
+                // Unknown: the workspace asks again, and offers a retry if it cannot load.
+                <TrainingWorkspace userId={user.uid} preview={null} />
+              ) : trainingRole === "ended" ? (
+                <JoinTraining uid={user.uid} ended />
+              ) : (
+                <Navigate to={home} replace />
+              )
+            }
+          />
+          {/* Volunteers (#108): hidden unless the flag is on. */}
+          <Route
+            path="/volunteer"
+            element={
+              !user ? (
+                <Navigate to="/login" />
+              ) : volunteersEnabled() ? (
+                <VolunteerHome />
+              ) : (
+                <Navigate to={home} replace />
+              )
+            }
+          />
+          <Route
+            path="/join/:code"
+            element={volunteersEnabled() ? <JoinInvite uid={user?.uid ?? null} /> : <Navigate to="/" replace />}
+          />
+          {/* Learning Hub (#82): the prompt library is free to every signed-in member. */}
+          <Route
+            path="/learn"
+            element={
+              !user ? (
+                <Navigate to="/login" />
+              ) : isAdmin ? (
+                <PromptLibrary />
+              ) : (
+                <PromptLibrary />
+              )
+            }
+          />
+          {/* Lessons, badges, certificates: available with membership (0011_learning_membership). */}
+          <Route
+            path="/learn/lessons"
+            element={
+              !user ? (
+                <Navigate to="/login" />
+              ) : isAdmin ? (
+                <LearnHub userId={user.uid} isStaff />
+              ) : (
+                <LearnHub userId={user.uid} />
+              )
+            }
+          />
+          {/* Staff only: aggregates under 0010_learning_impact's staff read policy. */}
+          <Route
+            path="/learn/impact"
+            element={!user ? <Navigate to="/login" /> : isAdmin ? <ImpactPage /> : <Navigate to="/learn" />}
+          />
+          <Route path="/learn/templates" element={<Navigate to="/learn" replace />} />
+          <Route
+            path="/learn/certificate/:trackId"
+            element={
+              !user ? (
+                <Navigate to="/login" />
+              ) : isAdmin ? (
+                <MembershipGate userId={user.uid} isStaff><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
+              ) : (
+                <MembershipGate userId={user.uid}><CertificatePage userId={user.uid} defaultName={user.displayName} /></MembershipGate>
+              )
+            }
+          />
+          <Route
+            path="/learn/:trackId/:lessonId"
+            element={
+              !user ? (
+                <Navigate to="/login" />
+              ) : isAdmin ? (
+                <MembershipGate userId={user.uid} isStaff><LessonPage userId={user.uid} /></MembershipGate>
+              ) : (
+                <MembershipGate userId={user.uid}><LessonPage userId={user.uid} /></MembershipGate>
+              )
+            }
+          />
+          <Route
+            path="/journey/brief"
+            element={user ? <ProjectBrief userId={user.uid} /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/journey/:stepSlug"
+            element={
+              user ? (
+                <ClientJourneyStepPage userId={user.uid} />
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
+          <Route path="/onboarding" element={<Navigate to="/journey" replace />} />
+          <Route
+            path="/business/:id"
+            element={
+              user ? (
+                <BusinessPortal />
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
+          <Route path="/apply" element={<Navigate to="/journey" replace />} />
+          <Route
+            path="/admin/:section?"
+            element={
+              user && isAdmin ? (
+                <AdminReview />
+              ) : (
+                <Navigate to={user ? "/dashboard" : "/login"} />
+              )
+            }
+          />
+          <Route path="/scout/review" element={<Navigate to="/admin" replace />} />
+          <Route path="/scout/decisions" element={<Navigate to="/admin" replace />} />
+          <Route
+            path="/projects"
+            element={user && isAdmin ? <OngoingProjects /> : <Navigate to={user ? "/dashboard" : "/login"} />}
+          />
+          <Route
+            path="/architect/assess/:intakeId"
+            element={
+              user && isAdmin ? (
+                <ArchitectAssessment />
+              ) : (
+                <Navigate to={user ? "/dashboard" : "/login"} />
+              )
+            }
+          />
+          <Route
+            path="/architect/plan/:intakeId"
+            element={
+              user && isAdmin ? (
+                <ArchitectPlan />
+              ) : (
+                <Navigate to={user ? "/dashboard" : "/login"} />
+              )
+            }
+          />
+          <Route
+            path="/"
+            element={<Navigate to={user ? home : "/login"} />}
+          />
+          {/* An address that matches nothing would otherwise show an empty page. */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        </Suspense>
+      </main>
 
-        <SiteFooter />
-      </div>
-    </BrowserRouter>
+      <SiteFooter />
+    </div>
   );
 }

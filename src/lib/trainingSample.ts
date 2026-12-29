@@ -1,4 +1,4 @@
-import type { TrainingRole } from './training';
+import type { TrainingRole } from './trainingGate';
 import type { SquadMember, TrainingState, WeekRecord } from './trainingState';
 
 /**

@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Circle, Eye, MessageSquare, Pause, Play } from 'lucide-react';
 import { SESSION_PARTS } from '../../lib/trainingContent';
-import { videoItem, weekSteps, type SquadMember } from '../../lib/trainingState';
+import { videoItem, weekSteps, type Attendance, type SquadMember } from '../../lib/trainingState';
 import { Badge } from '../architect/ui';
 import ProgressRing from '../client/ProgressRing';
 import { playSound } from '../client/sound';
 import { SessionMap, type WeekProps } from './Learn';
 import { useRun } from './useRun';
-import { FIELD, Locked, Note, PageHead, Panel, PRIMARY, Stat, Switch } from './ui';
+import { FIELD, Locked, Note, PageHead, Panel, PickAndSave, PRIMARY, Stat, Switch } from './ui';
 
 const SAMPLE = 'Sample people and progress. Nobody here is real.';
 const TOTAL = SESSION_PARTS.reduce((sum, p) => sum + p.minutes, 0) * 60;
@@ -135,6 +135,10 @@ const DONE = { label: 'Done', className: 'bg-emerald-50 text-emerald-700 border-
 const STARTED = { label: 'Started', className: 'bg-amber-50 text-amber-700 border-amber-100' };
 const TODO = { label: 'Not yet', className: 'bg-slate-50 text-slate-500 border-slate-200' };
 
+const SESSION_STATES: { id: Attendance; label: string }[] = [
+  { id: 'pending', label: 'Pending' }, { id: 'present', label: 'Came' }, { id: 'makeup', label: 'Made it up' }, { id: 'absent', label: 'Missed' },
+];
+
 /** One Associate's week, in the four things a Fellow can see. */
 function progress(m: SquadMember, { week, number }: Pick<WeekProps, 'week' | 'number'>) {
   const r = m.weeks[number - 1];
@@ -179,9 +183,7 @@ export function CheckIns(props: WeekProps) {
                   {parts.map((p) => <td key={p.id} className="py-3 px-2 whitespace-nowrap"><Badge {...(p.done ? DONE : p.started ? STARTED : TODO)} /></td>)}
                   <td className="py-2 pl-2">
                     {record.taught_at ? (
-                      <select aria-label={`Session for Associate ${m.number}`} disabled={busy} value={session ?? 'pending'} onChange={(e) => void go({ type: 'session', id: m.id, week: number, state: e.target.value as 'present' })} className="px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                        <option value="pending">Pending</option><option value="present">Came</option><option value="makeup">Made it up</option><option value="absent">Missed</option>
-                      </select>
+                      <PickAndSave label={`Session for Associate ${m.number}`} disabled={busy} value={session ?? 'pending'} options={SESSION_STATES} onSave={(state) => go({ type: 'session', id: m.id, week: number, state: state as Attendance })} className="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
                     ) : <span className="text-xs text-slate-500">After you teach</span>}
                   </td>
                 </motion.tr>

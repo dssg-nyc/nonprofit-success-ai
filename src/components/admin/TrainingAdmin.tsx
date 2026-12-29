@@ -5,11 +5,11 @@ import { supabase } from '../../lib/supabase';
 import { TRAINING_WEEKS } from '../../lib/trainingContent';
 import { trainingInviteUrl } from '../../lib/trainingInvite';
 import { REGIONS, ZONES, firstHour, freeSlots, proposeSquads, slotLabel, type Group, type Person, type Proposal } from '../../lib/trainingMatch';
-import { trainingError, type Attendance, type WeekRecord } from '../../lib/trainingState';
+import { NOT_LOADED, trainingError, type Attendance, type WeekRecord } from '../../lib/trainingState';
 import { Badge } from '../architect/ui';
 import { WeekGrid } from '../training/Profile';
 import TouchFx from '../training/TouchFx';
-import { FIELD, Note, Panel, PRIMARY, Stat, Switch } from '../training/ui';
+import { FIELD, Note, Panel, PickAndSave, PRIMARY, SELECT, SMALL, Stat, Switch } from '../training/ui';
 import '../mission/mission.css';
 import '../training/training.css';
 
@@ -25,20 +25,18 @@ interface Row extends Person {
   weeks: WeekRecord[];
 }
 interface View {
-  cohort: { id: string; label: string; open_week: number; squad_cap: number; pass_mark: number };
+  cohort: { id: string; label: string; open_week: number; squad_cap: number };
   cohorts: { id: string; label: string }[];
   people: Row[];
   squads: { id: string; number: number; fellow_id: string | null }[];
-  draft: { id: string; proposal: Group[]; created_at: string } | null;
-  help: { id: string; enrollment_id: string; topic: string; note: string | null; created_at: string }[];
+  draft: { id: string; proposal: Group[] } | null;
+  help: { id: string; enrollment_id: string; topic: string; note: string | null }[];
   quiz_ready: string[];
   log: { action: string; detail: string | null; at: string }[];
 }
 
 type Tab = 'people' | 'squads' | 'week' | 'requests';
 const nameOf = (p: Pick<Row, 'role' | 'number'>) => `${p.role === 'fellow' ? 'Fellow' : 'Associate'} ${p.number}`;
-const SMALL = 'px-4 py-2 min-h-11 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:border-dssg-blue disabled:opacity-50';
-const SELECT = 'px-3 py-2 min-h-11 rounded-xl border border-slate-200 text-sm';
 const TOPIC: Record<string, string> = { missed: 'Missed a session', access: 'Cannot open something', accommodation: 'Needs an accommodation', rematch: 'Wants a different squad' };
 
 type Act = <T>(call: PromiseLike<{ data: T; error: { code?: string; message: string } | null }>) => Promise<T | null>;
@@ -121,7 +119,7 @@ function People({ view, act, busy }: TabProps) {
                     <td className="py-2 text-right whitespace-nowrap space-x-2">
                       {p.status === 'pool' && (p.role === 'fellow' || p.squad_id) && <button type="button" disabled={busy} className={SMALL} onClick={() => void invite(p)}><Mail size={14} className="inline mr-1.5" aria-hidden="true" />{p.invite ? 'New invite' : 'Invite'}</button>}
                       {p.status !== 'removed' && (ending === p.id
-                        ? <button type="button" disabled={busy} className={`${SMALL} text-red-700`} onClick={() => { setEnding(null); void act(supabase.rpc('remove_training_person', { p_enrollment: p.id })); }}>Yes, end access</button>
+                        ? <button type="button" disabled={busy} className={`${SMALL} text-red-700`} onClick={() => { setEnding(null); void act(supabase.rpc('remove_training_person', { p_enrollment: p.id })); }}>Yes, end access for good</button>
                         : <button type="button" className={SMALL} onClick={() => setEnding(p.id)}>End</button>)}
                     </td>
                   </tr>
@@ -200,21 +198,16 @@ function Squads({ view, act, busy }: TabProps) {
             <article key={s.id} className="bento-card p-5 space-y-3">
               <h2 className="m-0 text-base font-display font-bold text-dssg-blue">Squad {s.number}</h2>
               {lead ? <p className="m-0 text-sm text-slate-700">Led by {nameOf(lead)}</p> : (
-                <label className="block text-sm font-bold text-amber-700">Needs a Fellow
-                  <select className={FIELD} disabled={busy} value="" onChange={(e) => void act(supabase.rpc('reassign_training_squad', { p_squad: s.id, p_fellow: e.target.value }))}>
-                    <option value="" disabled>{spare.length ? 'Pick a replacement' : 'No free Fellow has joined'}</option>
-                    {spare.map((f) => <option key={f.id} value={f.id}>{nameOf(f)}</option>)}
-                  </select>
-                </label>
+                <div className="text-sm font-bold text-amber-700">Needs a Fellow
+                  <PickAndSave label={`New Fellow for squad ${s.number}`} className={FIELD} disabled={busy} value="" placeholder={spare.length ? 'Pick a replacement' : 'No free Fellow has joined'} options={spare.map((f) => ({ id: f.id, label: nameOf(f) }))} onSave={(id) => act(supabase.rpc('reassign_training_squad', { p_squad: s.id, p_fellow: id }))} />
+                </div>
               )}
               {shared && firstHour(shared) === null && <p className="m-0 text-xs font-bold text-amber-700">This squad has no shared hour now.</p>}
               <ul className="space-y-2">
                 {members.map((m) => (
                   <li key={m.id} className="flex items-center justify-between gap-2 text-sm text-slate-700">{nameOf(m)}
                     {view.squads.length > 1 && (
-                      <select aria-label={`Move ${nameOf(m)}`} className={SELECT} disabled={busy} value={s.id} onChange={(e) => void act(supabase.rpc('move_training_associate', { p_enrollment: m.id, p_squad: e.target.value }))}>
-                        {view.squads.map((x) => <option key={x.id} value={x.id}>Squad {x.number}</option>)}
-                      </select>
+                      <PickAndSave label={`Move ${nameOf(m)}`} disabled={busy} value={s.id} options={view.squads.map((x) => ({ id: x.id, label: `Squad ${x.number}` }))} onSave={(id) => act(supabase.rpc('move_training_associate', { p_enrollment: m.id, p_squad: id }))} />
                     )}
                   </li>
                 ))}
@@ -278,7 +271,7 @@ function ThisWeek({ view, act, busy }: TabProps) {
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm text-slate-900">
                 {nameOf(p)}
                 {absent === p.id ? (
-                  <span className="flex flex-wrap items-center gap-2"><span className="text-red-700">End {nameOf(p)}'s access now?</span>
+                  <span className="flex flex-wrap items-center gap-2"><span className="text-red-700">End {nameOf(p)}'s access now? This cannot be undone.</span>
                     <button type="button" disabled={busy} className={`${SMALL} text-red-700`} onClick={() => { setAbsent(null); void mark(p, 'absent'); }}>Yes, confirmed absent</button>
                     <button type="button" className={SMALL} onClick={() => setAbsent(null)}>Cancel</button>
                   </span>
@@ -294,16 +287,13 @@ function ThisWeek({ view, act, busy }: TabProps) {
         </ul>
         {fellows.length === 0 && <p className="m-0 text-sm text-slate-600">No Fellows yet.</p>}
       </Panel>
-      {reviews.length > 0 && <Panel title="Fellow work to review">{reviews.map((p) => <FellowWork key={p.id} p={p} week={week} act={act} busy={busy} />)}</Panel>}
+      {reviews.length > 0 && <Panel title="Fellow work to review">{reviews.map((p) => <FellowWork key={`${p.id}-${week}`} p={p} week={week} act={act} busy={busy} />)}</Panel>}
       <Panel title="Quiz answers">
         <p className="m-0 text-sm text-slate-600">{missing.length ? `${missing.length} of 3 still need an answer. The quiz stays shut until then.` : 'All three are set. Pick again to change one.'} Answers are saved on the server and never shown.</p>
         {kit.quiz.map((q) => (
-          <label key={q.id} className="block text-sm font-bold text-dssg-blue">{q.question}
-            <select className={FIELD} disabled={busy} value="" onChange={(e) => void act(supabase.rpc('set_training_quiz_key', { p_question: q.id, p_answer: Number(e.target.value) }))}>
-              <option value="" disabled>{view.quiz_ready.includes(q.id) ? 'Answer saved' : 'Pick the right answer'}</option>
-              {q.options.map((o, i) => <option key={o} value={i}>{o}</option>)}
-            </select>
-          </label>
+          <div key={q.id} className="text-sm font-bold text-dssg-blue">{q.question}
+            <PickAndSave label={q.question} className={FIELD} disabled={busy} value="" placeholder={view.quiz_ready.includes(q.id) ? 'Answer saved' : 'Pick the right answer'} options={q.options.map((o, i) => ({ id: String(i), label: o }))} onSave={(i) => act(supabase.rpc('set_training_quiz_key', { p_question: q.id, p_answer: Number(i) }))} />
+          </div>
         ))}
       </Panel>
     </div>
@@ -344,7 +334,7 @@ export default function TrainingAdmin() {
 
   const load = useCallback(async () => {
     const { data, error: failed } = await supabase.rpc('training_staff_view', cohort ? { p_cohort: cohort } : {});
-    if (failed) setError(trainingError(failed));
+    if (failed) setError(trainingError(failed, NOT_LOADED));
     else setView(data as unknown as View | null);
   }, [cohort]);
   useEffect(() => {
@@ -362,7 +352,7 @@ export default function TrainingAdmin() {
   };
 
   const alert = error && <p role="alert" className="text-sm font-bold text-red-600">{error}</p>;
-  if (view === undefined) return alert || <div className="min-h-40" aria-busy="true" />;
+  if (view === undefined) return error ? <div className="space-y-4">{alert}<button type="button" className={SMALL} onClick={() => void load()}>Try again</button></div> : <div className="min-h-40" aria-busy="true" />;
   const create = (
     <form className="bento-card p-6 space-y-4 max-w-2xl" onSubmit={(e) => { e.preventDefault(); void act(supabase.rpc('create_training_cohort', { p_label: label })).then((id) => { if (id) { setCohort(id); setLabel(''); } }); }}>
       <h2 className="m-0 text-lg font-display font-bold text-dssg-blue">Start a cohort</h2>

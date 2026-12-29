@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SAMPLE_HOME_REGION, SAMPLE_REGIONS } from '../../lib/trainingSample';
-import type { TrainingRole } from '../../lib/training';
+import type { TrainingRole } from '../../lib/trainingGate';
 import { CountUp, Switch } from './ui';
 
 /**

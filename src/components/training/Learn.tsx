@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BookOpen, Check, CheckSquare, Clock, Eye, FileText, Lightbulb, MessageCircle, Pause, Play, Users, X } from 'lucide-react';
 import { SESSION_PARTS, type TrainingWeek } from '../../lib/trainingContent';
@@ -197,6 +197,16 @@ export function Quiz({ state, week, record, number, preview, run, celebrate }: W
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [result, setResult] = useState<QuizResult | null>(null);
   const [sent, setSent] = useState(false);
+  // The pause before the next question. Picking a question by hand cancels it.
+  const turn = useRef(0);
+  useEffect(() => () => window.clearTimeout(turn.current), []);
+  // An answered question leaves the page, so the keyboard moves on with it.
+  const answered = useRef(false);
+  const arrive = useCallback((el: HTMLFieldSetElement | null) => {
+    if (!el || !answered.current) return;
+    answered.current = false;
+    el.focus({ preventScroll: true });
+  }, []);
   const locked = lockOf(state, number, 'quiz');
   const q = week.quiz[at];
   const full = Object.keys(answers).length === week.quiz.length;
@@ -256,7 +266,7 @@ export function Quiz({ state, week, record, number, preview, run, celebrate }: W
           <motion.div initial={false} animate={{ width: `${(Object.keys(answers).length / week.quiz.length) * 100}%` }} />
         </div>
         <AnimatePresence mode="wait">
-          <motion.fieldset key={q.id} initial={{ opacity: 0, x: 70 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -70 }} transition={{ duration: 0.25 }}>
+          <motion.fieldset key={q.id} tabIndex={-1} ref={arrive} className="focus:outline-none" initial={{ opacity: 0, x: 70 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -70 }} transition={{ duration: 0.25 }}>
             <legend className="text-lg font-bold text-slate-900 mb-4">{at + 1}. {q.question}</legend>
             <div className="grid sm:grid-cols-2 gap-3">
               {q.options.map((o, i) => (
@@ -266,7 +276,8 @@ export function Quiz({ state, week, record, number, preview, run, celebrate }: W
                   aria-pressed={answers[q.id] === i}
                   onClick={() => {
                     setAnswers((a) => ({ ...a, [q.id]: i }));
-                    if (at < week.quiz.length - 1) window.setTimeout(() => setAt(at + 1), 350);
+                    window.clearTimeout(turn.current);
+                    if (at < week.quiz.length - 1) turn.current = window.setTimeout(() => { answered.current = true; setAt(at + 1); }, 350);
                   }}
                   className={`px-4 py-3 min-h-14 rounded-xl border-2 text-sm font-medium text-left ${
                     answers[q.id] === i ? 'border-dssg-blue bg-dssg-blue/5 text-dssg-blue' : 'border-slate-200 text-slate-700 hover:border-slate-300'
@@ -282,7 +293,7 @@ export function Quiz({ state, week, record, number, preview, run, celebrate }: W
           <button type="button" disabled={!full || busy} onClick={() => void submit()} className={PRIMARY}>{busy ? 'Sending…' : 'Send my answers'}</button>
           <div className="flex gap-2">
           {week.quiz.map((x, i) => (
-            <button key={x.id} type="button" aria-label={`Question ${i + 1}`} aria-current={i === at ? 'step' : undefined} onClick={() => setAt(i)}
+            <button key={x.id} type="button" aria-label={`Question ${i + 1}`} aria-current={i === at ? 'step' : undefined} onClick={() => { window.clearTimeout(turn.current); setAt(i); }}
               className={`w-11 h-11 rounded-full border text-sm font-bold ${i === at ? 'bg-dssg-blue text-white border-dssg-blue' : answers[x.id] !== undefined ? 'border-emerald-200 text-emerald-700' : 'border-slate-200 text-slate-600'}`}>
               {i + 1}
             </button>
