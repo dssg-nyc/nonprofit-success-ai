@@ -23,15 +23,16 @@ const TABS: { id: LoginIntent; label: string }[] = [
 export default function Login() {
   // Someone who opened a friend's invite link starts on the Volunteers tab.
   const [invited] = useState(() => volunteersEnabled() && pendingInvite() !== null);
-  const [tab, setTab] = useState<LoginIntent>(invited ? 'volunteer' : 'nonprofit');
+  // A sign-in refused by App.tsx (for example, a non-team account on the Data Diplomats tab).
+  const [refused] = useState(takeLoginNotice);
+  const [tab, setTab] = useState<LoginIntent>(refused?.tab ?? (invited ? 'volunteer' : 'nonprofit'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   // Non-error outcomes: "check your email" after sign-up or a reset request.
   const [info, setInfo] = useState('');
-  // A sign-in refused by App.tsx (for example, a non-team account on the Data Diplomats tab).
-  const [error, setError] = useState(() => takeLoginNotice() ?? '');
+  const [error, setError] = useState(refused?.message ?? '');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {

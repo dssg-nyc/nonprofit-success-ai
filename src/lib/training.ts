@@ -1,8 +1,10 @@
 // The training path (#124): who sees which section, and how the four weeks map onto the
 // journey map. Behind VITE_TRAINING_ENABLED, off by default. The role comes from the enrollment
-// (my_training_role in 0017_training); a dev-only preview can set it to show sample data.
+// (my_training_role in 0017_training); a preview, on the test site and in
+// local work only, can set it to show sample data.
 
 import type { ClientJourneyStepStatus, JourneyQuest } from './clientJourney';
+import { TEST_HOST } from './loginIntent';
 import { TRAINING_WEEKS } from './trainingContent';
 
 export type TrainingRole = 'fellow' | 'associate';
@@ -106,9 +108,12 @@ export function trainingEnabled(flag: string | undefined = import.meta.env?.VITE
   return flag === 'true';
 }
 
-/** The role named by a dev-only preview query, e.g. ?preview=fellow. Null in production builds. */
-export function trainingPreviewRole(search: string, isDev: boolean = !!import.meta.env?.DEV): TrainingRole | null {
-  if (!isDev) return null;
+/** The role named by a preview query, e.g. ?preview=fellow. Local work and the test site only: null on the official portal. */
+export function trainingPreviewRole(
+  search: string,
+  allowed: boolean = !!import.meta.env?.DEV || globalThis.location?.hostname === TEST_HOST,
+): TrainingRole | null {
+  if (!allowed) return null;
   const value = new URLSearchParams(search).get('preview');
   return value === 'fellow' || value === 'associate' ? value : null;
 }

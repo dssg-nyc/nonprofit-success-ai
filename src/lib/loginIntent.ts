@@ -40,20 +40,20 @@ export function clearLoginIntent(): void {
   }
 }
 
-/** A message to show on the login page after a sign-in was refused. Read once. */
-export function setLoginNotice(message: string): void {
+/** A message to show on the login page after a sign-in was refused, on the tab it was tried from. Read once. */
+export function setLoginNotice(message: string, tab: LoginIntent = 'nonprofit'): void {
   try {
-    sessionStorage.setItem(NOTICE_KEY, message);
+    sessionStorage.setItem(NOTICE_KEY, JSON.stringify({ message, tab }));
   } catch {
     // ignore
   }
 }
 
-export function takeLoginNotice(): string | null {
+export function takeLoginNotice(): { message: string; tab: LoginIntent } | null {
   try {
-    const message = sessionStorage.getItem(NOTICE_KEY);
+    const stored = sessionStorage.getItem(NOTICE_KEY);
     sessionStorage.removeItem(NOTICE_KEY);
-    return message;
+    return stored ? (JSON.parse(stored) as { message: string; tab: LoginIntent }) : null;
   } catch {
     return null;
   }
@@ -88,7 +88,7 @@ export function admitSignIn(
     return {
       allowed: false,
       notice:
-        'That Google account is not a Data Diplomats team account. Use For Nonprofits, or ask DSSG to add your account.',
+        `${email?.trim()} does not have team access yet. Ask DSSG to add it, then sign in here again.`,
     };
   }
   return { allowed: true };
