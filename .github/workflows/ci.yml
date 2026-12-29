@@ -21,8 +21,10 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run type-check
-      - run: npm run test
-      - run: npm run build
+      # Performance budgets (budgets.json, docs/performance-budgets.md): going over fails CI.
+      - run: node budgets.mjs time testSeconds npm run test
+      - run: node budgets.mjs time buildSeconds npm run build -- --manifest
+      - run: node budgets.mjs size
 
   eval-heuristics:
     runs-on: ubuntu-latest
