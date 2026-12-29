@@ -11,10 +11,12 @@ interface SiteHeaderProps {
   isAdmin: boolean;
   isGoogle?: boolean;
   isVolunteer?: boolean;
+  /** Set for a cohort learner (#124): their role name and home. */
+  training?: { label: string; home: string } | null;
   onLogout: () => void;
 }
 
-export default function SiteHeader({ user, isAdmin, isGoogle, isVolunteer, onLogout }: SiteHeaderProps) {
+export default function SiteHeader({ user, isAdmin, isGoogle, isVolunteer, training, onLogout }: SiteHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -55,8 +57,8 @@ export default function SiteHeader({ user, isAdmin, isGoogle, isVolunteer, onLog
         <nav id="primary-nav" className={`nav-menu ${isMenuOpen ? "is-open" : ""}`} aria-label="Main navigation">
           {user ? (
             <>
-              <NavLink to={isVolunteer ? "/volunteer" : "/dashboard"} className="nav-link" onClick={closeMenu}>
-                {isVolunteer ? "My Sprint" : "Overview"}
+              <NavLink to={training ? training.home : isVolunteer ? "/volunteer" : "/dashboard"} className="nav-link" onClick={closeMenu}>
+                {training ? "My Training" : isVolunteer ? "My Sprint" : "Overview"}
               </NavLink>
               {isAdmin && (
                 <NavLink to="/admin" className="nav-link" onClick={closeMenu}>
@@ -78,7 +80,7 @@ export default function SiteHeader({ user, isAdmin, isGoogle, isVolunteer, onLog
                 <div className="nav-user-meta">
                   <span className="nav-user-email">{user.email}</span>
                   <span className="nav-user-role">
-                    {isAdmin ? "DSSG Admin" : isVolunteer ? "Volunteer" : "Active Client"}
+                    {training ? training.label : isAdmin ? "DSSG Admin" : isVolunteer ? "Volunteer" : "Active Client"}
                     {isGoogle && (
                       <>
                         {" "}

@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { onAuthChange, fetchRole, signOut } from "../lib/supabase";
+import { onAuthChange, fetchRole, signOut, supabase } from "../lib/supabase";
 import { motion } from "motion/react";
 
 // Components
@@ -18,6 +18,7 @@ import {
   missionPreviewEnabled,
 } from "../lib/loginIntent";
 import { trainingEnabled, trainingPreviewRole } from "../lib/training";
+import { pendingTrainingInvite } from "../lib/trainingInvite";
 import { feedbackRole } from "../lib/feedback";
 import ClientJourneyPage from "../components/client/ClientJourneyPage";
 import ClientJourneyStepPage from "../components/client/ClientJourneyStepPage";
@@ -35,6 +36,7 @@ const MonthlyFeedback = lazy(() => import("../components/feedback/MonthlyFeedbac
 const JoinInvite = lazy(() => import("../components/volunteer/JoinInvite"));
 const VolunteerHome = lazy(() => import("../components/volunteer/VolunteerHome"));
 const TrainingWorkspace = lazy(() => import("../components/training/TrainingWorkspace"));
+const JoinTraining = lazy(() => import("../components/training/JoinTraining"));
 const MissionPreview = lazy(() => import("../components/mission/MissionPreview"));
 const Dashboard = lazy(() => import("../components/dashboard/Dashboard"));
 const BusinessPortal = lazy(() => import("../components/business/BusinessPortal"));
@@ -54,6 +56,8 @@ export default function App() {
   // True until Supabase reports the restored session (or its absence). Routing before then
   // would bounce a signed-in user on a page reload to /login.
   const [loading, setLoading] = useState(true);
+  // "fellow", "associate", "ended", or null for anyone never enrolled (#124).
+  const [trainingRole, setTrainingRole] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthChange(async (u) => {
@@ -74,6 +78,8 @@ export default function App() {
           return;
         }
         rememberDoor(u.uid, intent);
+        // Unset if the training tables are not there yet, so nothing else is affected.
+        if (trainingEnabled()) setTrainingRole((await supabase.rpc("my_training_role")).data ?? null);
         setUser(u);
         setRole(nextRole);
       } else {
@@ -89,6 +95,7 @@ export default function App() {
     forgetDoor();
     setUser(null);
     setRole(null);
+    setTrainingRole(null);
     void signOut();
   };
 
@@ -98,7 +105,12 @@ export default function App() {
   // Staff land on the partner portfolio; a nonprofit client lands on its own journey.
   // Staff who pick the Volunteers tab see the volunteer home too, so they can try it.
   const isVolunteer = volunteersEnabled() && !!user && cameInAsVolunteer(user.uid);
-  const home = isVolunteer ? "/volunteer" : isAdmin ? "/dashboard" : "/journey";
+  const inTraining = trainingRole === "fellow" || trainingRole === "associate";
+  const home = trainingEnabled() && pendingTrainingInvite() ? "/training/join" : trainingRole === "ended" && !isAdmin ? "/training" : inTraining && !isAdmin ? "/training" : isVolunteer ? "/volunteer" : isAdmin ? "/dashboard" : "/journey";
+
+  // Development only: sample data for a role, never a real one.
+  const preview = trainingEnabled() && window.location.pathname.startsWith("/training") ? trainingPreviewRole(window.location.search) : null;
+  const learner = preview ?? (inTraining && !isAdmin ? trainingRole : null);
 
   if (loading) {
     return (
@@ -122,6 +134,7 @@ export default function App() {
           isAdmin={isAdmin}
           isVolunteer={isVolunteer}
           isGoogle={isGoogle}
+          training={learner && { label: learner === "fellow" ? "Fellow" : "Associate", home: preview ? `/training?preview=${preview}` : "/training" }}
           onLogout={handleLogout}
         />
         <main className="flex-grow">
@@ -167,15 +180,17 @@ export default function App() {
                 )
               }
             />
-            {/* Training path (#124): hidden unless VITE_TRAINING_ENABLED is true. Role comes from
-                the enrollment row once the migration is applied; until then only a dev preview. */}
+            {/* Training path (#124): hidden unless VITE_TRAINING_ENABLED is true. */}
+            <Route path="/training/join" element={trainingEnabled() ? <JoinTraining uid={user?.uid ?? null} /> : <Navigate to="/" replace />} />
             <Route
-              path="/training"
+              path="/training/:section?"
               element={
                 !user ? (
                   <Navigate to="/login" />
-                ) : trainingEnabled() && trainingPreviewRole(window.location.search) ? (
-                  <TrainingWorkspace role={trainingPreviewRole(window.location.search)!} />
+                ) : preview || inTraining ? (
+                  <TrainingWorkspace userId={user.uid} preview={preview} />
+                ) : trainingRole === "ended" ? (
+                  <JoinTraining uid={user.uid} ended />
                 ) : (
                   <Navigate to={home} replace />
                 )

@@ -11,7 +11,6 @@ import {
 } from 'motion/react';
 import { Check, Rocket } from 'lucide-react';
 import type { ClientJourneyStepState } from '../../lib/clientJourney';
-import { clientStepPagePath } from '../../lib/clientJourney';
 import { questProgress } from '../../lib/journeyQuests';
 import { mapThemeInfo, type MapTheme, type MapThemeInfo } from './mapTheme';
 import {
@@ -41,6 +40,9 @@ import {
  * With "reduce motion" set, everything is drawn in place: the line lit to the current
  * stage, the marker parked there, no drifting or sliding.
  */
+
+/** One stop on the map. Client steps and training weeks (#124) both fit. */
+export type TrailStop = Pick<ClientJourneyStepState, 'title' | 'summary' | 'status' | 'quests'> & { id: string; path: string };
 
 const ORANGE = '#F47E2D';
 const DIM = '#1E4A8F';
@@ -196,7 +198,7 @@ function Stop({
   total,
   reduce,
 }: {
-  step: ClientJourneyStepState;
+  step: TrailStop;
   index: number;
   theme: MapTheme;
   info: MapThemeInfo;
@@ -254,7 +256,7 @@ function Stop({
         transition={{ type: 'spring', stiffness: 120, damping: 18, opacity: { duration: 0.6, times: [0, 0.4, 0.6, 1] } }}
       >
         <Link
-          to={clientStepPagePath(step)}
+          to={step.path}
           aria-current={isCurrent ? 'step' : undefined}
           className={`group block no-underline hover:no-underline bg-neon-panel/95 rounded-xl border-2 p-4 sm:p-5 transition-all hover:-translate-y-1 hover:border-neon-sand ${border}`}
         >
@@ -321,7 +323,7 @@ export default function QuestTrail({
   checked,
   theme,
 }: {
-  steps: readonly ClientJourneyStepState[];
+  steps: readonly TrailStop[];
   checked: ReadonlySet<string>;
   theme: MapTheme;
 }) {
