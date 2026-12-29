@@ -12,7 +12,7 @@ interface SiteHeaderProps {
   isGoogle?: boolean;
   isVolunteer?: boolean;
   /** Set for a cohort learner (#124): their role name and home. */
-  training?: { label: string; home: string } | null;
+  training?: { label: string; home: string } | null | false;
   onLogout: () => void;
 }
 
@@ -60,6 +60,11 @@ export default function SiteHeader({ user, isAdmin, isGoogle, isVolunteer, train
               <NavLink to={training ? training.home : isVolunteer ? "/volunteer" : "/dashboard"} className="nav-link" onClick={closeMenu}>
                 {training ? "My Training" : isVolunteer ? "My Sprint" : "Overview"}
               </NavLink>
+              {isAdmin && (
+                <NavLink to="/training?preview=fellow" className="nav-link" onClick={closeMenu}>
+                  My Training
+                </NavLink>
+              )}
               {isAdmin && (
                 <NavLink to="/admin" className="nav-link" onClick={closeMenu}>
                   Admin Review

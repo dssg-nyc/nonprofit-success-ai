@@ -1,6 +1,6 @@
 // Who gets into the training path (#124): behind VITE_TRAINING_ENABLED, off by default. The role
-// comes from the enrollment (my_training_role in 0017_training); a preview, on the test site and
-// in local work only, can set it to show sample data.
+// comes from the enrollment (my_training_role in 0017_training); a preview, for staff
+// and on the test site and in local work, can set it to show sample data.
 //
 // Kept apart from training.ts because App loads this on every visit, and that file brings the
 // four weeks of lesson text with it.
@@ -14,7 +14,7 @@ export function trainingEnabled(flag: string | undefined = import.meta.env?.VITE
   return flag === 'true';
 }
 
-/** The role named by a preview query, e.g. ?preview=fellow. Local work and the test site only: null on the official portal. */
+/** The role named by a preview query, e.g. ?preview=fellow. On the official portal only staff may use it: App passes `allowed` for them. */
 export function trainingPreviewRole(
   search: string,
   allowed: boolean = !!import.meta.env?.DEV || globalThis.location?.hostname === TEST_HOST,
