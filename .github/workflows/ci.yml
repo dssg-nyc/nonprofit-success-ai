@@ -23,7 +23,12 @@ jobs:
       - run: npm run type-check
       # Performance budgets (budgets.json, docs/performance-budgets.md): going over fails CI.
       - run: node budgets.mjs time testSeconds npm run test
+      # The Supabase values are placeholders, and they matter: without them the build drops most
+      # of the app as unreachable code and the size check measures less than half of it.
       - run: node budgets.mjs time buildSeconds npm run build -- --manifest
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: budget-check
       - run: node budgets.mjs size
 
   eval-heuristics:
