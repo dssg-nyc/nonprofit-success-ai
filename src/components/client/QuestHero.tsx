@@ -47,6 +47,8 @@ export default function QuestHero({
   currentTitle,
   theme,
   onThemeChange,
+  heading,
+  kicker,
 }: {
   orgName: string | null;
   stageNumber: number | null;
@@ -54,6 +56,9 @@ export default function QuestHero({
   currentTitle: string | null;
   theme: MapTheme;
   onThemeChange: (theme: MapTheme) => void;
+  /** Replaces the client's title and line name, for the training journey (#124). */
+  heading?: string;
+  kicker?: string;
 }) {
   const reduce = useReducedMotion();
   const info = mapThemeInfo(theme);
@@ -66,13 +71,13 @@ export default function QuestHero({
   const s = (v: typeof sky) => (reduce ? undefined : v);
   const subway = theme === 'subway';
 
-  const title = subway
+  const title = heading ?? (subway
     ? orgName
       ? `${orgName}: your ride on the Pro Bono Line`
       : 'Your ride on the Pro Bono Line'
     : orgName
       ? `${orgName}: your voyage with DSSG NYC`
-      : 'Your voyage with DSSG NYC';
+      : 'Your voyage with DSSG NYC');
 
   return (
     <div ref={ref} className="relative h-[440px] sm:h-[470px] rounded-3xl bg-gradient-to-b from-[#00163A] via-[#002D72] to-[#0A3A8A]">
@@ -116,14 +121,14 @@ export default function QuestHero({
               className="w-10 h-10 rounded-full bg-dssg-orange text-neon-night font-arcade font-extrabold text-xl flex items-center justify-center shadow-[0_0_14px_#F47E2D]"
               aria-hidden="true"
             >
-              P
+              {kicker?.[0] ?? 'P'}
             </span>
           ) : (
             <span className="w-10 h-10 rounded-full border-2 border-dssg-orange text-dssg-orange flex items-center justify-center shadow-[0_0_14px_#F47E2D]" aria-hidden="true">
               <Rocket size={20} />
             </span>
           )}
-          <span className="font-pixel text-xl uppercase tracking-wider text-neon-sand">{info.kicker}</span>
+          <span className="font-pixel text-xl uppercase tracking-wider text-neon-sand">{kicker ?? info.kicker}</span>
         </motion.div>
         <motion.h1
           initial={reduce ? false : { opacity: 0, y: 20 }}

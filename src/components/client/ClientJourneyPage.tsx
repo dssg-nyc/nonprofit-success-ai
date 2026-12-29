@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { BookOpen, Building2, FileText, GraduationCap } from 'lucide-react';
-import { nextClientStep } from '../../lib/clientJourney';
+import { clientStepPagePath, nextClientStep } from '../../lib/clientJourney';
 import { isClosedDecision, isJourneyComplete } from '../../lib/journeyProgress';
 import NextLessonCard from '../learn/NextLessonCard';
 import { earnedBadges, recommend } from '../learn/path';
@@ -83,7 +83,7 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
               <HappeningNow step={current} checked={quests.checked} status={status} />
               {/* Switching map style cross-fades the map; with reduce motion it swaps at once. */}
               <motion.div key={theme} initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
-                <QuestTrail steps={steps} checked={quests.checked} theme={theme} />
+                <QuestTrail steps={steps.map((s) => ({ ...s, path: clientStepPagePath(s) }))} checked={quests.checked} theme={theme} />
               </motion.div>
               {complete && <WrapUp engagements={engagements} />}
               {current && <StagePrompts stepId={current.id} />}

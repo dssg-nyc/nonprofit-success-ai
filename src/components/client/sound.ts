@@ -88,3 +88,19 @@ export function playSound(kind: JourneySound) {
   const stretch = pack === 'space' ? 1.4 : 1;
   for (const [freq, at, length] of notes) tone(ac, freq, t0 + at, length * stretch, gain, type);
 }
+
+/** Small answers to a hover or a press (#124). A pentatonic scale, so any order sounds in tune. */
+const TOUCH_NOTES = [523.3, 587.3, 659.3, 784, 880, 1046.5];
+
+export function playTouch(kind: 'hover' | 'press', step = 0) {
+  // Browsers keep audio off until the first click; asking earlier only logs a warning.
+  if (!soundEnabled() || !navigator.userActivation?.hasBeenActive) return;
+  const ac = audio();
+  if (!ac) return;
+  const note = TOUCH_NOTES[Math.abs(step) % TOUCH_NOTES.length];
+  const type: OscillatorType = pack === 'subway' ? 'square' : 'sine';
+  const gain = pack === 'subway' ? 0.01 : 0.03;
+  if (kind === 'hover') return tone(ac, note, ac.currentTime, 0.07, gain, type);
+  tone(ac, note / 2, ac.currentTime, 0.09, gain * 2, type);
+  tone(ac, note, ac.currentTime + 0.04, 0.12, gain * 1.6, type);
+}
