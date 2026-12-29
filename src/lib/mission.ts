@@ -46,7 +46,9 @@ export function briefingLines(mission: Pick<Mission, 'nonprofit' | 'objective'>)
 
 /** A name fit to print: one line, single spaces, at most 60 characters. */
 export function certificateName(raw: string | null | undefined): string {
-  return (raw ?? '').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const name = (raw ?? '').replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim();
+  // Cut by whole characters, so an emoji or a rare script is never split in half.
+  return Array.from(name).slice(0, 60).join('');
 }
 
 export interface CertificateData {
@@ -121,6 +123,6 @@ export function certificateDate(date: Date): string {
 }
 
 export function certificateFileName(volunteer: string): string {
-  const slug = certificateName(volunteer).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+  const slug = certificateName(volunteer).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
   return `dssg-certificate-${slug || 'volunteer'}.png`;
 }
