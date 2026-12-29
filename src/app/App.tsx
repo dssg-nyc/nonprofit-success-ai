@@ -60,23 +60,31 @@ export default function App() {
   const [trainingRole, setTrainingRole] = useState<string | null>(null);
 
   useEffect(() => {
+    // One sign-in arrives as several events. Once an account is refused, the rest of its events
+    // must not let it in by another door while the sign-out is still on its way.
+    let refused: string | null = null;
     const unsubscribe = onAuthChange(async (u) => {
       // The Google redirect lands here with a session. Check the tab the person chose
       // against the profile role before letting the session in. The initial callback has
       // no session, so the intent is kept until a session actually arrives.
       if (u) {
-        const nextRole = await fetchRole();
+        // Read before the wait, so that every event of this sign-in sees the same tab.
         const intent = readLoginIntent();
+        if (!intent && refused === u.uid) return;
+        const nextRole = await fetchRole();
         const verdict = admitSignIn(intent, nextRole, u.email);
-        clearLoginIntent();
         if (!verdict.allowed) {
-          setLoginNotice(verdict.notice ?? "Sign-in was refused.");
+          if (refused === u.uid && !readLoginIntent()) return;
+          refused = u.uid;
+          clearLoginIntent();
+          setLoginNotice(verdict.notice ?? "Sign-in was refused.", intent ?? undefined);
           void signOut();
           setUser(null);
           setRole(null);
           setLoading(false);
           return;
         }
+        clearLoginIntent();
         rememberDoor(u.uid, intent);
         // Unset if the training tables are not there yet, so nothing else is affected.
         if (trainingEnabled()) setTrainingRole((await supabase.rpc("my_training_role")).data ?? null);
@@ -108,8 +116,8 @@ export default function App() {
   const inTraining = trainingRole === "fellow" || trainingRole === "associate";
   const home = trainingEnabled() && pendingTrainingInvite() ? "/training/join" : trainingRole === "ended" && !isAdmin ? "/training" : inTraining && !isAdmin ? "/training" : isVolunteer ? "/volunteer" : isAdmin ? "/dashboard" : "/journey";
 
-  // Development only: sample data for a role, never a real one.
-  const preview = trainingEnabled() && window.location.pathname.startsWith("/training") ? trainingPreviewRole(window.location.search) : null;
+  // Development and the test site only: sample data for a role, never a real one.
+  const preview = window.location.pathname.startsWith("/training") ? trainingPreviewRole(window.location.search) : null;
   const learner = preview ?? (inTraining && !isAdmin ? trainingRole : null);
 
   if (loading) {
@@ -185,10 +193,12 @@ export default function App() {
             <Route
               path="/training/:section?"
               element={
-                !user ? (
+                preview ? (
+                  <TrainingWorkspace key={preview} userId={user?.uid ?? "preview"} preview={preview} />
+                ) : !user ? (
                   <Navigate to="/login" />
-                ) : preview || inTraining ? (
-                  <TrainingWorkspace userId={user.uid} preview={preview} />
+                ) : inTraining ? (
+                  <TrainingWorkspace userId={user.uid} preview={null} />
                 ) : trainingRole === "ended" ? (
                   <JoinTraining uid={user.uid} ended />
                 ) : (

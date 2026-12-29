@@ -85,10 +85,15 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
       <TouchFx />
       <div className="training max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 sm:mb-8">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-dssg-blue rounded-full text-[10px] font-bold uppercase tracking-widest w-fit">
             {role === 'fellow' ? 'Fellow' : <>Associate<span className="hidden sm:inline"> Data Diplomat</span></>} · {preview ? 'Sample preview' : state.cohort.label}
           </p>
+            {preview && (
+              <Link reloadDocument to={`/training?preview=${role === 'fellow' ? 'associate' : 'fellow'}`} className="text-xs font-bold underline whitespace-nowrap">
+                See the {role === 'fellow' ? 'Associate' : 'Fellow'} view
+              </Link>
+            )}
             {section !== 'home' && <SoundToggle />}
           </div>
           <nav aria-label="Training menu" className="flex gap-1 sm:gap-2 border-b border-slate-200">

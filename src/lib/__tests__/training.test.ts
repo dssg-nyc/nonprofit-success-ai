@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { PRODUCTION_HOST, TEST_HOST } from '../loginIntent';
 import { openSection, trainingEnabled, trainingPath, trainingPreviewRole, trainingSections, trainingStops, weekFromSearch, type TrainingRole } from '../training';
 import { SESSION_PARTS, TRAINING_WEEKS } from '../trainingContent';
 
@@ -49,9 +50,18 @@ describe('training gates', () => {
     for (const off of [undefined, '', '1', 'false']) expect(trainingEnabled(off)).toBe(false);
     expect(trainingEnabled('true')).toBe(true);
   });
-  it('reads a known preview role in development only', () => {
+  it('reads a known preview role only where previews are allowed', () => {
     expect(trainingPreviewRole('?preview=fellow', false)).toBeNull();
     expect(trainingPreviewRole('?preview=associate', true)).toBe('associate');
     expect(trainingPreviewRole('?preview=admin', true)).toBeNull();
+  });
+  it('offers the preview on the test site and never on the official portal', () => {
+    vi.stubEnv('DEV', false);
+    vi.stubGlobal('location', { hostname: TEST_HOST });
+    expect(trainingPreviewRole('?preview=fellow')).toBe('fellow');
+    vi.stubGlobal('location', { hostname: PRODUCTION_HOST });
+    expect(trainingPreviewRole('?preview=fellow')).toBeNull();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 });
