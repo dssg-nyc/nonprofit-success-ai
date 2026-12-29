@@ -46,7 +46,7 @@ export interface Proposal {
   unmatched: { id: string; reason: string }[];
 }
 
-export function offsetMinutes(timeZone: string, at: Date): number {
+function offsetMinutes(timeZone: string, at: Date): number {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',
   }).formatToParts(at);

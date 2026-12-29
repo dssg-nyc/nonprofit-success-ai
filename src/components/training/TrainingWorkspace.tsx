@@ -5,8 +5,9 @@ import {
   BookOpen, Calendar, ClipboardCheck, FileText, LifeBuoy, ListChecks, Lock, Map as MapIcon, MessageSquare, Network, PlayCircle,
   Presentation, User, Users, type LucideIcon,
 } from 'lucide-react';
-import { TRAINING_MENU, openSection, trainingPath, trainingSections, weekFromSearch, type TrainingRole, type TrainingSectionId } from '../../lib/training';
+import { TRAINING_MENU, openSection, trainingPath, trainingSections, weekFromSearch, type TrainingSectionId } from '../../lib/training';
 import { TRAINING_WEEKS } from '../../lib/trainingContent';
+import type { TrainingRole } from '../../lib/trainingGate';
 import { BADGES } from '../../lib/trainingState';
 import SoundToggle from '../client/SoundToggle';
 import { useCelebration } from '../client/useCelebration';
@@ -90,7 +91,7 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
             {role === 'fellow' ? 'Fellow' : <>Associate<span className="hidden sm:inline"> Data Diplomat</span></>} · {preview ? 'Sample preview' : state.cohort.label}
           </p>
             {preview && (
-              <Link reloadDocument to={`/training?preview=${role === 'fellow' ? 'associate' : 'fellow'}`} className="text-xs font-bold underline whitespace-nowrap">
+              <Link to={`/training?preview=${role === 'fellow' ? 'associate' : 'fellow'}`} className="text-xs font-bold underline whitespace-nowrap">
                 See the {role === 'fellow' ? 'Associate' : 'Fellow'} view
               </Link>
             )}
@@ -114,6 +115,10 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
             })}
           </nav>
         </div>
+
+        {error && (
+          <p role="alert" className="m-0 mb-6 text-sm font-bold text-red-600">{error} <button type="button" className="underline" onClick={() => void reload()}>Try again</button></p>
+        )}
 
         {view === 'workspace' ? (
           <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] items-start">

@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PRODUCTION_HOST, TEST_HOST } from '../loginIntent';
-import { openSection, trainingEnabled, trainingPath, trainingPreviewRole, trainingSections, trainingStops, weekFromSearch, type TrainingRole } from '../training';
+import { openSection, trainingPath, trainingSections, trainingStops, weekFromSearch } from '../training';
 import { SESSION_PARTS, TRAINING_WEEKS } from '../trainingContent';
+import { trainingEnabled, trainingPreviewRole, trainingRoleAfter, type TrainingRole } from '../trainingGate';
 
 const ids = (role: TrainingRole) => trainingSections(role).flatMap((g) => g.items).map((s) => s.id);
 
@@ -31,8 +32,11 @@ describe('training links', () => {
 });
 
 describe('training content', () => {
-  it('marks the stops before, at and after the current week', () => {
-    expect(trainingStops(2, '').map((s) => s.status)).toEqual(['completed', 'current', 'upcoming', 'upcoming']);
+  it('clears a past week only once it is finished', () => {
+    const status = (...finished: number[]) => trainingStops(3, '', new Set(finished)).map((s) => s.status);
+    expect(status(1, 2)).toEqual(['completed', 'completed', 'current', 'upcoming']);
+    expect(status(2)).toEqual(['upcoming', 'completed', 'current', 'upcoming']);
+    expect(status(3)).toEqual(['upcoming', 'upcoming', 'current', 'upcoming']);
   });
   it('runs a sixty-minute session', () => {
     expect(SESSION_PARTS.reduce((sum, p) => sum + p.minutes, 0)).toBe(60);
@@ -42,6 +46,19 @@ describe('training content', () => {
     expect(TRAINING_WEEKS.every((w) => w.quiz.length === 3)).toBe(true);
     expect(new Set(questions.map((q) => q.id)).size).toBe(12);
     for (const q of questions) expect(Object.keys(q).sort()).toEqual(['id', 'options', 'question']);
+  });
+});
+
+describe('training role lookup', () => {
+  const failed = { data: null, error: { code: '' } };
+  it('keeps the known role when a repeat lookup fails, and forgets it for someone else', () => {
+    expect(trainingRoleAfter(failed, 'fellow')).toBe('fellow');
+    expect(trainingRoleAfter(failed, null)).toBe('unknown');
+  });
+  it('trusts an answer, and treats a missing migration as never enrolled', () => {
+    expect(trainingRoleAfter({ data: 'ended', error: null }, 'fellow')).toBe('ended');
+    expect(trainingRoleAfter({ data: null, error: null }, 'fellow')).toBeNull();
+    expect(trainingRoleAfter({ data: null, error: { code: 'PGRST202' } }, 'fellow')).toBeNull();
   });
 });
 

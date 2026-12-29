@@ -5,7 +5,7 @@ import type { JourneyQuest } from './clientJourney';
  * to their squad before the next Sunday, so both roles read from this one list.
  * Quiz answers are never kept here: anything in this file reaches the browser.
  */
-export interface QuizQuestion {
+interface QuizQuestion {
   id: string;
   question: string;
   options: readonly string[];

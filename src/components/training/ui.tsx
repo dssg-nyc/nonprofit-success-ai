@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { animate, motion, useReducedMotion } from 'motion/react';
 
 /** The section card from the lesson page (learn/LessonPage.tsx): icon, blue heading, body. */
@@ -98,3 +98,22 @@ export function Locked({ children }: { children: ReactNode }) {
 
 export const FIELD = 'mt-1 block w-full px-4 py-3 text-sm rounded-xl border border-slate-200 bg-white text-slate-800';
 export const PRIMARY = 'px-8 py-3 min-h-11 rounded-xl font-bold bg-dssg-orange text-white disabled:opacity-50';
+export const SMALL = 'px-4 py-2 min-h-11 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:border-dssg-blue disabled:opacity-50';
+export const SELECT = 'px-3 py-2 min-h-11 rounded-xl border border-slate-200 text-sm';
+
+/** A list that saves only when asked. Arrow keys change a closed list, so saving on change would save by accident. */
+export function PickAndSave({ label, value, options, placeholder, className = SELECT, disabled, onSave }: {
+  label: string; value: string; options: readonly { id: string; label: string }[]; placeholder?: string; className?: string; disabled: boolean; onSave: (id: string) => Promise<unknown>;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const picked = draft ?? value;
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <select aria-label={label} className={className} value={picked} onChange={(e) => setDraft(e.target.value)}>
+        {placeholder && <option value="" disabled>{placeholder}</option>}
+        {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+      </select>
+      {picked !== value && <button type="button" disabled={disabled} className={SMALL} onClick={() => void onSave(picked).then(() => setDraft(null))}>Save</button>}
+    </span>
+  );
+}

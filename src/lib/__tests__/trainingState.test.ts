@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { sampleTraining } from '../trainingSample';
-import { applyToSample, badgeEarned, newsSince, nextStep, trainingError, weekSteps, type TrainingAction, type TrainingState } from '../trainingState';
+import { applyInMemory, badgeEarned, focusWeek, newsSince, nextStep, trainingError, weekSteps, type TrainingAction, type TrainingState } from '../trainingState';
 import { rememberTrainingInvite, tokenFromHash, trainingInviteUrl } from '../trainingInvite';
 
 const NOW = '2027-01-01T00:00:00Z';
-const run = (state: TrainingState, ...actions: TrainingAction[]) => actions.reduce((s, a) => applyToSample(s, a, NOW), state);
+const run = (state: TrainingState, ...actions: TrainingAction[]) => actions.reduce((s, a) => applyInMemory(s, a, NOW), state);
 const step = (s: TrainingState, id: string) => weekSteps(s, 1).find((x) => x.id === id)!;
 
 describe('weekSteps', () => {
@@ -41,6 +41,22 @@ describe('nextStep', () => {
   it('sends work back to the learner when feedback asks for changes', () => {
     const s = run(sampleTraining('associate'), ...['w1-ask', 'w1-care', 'w1-video'].map((item) => ({ type: 'item', item, done: true }) as const));
     expect(nextStep(weekSteps(s, 1))).toMatchObject({ id: 'make', call: 'Use your feedback and send it again' });
+  });
+});
+
+describe('focusWeek', () => {
+  const finish = (s: TrainingState, ...weeks: number[]) => ({
+    ...s,
+    weeks: s.weeks.map((w) => (weeks.includes(w.week)
+      ? { ...w, session: 'present' as const, done: ['read', 'story', 'ask', 'care', 'questions', 'reason', 'agenda', 'video'].map((i) => `w${w.week}-${i}`), work: { body: 'x', status: 'accepted' as const, feedback: null, reviewed_at: null }, quiz: { attempts: 1, best: 3 } }
+      : w)),
+  });
+  it('stays on the open week until it is done, then goes back for a week left behind', () => {
+    const s = sampleTraining('associate');
+    s.cohort.open_week = 2;
+    expect(focusWeek(s)).toBe(2);
+    expect(focusWeek(finish(s, 2))).toBe(1);
+    expect(focusWeek(finish(s, 1, 2))).toBe(2);
   });
 });
 

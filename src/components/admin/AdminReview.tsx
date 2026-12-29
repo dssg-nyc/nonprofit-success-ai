@@ -1,12 +1,14 @@
-import React from 'react';
+import { Suspense, lazy } from 'react';
 import { NavLink, Navigate, useParams } from 'react-router-dom';
 import { ShieldCheck, DraftingCompass, Mountain, Flag, GraduationCap } from 'lucide-react';
 import ArchitectQueue from '../architect/ArchitectQueue';
 import JourneysAdmin from './JourneysAdmin';
 import AssignMission from './AssignMission';
-import TrainingAdmin from './TrainingAdmin';
 import { missionEnabled } from '../../lib/loginIntent';
-import { trainingEnabled } from '../../lib/training';
+import { trainingEnabled } from '../../lib/trainingGate';
+
+// Behind a flag, so it is fetched only when someone opens it.
+const TrainingAdmin = lazy(() => import('./TrainingAdmin'));
 
 /**
  * The one admin surface: each agent's suggestions, lined up for a human decision.
@@ -69,7 +71,7 @@ export default function AdminReview() {
       {section === 'journeys' && <JourneysAdmin />}
       {section === 'assessments' && <ArchitectQueue />}
       {section === 'missions' && <AssignMission />}
-      {section === 'training' && <TrainingAdmin />}
+      {section === 'training' && <Suspense fallback={<div className="min-h-40" aria-busy="true" />}><TrainingAdmin /></Suspense>}
     </div>
   );
 }

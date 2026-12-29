@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, BookOpen, Check, Compass, FileText, Handshake, ListChecks, Lock, Mic, PlayCircle, Presentation, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { trainingPath, trainingStops } from '../../lib/training';
 import { TRAINING_WEEKS } from '../../lib/trainingContent';
-import { BADGES, badgeEarned, newsSince, nextStep, quizTotal, weekSteps, type Seen, type TrainingState, type WeekStep } from '../../lib/trainingState';
+import { BADGES, badgeEarned, focusWeek, newsSince, nextStep, quizTotal, weekSteps, type Seen, type TrainingState, type WeekStep } from '../../lib/trainingState';
 import QuestHero from '../client/QuestHero';
 import QuestTrail from '../client/QuestTrail';
 import { loadMapTheme, saveMapTheme, type MapTheme } from '../client/mapTheme';
@@ -131,7 +131,11 @@ export default function Home({ state, userId, celebrate }: { state: TrainingStat
   const open = state.cohort.open_week;
   const seen = useLastVisit(userId, open);
   const news = useMemo(() => newsSince(state, seen), [state, seen]);
-  const stops = trainingStops(open, search);
+  const stops = useMemo(() => {
+    const finished = new Set(state.weeks.filter((w) => weekSteps(state, w.week).every((s) => s.done)).map((w) => w.week));
+    return trainingStops(open, search, finished);
+  }, [state, open, search]);
+  const focus = focusWeek(state);
   const checked = useMemo(() => new Set(state.weeks.flatMap((w) => w.done)), [state]);
   const fellow = state.role === 'fellow';
 
@@ -174,7 +178,7 @@ export default function Home({ state, userId, celebrate }: { state: TrainingStat
           </ul>
         </section>
       )}
-      <Circuit steps={weekSteps(state, open)} week={open} />
+      <Circuit key={focus} steps={weekSteps(state, focus)} week={focus} />
       <NetworkView role={state.role} />
       <Badges state={state} />
       <QuestTrail steps={stops} checked={checked} theme={theme} />

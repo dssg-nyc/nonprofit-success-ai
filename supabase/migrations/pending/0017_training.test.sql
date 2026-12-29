@@ -3,7 +3,7 @@
 -- change the include below to `_shared/fixtures.psql`.
 \ir ../../tests/_shared/fixtures.psql
 
-select plan(52);
+select plan(56);
 
 update auth.users set email_confirmed_at = now() where not coalesce(is_anonymous, false);
 
@@ -130,6 +130,7 @@ select tests.login_as(:rival_id);
 select is(jsonb_array_length(my_training() -> 'squad' -> 'members'), 2, 'the replacement sees the squad');
 select record_training_session(w, array[tests.id('bob')]) from generate_series(2, 4) w;
 select is(jsonb_array_length(my_training() -> 'squad' -> 'members' -> 0 -> 'weeks'), 4, 'with every week of progress');
+select isnt(tests.week(1) -> 'taught_at', 'null'::jsonb, 'and takes over the week already taught');
 
 -- Bob finishes. The record is written once.
 select tests.login_as(:bob_id);
@@ -145,6 +146,17 @@ select tests.login_as(:admin_id);
 select mark_training_session(tests.id('bob'), 4, 'present');
 select tests.login_as(:bob_id);
 select is(my_training() -> 'completion' ->> 'code', current_setting('tests.code'), 'and it is never issued twice');
+
+-- The replacement taught weeks 2 to 4, took over week 1, and can still finish.
+select tests.login_as(:rival_id);
+select submit_training_work(w, 'Fellow work') from generate_series(1, 4) w;
+select submit_training_quiz(w, tests.quiz(w, 1)) from generate_series(1, 4) w;
+select tests.login_as(:admin_id);
+select ok(position('Fellow work' in training_staff_view()::text) > 0, 'staff can read the work they review');
+select ok(position('"Work"' in training_staff_view()::text) = 0, 'and are not sent the work a Fellow reviews');
+select review_training_work(tests.id('backup'), w, true, null) from generate_series(1, 4) w;
+select tests.login_as(:rival_id);
+select is((my_training() -> 'completion' ->> 'score')::int, 12, 'a replacement Fellow earns the record too');
 
 -- Reassignment and capacity.
 select tests.login_as(:admin_id);

@@ -228,18 +228,29 @@ begin
 end;
 $$;
 
--- One person's four weeks. The same shape for the learner, their Fellow and staff.
-create function training_weeks(p_enrollment uuid) returns jsonb
+-- When this Fellow's week was taught, or null. A replacement takes over the squad's taught weeks:
+-- those sessions cannot be taught again, so without this they could never finish.
+create function training_taught_at(p_enrollment uuid, p_week int) returns timestamptz
+language sql stable security definer set search_path = ''
+as $$
+  select max(s.taught_at) from public.training_sessions s
+   where s.week = p_week
+     and (s.taught_by = p_enrollment or s.squad_id = (select id from public.training_squads where fellow_id = p_enrollment));
+$$;
+
+-- One person's four weeks. The same shape for the learner, their Fellow and staff. Staff load
+-- every person at once, so p_brief leaves out the text of work they do not review.
+create function training_weeks(p_enrollment uuid, p_brief boolean default false) returns jsonb
 language sql stable security definer set search_path = ''
 as $$
   select jsonb_agg(jsonb_build_object(
       'week', w,
       'workshop', (select state from public.training_attendance a where a.enrollment_id = p_enrollment and a.week = w and kind = 'workshop'),
       'session', (select state from public.training_attendance a where a.enrollment_id = p_enrollment and a.week = w and kind = 'session'),
-      'taught_at', (select max(taught_at) from public.training_sessions s where s.taught_by = p_enrollment and s.week = w),
+      'taught_at', public.training_taught_at(p_enrollment, w),
       'done', coalesce((select jsonb_agg(item order by item) from public.training_items i
                          where i.enrollment_id = p_enrollment and i.item like 'w' || w || '-%'), '[]'::jsonb),
-      'work', (select jsonb_build_object('body', body, 'status', status, 'feedback', feedback, 'reviewed_at', reviewed_at)
+      'work', (select jsonb_build_object('body', case when p_brief then '' else body end, 'status', status, 'feedback', feedback, 'reviewed_at', reviewed_at)
                  from public.training_work k where k.enrollment_id = p_enrollment and k.week = w),
       'quiz', (select jsonb_build_object('attempts', count(*), 'best', max(score))
                  from public.training_quiz_attempts q where q.enrollment_id = p_enrollment and q.week = w)
@@ -258,7 +269,8 @@ declare
   v_led   int;
   v_came  int;
 begin
-  select * into e from public.training_enrollments where id = p_enrollment;
+  -- Locked, so two last steps at the same moment cannot each miss the other.
+  select * into e from public.training_enrollments where id = p_enrollment for update;
   if e.status <> 'active' then return; end if;
   select pass_mark into v_mark from public.training_cohorts where id = e.cohort_id;
   select coalesce(sum(best), 0) into v_score
@@ -266,7 +278,7 @@ begin
   select count(*) into v_came from public.training_attendance
    where enrollment_id = e.id and state in ('present', 'makeup')
      and kind = case e.role when 'fellow' then 'workshop' else 'session' end;
-  select count(distinct week) into v_led from public.training_sessions where taught_by = e.id and taught_at is not null;
+  select count(public.training_taught_at(e.id, w)) into v_led from generate_series(1, 4) w;
   if v_score >= v_mark and v_came = 4 and (e.role = 'associate' or v_led = 4)
      and (select count(*) from public.training_work where enrollment_id = e.id and status = 'accepted') = 4 then
     insert into public.training_completions (enrollment_id, record_code, score)
@@ -458,7 +470,7 @@ begin
   if me.role = 'associate' and not (
        exists (select 1 from public.training_attendance where enrollment_id = me.id and week = p_week and kind = 'session' and state in ('present', 'makeup'))
        and exists (select 1 from public.training_work where enrollment_id = me.id and week = p_week))
-     or me.role = 'fellow' and not exists (select 1 from public.training_sessions where taught_by = me.id and week = p_week and taught_at is not null) then
+     or me.role = 'fellow' and public.training_taught_at(me.id, p_week) is null then
     raise exception 'quiz_locked';
   end if;
   if (select count(*) from public.training_quiz_key where question_id like 'w' || p_week || '-%') <> 3 then
@@ -538,7 +550,7 @@ begin
      set state = excluded.state, marked_by = excluded.marked_by, marked_at = now()
    where a.state = 'pending' and excluded.state = 'present';
 
-  for m in select enrollment_id from public.training_squad_members where squad_id = s.id loop
+  for m in select enrollment_id from public.training_squad_members where squad_id = s.id order by enrollment_id loop
     perform public.training_check_completion(m);
   end loop;
   perform public.training_check_completion(s.fellow_id);
@@ -840,7 +852,7 @@ begin
   select * into c from public.training_cohorts where p_cohort is null or id = p_cohort order by created_at desc limit 1;
   if c.id is null then return null; end if;
   return jsonb_build_object(
-    'cohort', jsonb_build_object('id', c.id, 'label', c.label, 'open_week', c.open_week, 'squad_cap', c.squad_cap, 'pass_mark', c.pass_mark),
+    'cohort', jsonb_build_object('id', c.id, 'label', c.label, 'open_week', c.open_week, 'squad_cap', c.squad_cap),
     'cohorts', (select jsonb_agg(jsonb_build_object('id', id, 'label', label) order by created_at desc) from public.training_cohorts),
     'people', coalesce((select jsonb_agg(jsonb_build_object(
         'id', e.id, 'role', e.role, 'number', e.number, 'status', e.status, 'region', e.region, 'time_zone', e.time_zone,
@@ -850,19 +862,19 @@ begin
         'invite', (select case when claimed_at is not null then 'claimed' when expires_at <= now() then 'expired' else 'sent' end
                      from public.training_invites where enrollment_id = e.id),
         'completed', exists (select 1 from public.training_completions where enrollment_id = e.id),
-        'weeks', public.training_weeks(e.id)) order by e.role desc, e.number)
+        'weeks', public.training_weeks(e.id, e.role = 'associate')) order by e.role desc, e.number)
       from public.training_enrollments e where e.cohort_id = c.id), '[]'::jsonb),
     'squads', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'number', number, 'fellow_id', fellow_id) order by number)
       from public.training_squads where cohort_id = c.id), '[]'::jsonb),
-    'draft', (select jsonb_build_object('id', id, 'proposal', proposal, 'created_at', created_at)
+    'draft', (select jsonb_build_object('id', id, 'proposal', proposal)
                 from public.training_matches where cohort_id = c.id and status = 'draft'),
-    'help', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'enrollment_id', h.enrollment_id, 'topic', h.topic, 'note', h.note, 'created_at', h.created_at) order by h.created_at)
+    'help', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'enrollment_id', h.enrollment_id, 'topic', h.topic, 'note', h.note) order by h.created_at)
       from public.training_help h join public.training_enrollments e on e.id = h.enrollment_id
      where e.cohort_id = c.id and h.resolved_at is null), '[]'::jsonb),
     -- Which questions have an answer saved. Never the answers.
     'quiz_ready', coalesce((select jsonb_agg(question_id order by question_id) from public.training_quiz_key), '[]'::jsonb),
     'log', coalesce((select jsonb_agg(x) from (
-        select action, subject, detail, at from public.training_log where cohort_id = c.id order by id desc limit 20) x), '[]'::jsonb)
+        select action, detail, at from public.training_log where cohort_id = c.id order by id desc limit 20) x), '[]'::jsonb)
   );
 end;
 $$;

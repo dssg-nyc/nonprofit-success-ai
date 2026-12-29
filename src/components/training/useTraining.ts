@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Json } from '../../lib/database.types';
 import { supabase } from '../../lib/supabase';
-import type { TrainingRole } from '../../lib/training';
+import type { TrainingRole } from '../../lib/trainingGate';
 import { sampleTraining } from '../../lib/trainingSample';
-import { applyToSample, trainingError, type QuizResult, type TrainingAction, type TrainingState } from '../../lib/trainingState';
+import { NOT_LOADED, applyInMemory, trainingError, type QuizResult, type TrainingAction, type TrainingState } from '../../lib/trainingState';
 
-export type RunResult = { ok: true; quiz?: QuizResult } | { ok: false; message: string };
+type RunResult = { ok: true; quiz?: QuizResult } | { ok: false; message: string };
 export type Run = (action: TrainingAction) => Promise<RunResult>;
 
 function send(a: TrainingAction) {
@@ -30,7 +30,7 @@ export function useTraining(preview: TrainingRole | null) {
   const load = useCallback(async () => {
     if (preview) return;
     const { data, error: failed } = await supabase.rpc('my_training');
-    if (failed) setError(trainingError(failed));
+    if (failed) setError(trainingError(failed, NOT_LOADED));
     else {
       setError('');
       setState(data as unknown as TrainingState);
@@ -44,12 +44,14 @@ export function useTraining(preview: TrainingRole | null) {
   const run: Run = useCallback(
     async (action) => {
       if (preview) {
-        setState((s) => s && applyToSample(s, action, new Date().toISOString()));
+        setState((s) => s && applyInMemory(s, action, new Date().toISOString()));
         return { ok: true };
       }
       const { data, error: failed } = await send(action);
       if (failed) return { ok: false, message: trainingError(failed) };
-      await load();
+      // A tick changes one thing we already know, so there is nothing to fetch.
+      if (action.type === 'item') setState((s) => s && applyInMemory(s, action, new Date().toISOString()));
+      else await load();
       return { ok: true, quiz: action.type === 'quiz' ? (data as unknown as QuizResult) : undefined };
     },
     [load, preview],

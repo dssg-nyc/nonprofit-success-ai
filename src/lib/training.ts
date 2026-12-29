@@ -1,19 +1,15 @@
 // The training path (#124): who sees which section, and how the four weeks map onto the
-// journey map. Behind VITE_TRAINING_ENABLED, off by default. The role comes from the enrollment
-// (my_training_role in 0017_training); a preview, on the test site and in
-// local work only, can set it to show sample data.
+// journey map. Who gets in at all is trainingGate.ts.
 
 import type { ClientJourneyStepStatus, JourneyQuest } from './clientJourney';
-import { TEST_HOST } from './loginIntent';
 import { TRAINING_WEEKS } from './trainingContent';
-
-export type TrainingRole = 'fellow' | 'associate';
+import type { TrainingRole } from './trainingGate';
 
 export type TrainingSectionId =
   | 'home' | 'readings' | 'videos' | 'teach' | 'quiz' | 'checkins' | 'tasks' | 'squad'
   | 'session' | 'submission' | 'help' | 'network' | 'profile';
 
-export interface TrainingSection {
+interface TrainingSection {
   id: TrainingSectionId;
   label: string;
 }
@@ -91,29 +87,14 @@ export interface TrainingStop {
   path: string;
 }
 
-/** The four weeks as stops on the journey map. */
-export function trainingStops(currentWeek: number, search: string): TrainingStop[] {
+/** The four weeks as stops on the journey map. A past week counts as cleared only once it is finished. */
+export function trainingStops(currentWeek: number, search: string, finished: ReadonlySet<number>): TrainingStop[] {
   return TRAINING_WEEKS.map((w, i) => ({
     id: w.id,
     title: w.title,
     summary: w.goal,
-    status: i + 1 < currentWeek ? 'completed' : i + 1 === currentWeek ? 'current' : 'upcoming',
+    status: i + 1 === currentWeek ? 'current' : i + 1 < currentWeek && finished.has(i + 1) ? 'completed' : 'upcoming',
     quests: w.prep,
     path: trainingPath('readings', search, i + 1),
   }));
-}
-
-/** Off unless the build sets the flag to 'true'. */
-export function trainingEnabled(flag: string | undefined = import.meta.env?.VITE_TRAINING_ENABLED): boolean {
-  return flag === 'true';
-}
-
-/** The role named by a preview query, e.g. ?preview=fellow. Local work and the test site only: null on the official portal. */
-export function trainingPreviewRole(
-  search: string,
-  allowed: boolean = !!import.meta.env?.DEV || globalThis.location?.hostname === TEST_HOST,
-): TrainingRole | null {
-  if (!allowed) return null;
-  const value = new URLSearchParams(search).get('preview');
-  return value === 'fellow' || value === 'associate' ? value : null;
 }
