@@ -20,10 +20,6 @@ import {
 import { trainingEnabled, trainingPreviewRole, trainingRoleAfter } from "../lib/trainingGate";
 import { pendingTrainingInvite } from "../lib/trainingInvite";
 import { feedbackRole } from "../lib/feedback";
-import ClientJourneyPage from "../components/client/ClientJourneyPage";
-import ClientJourneyStepPage from "../components/client/ClientJourneyStepPage";
-import ProjectBrief from "../components/client/ProjectBrief";
-import MembershipGate from "../components/learn/membership/MembershipGate";
 import SiteHeader from "../components/layout/SiteHeader";
 import MarginRain from "../components/layout/MarginRain";
 import RevealOnScroll from "../components/layout/RevealOnScroll";
@@ -32,6 +28,12 @@ import SiteFooter from "../components/layout/SiteFooter";
 import type { AppUser, AppRole } from "../lib/supabase";
 
 // Screens the sign-in page never needs are fetched when first opened, to keep the first load small.
+// A signed-in client's screens load on demand, so the sign-in page does not carry the
+// lessons, prompts and schemas behind them.
+const ClientJourneyPage = lazy(() => import("../components/client/ClientJourneyPage"));
+const ClientJourneyStepPage = lazy(() => import("../components/client/ClientJourneyStepPage"));
+const ProjectBrief = lazy(() => import("../components/client/ProjectBrief"));
+const MembershipGate = lazy(() => import("../components/learn/membership/MembershipGate"));
 const MonthlyFeedback = lazy(() => import("../components/feedback/MonthlyFeedback"));
 const JoinInvite = lazy(() => import("../components/volunteer/JoinInvite"));
 const VolunteerHome = lazy(() => import("../components/volunteer/VolunteerHome"));
