@@ -3,9 +3,14 @@
 For whoever holds hosted access to the Supabase and Vercel projects. Written 2026-12-30 for
 #137, the release gate before the pilot (#100).
 
-**Status: none of the hosted steps below has been run.** They were written from the
-repository, without access to the hosted projects. Each section ends with a "Proven" line;
-fill it in the first time the step is run, and correct the steps where they were wrong.
+**Status: the restore drill has been run once (section 1). The alert is built and has not
+fired yet (section 2). Sections 3 and 4 are unproven.** Each section ends with a "Proven"
+line; fill it in the first time the step is run, and correct the steps where they were wrong.
+
+**Migrations are applied by hand.** `cd.yml` deploys code only, so the hosted database can
+fall behind the repository without anything failing. After every merge that adds a
+migration, run `npx supabase migration list --linked` and confirm the local and remote
+columns match; apply what is missing with `npx supabase db push --linked`.
 
 Environment names and variables are in `.claude/specs/stack/environments.md`. That file
 still lists one open check that matters here: whether Preview and Production point at two
@@ -23,35 +28,46 @@ on, since restoring from those is faster.
 **The dump contains personal data** (sign-in emails in `auth.users`, and free text). Keep it
 out of the repository and off shared drives, and delete it when the drill ends.
 
-1. Create a scratch Supabase project in the same region. Name it so nobody mistakes it for
-   staging, for example `nonprofit-success-ai-restore-drill`.
-2. Copy both connection strings from each project's dashboard (Connect, session pooler)
-   into shell variables. Do not write them to a file.
+The target must be a Supabase database on the same Postgres version as production or newer.
+A plain Postgres container does not work (the schema needs Supabase's `auth` functions), and
+an older Supabase image rejects the dump. A blank local Supabase stack is enough and costs
+nothing; a scratch hosted project also works.
 
-   ```bash
-   read -rs PROD_DB_URL && export PROD_DB_URL
-   read -rs SCRATCH_DB_URL && export SCRATCH_DB_URL
-   ```
-
-3. Dump production into a directory outside the repository. Note the start time.
+1. Dump production into a directory outside the repository. Note the start time. With the
+   repository linked (`npx supabase link`), no connection string is needed:
 
    ```bash
    mkdir -p ~/restore-drill && cd ~/restore-drill
-   npx supabase db dump --db-url "$PROD_DB_URL" -f roles.sql --role-only
-   npx supabase db dump --db-url "$PROD_DB_URL" -f schema.sql
-   npx supabase db dump --db-url "$PROD_DB_URL" -f data.sql --use-copy --data-only
+   npx supabase db dump --linked -f roles.sql --role-only
+   npx supabase db dump --linked -f schema.sql
+   npx supabase db dump --linked -f data.sql --use-copy --data-only
    ```
 
-4. Restore into the scratch project.
+2. Start a blank stack on its own ports, pinned to production's Postgres version (shown by
+   `npx supabase projects list`), so it does not collide with the development stack:
 
    ```bash
-   psql --single-transaction --variable ON_ERROR_STOP=1 \
-     --file roles.sql --file schema.sql \
-     --command 'SET session_replication_role = replica' \
-     --file data.sql --dbname "$SCRATCH_DB_URL"
+   mkdir scratch && cd scratch && npx supabase init
+   # in supabase/config.toml: a new project_id, and ports moved off 54321-54329
+   echo "17.12.0.002" > supabase/.temp/postgres-version   # production's version
+   npx supabase start
    ```
 
-5. Check the result. Row counts must match production for at least these tables, and the
+3. Restore. Three things differ from Supabase's published steps:
+   - `roles.sql` alters `supabase_admin`, which `postgres` may not do. Drop that line.
+   - Load roles and schema as `postgres`.
+   - Load the data as `supabase_admin`, because the dump writes one storage table that
+     `postgres` may not. On a hosted scratch project there is no `supabase_admin` login;
+     remove the `storage.buckets_vectors` block from `data.sql` there instead.
+
+   ```bash
+   grep -v 'ALTER ROLE "supabase_admin"' roles.sql > roles.clean.sql
+   psql -v ON_ERROR_STOP=1 -f roles.clean.sql -f schema.sql "$SCRATCH_URL"
+   psql -v ON_ERROR_STOP=1 --single-transaction \
+     -c 'SET session_replication_role = replica' -f data.sql "$SCRATCH_ADMIN_URL"
+   ```
+
+4. Check the result. Row counts must match production for at least these tables, and the
    migration list must end at the same version:
 
    ```sql
@@ -65,11 +81,20 @@ out of the repository and off shared drives, and delete it when the drill ends.
    select max(version) from supabase_migrations.schema_migrations;
    ```
 
-6. Clean up: delete the scratch project, then `rm -rf ~/restore-drill` and
-   `unset PROD_DB_URL SCRATCH_DB_URL`.
+   Production's side of the comparison: `npx supabase db query --linked --read-only "<sql>"`.
 
-Proven: _not yet. Record the date, who ran it, minutes from dump to verified restore, and
-anything that had to change above._
+5. Clean up: `npx supabase stop --no-backup` in the scratch directory (or delete the scratch
+   project), then `rm -rf ~/restore-drill`.
+
+Proven: 2026-12-30, by a maintainer, into a blank local Supabase stack on production's
+Postgres version (17.12). Dump 1 min 47 s, restore about 1 s, verified within 10 minutes of
+starting. Compared and identical: `auth.users`, `auth.identities`, `public.users`,
+`feedback_responses`, `volunteer_teams`, `volunteer_team_members`, `storage.objects`, the
+five tables above, and the counts of public tables, policies and functions. The database
+was nearly empty (no businesses, engagements or agent runs yet), so the timing says little
+about a full one: repeat the drill after the pilot's first month. Not checked: whether the
+dashboard's daily backups are on, and file contents in Storage (the dump carries the
+`storage.objects` rows, not the files).
 
 ## 2. Monitoring
 
@@ -77,37 +102,46 @@ What exists: every model call writes one `agent_runs` row, and the `agent_run_me
 (0006_views) gives error rate, fallback rate, latency and cost per agent per day. Server
 logs are structured JSON with a request id. `cd.yml` polls `/api/health` after each deploy.
 
-What does not exist: log retention beyond Vercel's default, and any alert. Both need hosted
-access and a choice of where alerts go.
+**The alert.** `agent_alert_status()` (0020_agent_alert) answers one question: over the
+last 24 hours, is any agent with at least five runs over 10% errors or 30% fallbacks? It
+returns a status and agent names only, and only the service role may call it. `/api/keepalive`
+(cron secret required) includes the answer as `agents`. A GitHub workflow,
+`.github/workflows/agent-alert.yml`, calls that route every day at 09:30 UTC; on an alert it
+opens an issue labelled `agent-alert` (or comments on the open one) and fails the run, so
+repository watchers get GitHub's email. If the route cannot be reached or gives no status,
+the run fails with "nothing was checked" and does not report green.
 
-The daily check, as a query for the Supabase SQL editor (it runs as the owner there, so it
-sees every organization):
+The thresholds are a starting proposal, not measured values; set them from the first week
+of pilot data by editing the function in a new migration.
+
+Setup, once, by someone with hosted access:
+
+- [ ] Apply `0020_agent_alert` to the hosted database.
+- [ ] GitHub repository secret `CRON_SECRET`, the same value Vercel Production holds.
+- [ ] GitHub repository variable `PORTAL_URL`, the production address.
+- [ ] **Fire it once:** Actions, "agent-alert", Run workflow, tick "simulate". Confirm the
+      issue appears and the email arrives, then close the issue.
+
+To look at the numbers behind an alert, in the Supabase SQL editor:
 
 ```sql
 select day, agent, runs, errors, fallbacks,
        round(error_rate, 2) as error_rate, round(fallback_rate, 2) as fallback_rate
   from agent_run_metrics
- where day >= current_date - 1 and runs >= 5
-   and (error_rate > 0.10 or fallback_rate > 0.30)
+ where day >= current_date - 1
  order by day desc, agent;
 ```
 
-Any row returned is an alert. The thresholds (10% errors, 30% fallbacks, at least five runs)
-are a starting proposal, not measured values; set them from the first week of pilot data.
+**Log retention.** The agent record that matters, one row per run with status, fallback,
+latency and cost, is in `agent_runs` in the database and is kept until deleted, so it meets
+"30 days or more" without a log store. Vercel's request logs (request ids, route errors)
+are kept only for the plan's default, which is short on Hobby.
 
-Decisions for the person with hosted access:
+- [ ] Decide whether request logs also need 30 days. If yes: a paid Vercel plan or a log
+      drain. Record which.
 
-- [ ] **Log retention of 30 days or more.** A Vercel log drain to a store that keeps them,
-      or a plan that retains them. Record which.
-- [ ] **Where the alert goes** (email, Slack) and what runs the query on a schedule. The
-      portal is at its limit of 12 serverless functions, so a new `/api` route is not an
-      option until the old intake routes are removed; a Supabase scheduled job or an
-      outside scheduler is.
-- [ ] **Fire it once.** Lower a threshold until the query returns a row, confirm the
-      message arrives, and put the threshold back.
-
-Proven: _not yet. Record where logs are kept, where the alert goes, and the date it fired
-in a test._
+Proven: _the function, the route and the workflow are tested in the repository (pgTAP,
+Vitest, actionlint). The alert has not fired in production. Record the date it does._
 
 ## 3. Pausing the agents
 
@@ -127,8 +161,9 @@ Use the first switch that fits. Each is reversible.
 After pausing, confirm it: `agent_runs` shows no new rows with a model status for the
 paused path, and `/api/health` still answers 200.
 
-Proven: _not yet. Run the model-budget switch once on staging and record what a staff
-screen showed._
+Proven: _not yet. The model-budget switch needs `model_budget_settings` (0018_hardening);
+confirm the table exists on hosted before relying on it, and use the model-key switch if
+not. Run the budget switch once on staging and record what a staff screen showed._
 
 ## 4. If data is exposed
 
@@ -167,6 +202,6 @@ a fixed time._
 ## After the pilot gate
 
 - **Older point-of-contact answers.** `architect_assessments.q3_poc` asked for a person
-  until 2026-12-30 and now asks for a role. Review the hosted rows once and replace any
-  name with the role: `select id, q3_poc from architect_assessments order by created_at;`
+  until 2026-12-30 and now asks for a role. Checked on hosted 2026-12-30: the table had no
+  rows, so there was nothing to replace.
 - **Account deletion and retention** are listed as open in `docs/pii-inventory.md`.

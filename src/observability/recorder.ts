@@ -127,3 +127,32 @@ export async function recordRun(payload: AgentRunPayload): Promise<RecordResult>
     return { recorded: false, reason: 'write_failed' };
   }
 }
+
+/** What `agent_alert_status()` (0020_agent_alert) answers: a status and agent names, no counts. */
+export interface AgentAlertStatus {
+  status: 'ok' | 'alert';
+  agents: string[];
+}
+
+/**
+ * Whether any agent is over the error or fallback threshold for the last 24 hours (#137).
+ * Read with the service role because the function is granted to no one else. Null when
+ * the answer could not be had (unconfigured, the call failed, or the shape is wrong), so a
+ * caller can tell "ok" from "not checked". Never throws.
+ */
+export async function agentAlertStatus(): Promise<AgentAlertStatus | null> {
+  if (!serviceClient) return null;
+  try {
+    const { data, error } = await serviceClient.rpc('agent_alert_status');
+    if (error || data === null || typeof data !== 'object' || Array.isArray(data)) {
+      log('warn', 'recorder_write_failed', { code: error?.code ?? 'alert_status_unreadable' });
+      return null;
+    }
+    const { status, agents } = data;
+    if ((status !== 'ok' && status !== 'alert') || !Array.isArray(agents)) return null;
+    return { status, agents: agents.filter((a): a is string => typeof a === 'string') };
+  } catch (err) {
+    log('warn', 'recorder_write_failed', { code: 'alert_status_threw', errorName: errorName(err) });
+    return null;
+  }
+}

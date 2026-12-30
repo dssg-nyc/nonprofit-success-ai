@@ -1,3 +1,5 @@
+import { agentAlertStatus } from '../src/observability/recorder.js';
+
 import { supabasePublicConfig } from './_env.js';
 import { handler } from './_request.js';
 
@@ -6,6 +8,11 @@ import { handler } from './_request.js';
  * Cron calls it twice a week (vercel.json). Unlike `health`, which probes Auth only, this
  * reads a row through PostgREST, so the database itself does work. The read runs as the
  * anon role, so RLS returns no rows and nothing is exposed.
+ *
+ * It also reports whether any agent is over its error or fallback threshold (`agents`, from
+ * `agent_alert_status()`, 0020; #137). That read uses the recorder's service-role client and
+ * returns a status and agent names only. `agents` is null when it could not be read. The
+ * daily `agent-alert` workflow calls this route with the cron secret and raises the alert.
  *
  * Vercel sends `Authorization: Bearer $CRON_SECRET` on cron calls when that env var is
  * set. Any other caller is refused, so the route cannot be used as a public trigger.
@@ -28,7 +35,8 @@ export const GET = handler('keepalive', async (request) => {
       headers: { apikey: config.anonKey, authorization: `Bearer ${config.anonKey}` },
       signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     });
-    return Response.json({ ok: res.ok }, { status: res.ok ? 200 : 503 });
+    if (!res.ok) return Response.json({ ok: false }, { status: 503 });
+    return Response.json({ ok: true, agents: await agentAlertStatus() });
   } catch {
     return Response.json({ ok: false }, { status: 503 });
   }

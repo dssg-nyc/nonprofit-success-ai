@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const agentAlertStatus = vi.hoisted(() => vi.fn());
+vi.mock('../../src/observability/recorder', () => ({ agentAlertStatus }));
+
 const { GET } = await import('../keepalive');
 
 const get = (authorization?: string) =>
@@ -13,6 +16,7 @@ beforeEach(() => {
   vi.stubEnv('SUPABASE_URL', 'http://127.0.0.1:54321');
   vi.stubEnv('SUPABASE_ANON_KEY', 'anon-key');
   vi.stubEnv('CRON_SECRET', 'cron-secret');
+  agentAlertStatus.mockReset().mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -41,10 +45,25 @@ describe('GET /api/keepalive', () => {
     const res = await get('Bearer cron-secret');
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true });
+    expect(await res.json()).toEqual({ ok: true, agents: null });
     const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('http://127.0.0.1:54321/rest/v1/users?select=id&limit=1');
     expect((init.headers as Record<string, string>).apikey).toBe('anon-key');
+  });
+
+  it('reports the agent alert status beside the probe (#137)', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('[]', { status: 200 }));
+    agentAlertStatus.mockResolvedValue({ status: 'alert', agents: ['scout'] });
+    const res = await get('Bearer cron-secret');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, agents: { status: 'alert', agents: ['scout'] } });
+  });
+
+  it('does not ask for the alert status without the secret or when the probe fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 500 }));
+    expect((await get('Bearer wrong')).status).toBe(401);
+    expect((await get('Bearer cron-secret')).status).toBe(503);
+    expect(agentAlertStatus).not.toHaveBeenCalled();
   });
 
   it('503 when the database read fails', async () => {
