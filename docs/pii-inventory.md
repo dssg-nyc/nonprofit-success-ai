@@ -59,7 +59,7 @@ a person.
 | `volunteer_teams`, `volunteer_team_members`, `volunteer_missions` | User ids, an organization name, an objective | No names | None |
 | `lesson_progress`, `learning_profiles`, `learning_memberships`, `journey_quests` | User ids, slugs, dates, a role | No payment data. Givebutter holds it | None |
 | `idempotency_claims` | A key and a user id | Deleted or abandoned after 60 seconds | None |
-| `training_*` (0017, not applied) | A salted hash of an invite email. People are numbers | The email itself is not kept | Low |
+| `training_*` (0017) | A salted hash of an invite email; region, time zone, free hours, attendance, written work, quiz answers and help notes (may include an accommodation request). People are numbers | The email itself is not kept. No retention period set yet | Medium |
 
 ## Logs
 

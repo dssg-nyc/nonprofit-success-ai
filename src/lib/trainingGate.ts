@@ -1,17 +1,25 @@
-// Who gets into the training path (#124): behind VITE_TRAINING_ENABLED, off by default. The role
+// Who gets into the training path (#124): on for the official portal and the test site. The role
 // comes from the enrollment (my_training_role in 0017_training); a preview, for staff
 // and on the test site and in local work, can set it to show sample data.
 //
 // Kept apart from training.ts because App loads this on every visit, and that file brings the
 // four weeks of lesson text with it.
 
-import { TEST_HOST } from './loginIntent';
+import { PRODUCTION_HOST, TEST_HOST } from './loginIntent';
 
 export type TrainingRole = 'fellow' | 'associate';
 
-/** Off unless the build sets the flag to 'true'. */
-export function trainingEnabled(flag: string | undefined = import.meta.env?.VITE_TRAINING_ENABLED): boolean {
-  return flag === 'true';
+/**
+ * On for the official portal and the test deployment (migration 0017 is on their database), or
+ * where VITE_TRAINING_ENABLED is 'true'. Setting it to 'false' turns it off everywhere. Being on
+ * admits no one by itself: a learner also needs an invite from staff.
+ */
+export function trainingEnabled(
+  flag: string | undefined = import.meta.env?.VITE_TRAINING_ENABLED,
+  host: string | undefined = globalThis.location?.hostname,
+): boolean {
+  if (flag === 'false') return false;
+  return flag === 'true' || host === TEST_HOST || host === PRODUCTION_HOST;
 }
 
 /** The role named by a preview query, e.g. ?preview=fellow. On the official portal only staff may use it: App passes `allowed` for them. */

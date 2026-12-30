@@ -1,7 +1,6 @@
--- 0017_training. Kept beside the staged migration so CI does not run it before the tables
--- exist. When 0017 moves up to migrations/, move this to supabase/tests/training.test.sql and
--- change the include below to `_shared/fixtures.psql`.
-\ir ../../tests/_shared/fixtures.psql
+-- 0017_training (#124): invites, roles, squads, attendance, work and the quiz.
+
+\ir _shared/fixtures.psql
 
 select plan(56);
 
