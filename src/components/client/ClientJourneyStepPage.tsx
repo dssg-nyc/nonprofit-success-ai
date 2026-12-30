@@ -1,14 +1,17 @@
+import { lazy, Suspense } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle, ChevronLeft } from 'lucide-react';
 import { clientStepPagePath, stepIdFromSlug } from '../../lib/clientJourney';
 import { useClientJourney } from './useClientJourney';
 import { useJourneyQuests } from './useJourneyQuests';
 import ReadinessQuests from './ReadinessQuests';
-import StagePrompts from './StagePrompts';
 import { useCelebration } from './useCelebration';
 import Lively from '../motion/Lively';
 import StageWire from '../motion/StageWire';
 import SoundToggle from './SoundToggle';
+
+// Loaded on demand: it carries the whole prompt library, which the first load does not need (#140).
+const StagePrompts = lazy(() => import('./StagePrompts'));
 
 /**
  * /journey/:stepSlug — one journey step, as its own page.
@@ -105,7 +108,11 @@ export default function ClientJourneyStepPage({ userId }: { userId: string }) {
 
         <ReadinessQuests step={step} checked={quests.checked} onToggle={quests.toggle} celebrate={celebrate} error={quests.error} />
 
-        {step.status !== 'completed' && <StagePrompts stepId={step.id} />}
+        {step.status !== 'completed' && (
+          <Suspense fallback={null}>
+            <StagePrompts stepId={step.id} />
+          </Suspense>
+        )}
 
         {/* Live state for this stage, from the client's own engagement rows. */}
         <section className="t-card bg-white border border-slate-200 rounded-2xl p-5" aria-label="Your status for this step">

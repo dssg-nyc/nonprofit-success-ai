@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 import { motion } from 'motion/react';
+import { Link } from 'react-router-dom';
+import { BUILD_CATEGORY_ID } from '../learn/prompts/types';
 import { SPRINT_HOURS, SPRINT_STAGES, TEAM_MAX } from '../../lib/volunteerSprint';
 import { missionEnabled } from '../../lib/loginIntent';
 import VolunteerMission from '../mission/VolunteerMission';
@@ -82,6 +84,12 @@ export default function VolunteerHome() {
             </motion.li>
           ))}
         </ol>
+        <p className="text-sm text-slate-600 mt-4">
+          <Link to={`/learn?category=${BUILD_CATEGORY_ID}`} className="font-bold text-dssg-blue underline underline-offset-2">
+            Build prompts for every stage
+          </Link>
+          : scope the problem, find your way around the repository, build, review and hand off.
+        </p>
       </section>
     </div>
     </Lively>

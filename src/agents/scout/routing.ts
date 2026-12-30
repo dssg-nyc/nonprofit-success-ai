@@ -47,10 +47,20 @@ const REGISTRY_SMALL_REVENUE = 250_000;
 /** A newest filing older than this is worth a reviewer's glance. */
 const REGISTRY_STALE_YEARS = 3;
 
+/**
+ * A job title that names a real role. On the Lead path (#95) the title is the whole
+ * contact signal, and it is free text, so this list covers the titles a nonprofit
+ * actually writes (#137): the C-suite by word and by abbreviation, VPs, heads, board
+ * officers, and the staff roles that own a data project.
+ */
 const CONCRETE_ROLE_SIGNAL =
-  /director|founder|\bed\b|executive director|manager|coordinator|lead|president|ceo/i;
+  /director|founder|\bed\b|manager|coordinator|lead|president|chief|officer|\bc[a-z]o\b|\bvp\b|\bhead\b|\bchair|owner|principal|administrator|supervisor|treasurer|analyst|specialist|strategist/i;
+/**
+ * A timeline with a date in it: a named period, month, season or year, or a count of
+ * days, weeks or months. "may" is matched as a word, so "maybe" is not a month.
+ */
 const CONCRETE_TIMELINE_SIGNAL =
-  /asap|immediately|this (quarter|month|year)|q[1-4]|january|february|march|april|may|june|july|august|september|october|november|december|\d{4}|weeks?|months?/i;
+  /asap|immediately|\b(this|next) (week|month|quarter|year)|\bq[1-4]\b|january|february|march|april|\bmay\b|june|july|august|september|october|november|december|spring|summer|fall|autumn|winter|\d{4}|days?|weeks?|months?/i;
 
 function keywordMatchedBuckets(text: string): ScoutBucket[] {
   const matches: ScoutBucket[] = [];

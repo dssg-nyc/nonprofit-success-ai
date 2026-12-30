@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BookOpen, Check, Clipboard, Search, ShieldCheck } from 'lucide-react';
-import { CATEGORIES, PROMPTS, filterPrompts } from './prompts/library';
+import { BUILD_CATEGORY_ID, CATEGORIES, PROMPTS, categoryFromParam, filterPrompts } from './prompts/library';
 
 /**
  * /learn — the prompt library (#82): ready-to-copy prompts for everyday nonprofit work,
@@ -9,7 +9,9 @@ import { CATEGORIES, PROMPTS, filterPrompts } from './prompts/library';
  */
 export default function PromptLibrary() {
   const [query, setQuery] = useState('');
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  // `/learn?category=build` opens on one category: the volunteer sprint page links here (#140).
+  const [params] = useSearchParams();
+  const [categoryId, setCategoryId] = useState<string | null>(() => categoryFromParam(params.get('category')));
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const shown = filterPrompts(PROMPTS, query, categoryId);
   const categoryTitle = new Map(CATEGORIES.map((c) => [c.id, c.title]));
@@ -32,7 +34,9 @@ export default function PromptLibrary() {
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-6">
         <header>
           <p className="text-xs font-bold uppercase tracking-widest text-dssg-orange">Prompt Library</p>
-          <h1 className="text-3xl font-display font-bold text-dssg-blue tracking-tight mt-1">Prompts for everyday nonprofit work</h1>
+          <h1 className="text-3xl font-display font-bold text-dssg-blue tracking-tight mt-1">
+            {categoryId === BUILD_CATEGORY_ID ? 'Prompts for building a hackathon project' : 'Prompts for everyday nonprofit work'}
+          </h1>
           <p className="text-slate-600 mt-2 text-sm leading-relaxed">
             Copy a prompt into your organization’s AI tool, replace the parts in [brackets], and check the answer
             before it goes anywhere.
