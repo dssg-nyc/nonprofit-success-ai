@@ -1,6 +1,7 @@
 import type { TrainingSectionId } from './training';
 import { TRAINING_WEEKS } from './trainingContent';
 import type { TrainingRole } from './trainingGate';
+import { openLessons } from './trainingWorkshops';
 
 /**
  * What the training screens know about a learner (#124), shaped exactly like my_training() in
@@ -108,11 +109,15 @@ export function nextStep(steps: readonly WeekStep[]): WeekStep | null {
   return steps.find((s) => !s.done && !s.locked) ?? steps.find((s) => !s.done) ?? null;
 }
 
-/** The week the home card points at: the open one, or the first one left unfinished once it is done. */
+/**
+ * The lesson to start on: the first unfinished one in the open workshop (it can hold two), then
+ * the earliest one left unfinished, then the open one.
+ */
 export function focusWeek(state: TrainingState): number {
   const open = state.cohort.open_week;
   const left = (week: number) => weekSteps(state, week).some((s) => !s.done);
-  if (left(open)) return open;
+  const current = openLessons(open, open).find(left);
+  if (current) return current;
   for (let week = 1; week < open; week += 1) if (left(week)) return week;
   return open;
 }
