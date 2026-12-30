@@ -144,7 +144,9 @@ action or bucket) and "Decline" (`redirected`) stay direct admin updates of
 `scout_intakes`, since neither enters the pipeline.
 
 **`nonprofits/search`** / **`nonprofits/:ein`** — the ProPublica Nonprofit Explorer
-proxy (D49, `_propublica.ts`). Not an agent: no model, no `agent_runs`, no fallback.
+proxy (D49, `_propublica.ts`). Both paths are one function, `nonprofits/[ein].ts`, which
+hands the segment `search` to `nonprofits/_search.ts`: the Hobby plan allows twelve
+functions per deployment and `nonprofits.test.ts` fails when a thirteenth is added (#137). Not an agent: no model, no `agent_runs`, no fallback.
 Search takes `q`, `state`, `ntee`, `cCode` (at least one) and `page` (0–99, 25 per page)
 and returns `NonprofitSummary[]`; the EIN route (9 digits, dashes allowed) adds IRS
 master-file amounts, the latest filing with extracted numbers, the latest PDF-only

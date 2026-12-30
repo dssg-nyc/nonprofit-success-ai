@@ -52,6 +52,9 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
   if (loading) return <div className="h-screen flex items-center justify-center">Loading your journey...</div>;
 
   const current = nextClientStep(steps);
+  // The stage row the current step mirrors, for Pulse's two facts in the now-panel.
+  const liveEngagement =
+    engagements.find((e) => e.status === 'in_progress' && e.stage === current?.engagementStage) ?? null;
   const stageNumber = current ? steps.indexOf(current) + 1 : null;
   const closed = isClosedDecision(status?.decision);
   const complete = isJourneyComplete(steps);
@@ -86,7 +89,7 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
                 label="Where you are"
                 stops={steps.map((s) => ({ id: s.id, label: s.title, state: s.status === 'completed' ? 'done' : s.id === current?.id ? 'current' : 'ahead', to: clientStepPagePath(s) }))}
               />
-              <HappeningNow step={current} checked={quests.checked} status={status} />
+              <HappeningNow step={current} checked={quests.checked} status={status} engagement={liveEngagement} />
               {/* Switching map style cross-fades the map; with reduce motion it swaps at once. */}
               <motion.div key={theme} initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
                 <QuestTrail steps={steps.map((s) => ({ ...s, path: clientStepPagePath(s) }))} checked={quests.checked} theme={theme} />

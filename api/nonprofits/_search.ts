@@ -17,6 +17,9 @@ export const maxDuration = 10;
 /** ProPublica pages are 25 rows; 100 pages is deeper than any lookup UI scrolls. */
 const MAX_PAGE = 99;
 
+/** The path segment `[ein].ts` hands to this handler. */
+export const SEARCH_SEGMENT = 'search';
+
 const intParam = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
 
 const querySchema = z
@@ -41,8 +44,12 @@ const querySchema = z
  * GET /api/nonprofits/search?q=&state=&ntee=&cCode=&page= — ProPublica search proxy.
  * Not an agent path: no model, no `agent_runs`, no fallback heuristic. `q` may be an
  * org name, so it is never logged.
+ *
+ * Not a function of its own: `[ein].ts` serves this path, because the Hobby plan allows
+ * twelve functions per deployment (#137). The leading underscore keeps Vercel from
+ * deploying this file.
  */
-export const GET = handler('nonprofits-search', async (request: Request) => {
+export const search = handler('nonprofits-search', async (request: Request) => {
   const auth = await authenticate(request);
   if (!auth.ok) return auth.response;
 
@@ -51,6 +58,8 @@ export const GET = handler('nonprofits-search', async (request: Request) => {
   for (const [key, value] of params) {
     // A repeated key is ambiguous, not "last one wins".
     if (key in raw) return invalid();
+    // Vercel adds the dynamic segment of `[ein].ts` to the query; here it is "search".
+    if (key === 'ein' && value === SEARCH_SEGMENT) continue;
     raw[key] = value;
   }
   const query = querySchema.safeParse(raw);

@@ -4,21 +4,33 @@ import type { ClientJourneyStepState } from '../../lib/clientJourney';
 import type { JourneyStatusView } from '../../lib/journeyProgress';
 import { clientStepPagePath } from '../../lib/clientJourney';
 import { questProgress } from '../../lib/journeyQuests';
+import { partnerPulseNote } from '../../agents/pulse/partnerNote';
+import { usePulseSignal } from '../pulse/usePulseSignal';
 import ProgressRing from './ProgressRing';
 
 /**
  * "What's happening now" (#87): the current step, what is going on, how long
  * it usually takes, and who acts next — so a wait never feels silent.
+ *
+ * With `engagement` (the stage row the current step mirrors), it also shows Pulse's two
+ * facts in the partner's words: how long the step has been open and when something last
+ * happened (#136). Pulse's staff status and reasons are not shown here.
  */
 export default function HappeningNow({
   step,
   checked,
   status,
+  engagement = null,
 }: {
+  /** The in-progress stage row for the current step, when there is one. */
+  engagement?: { id: string; stage: string } | null;
   step: ClientJourneyStepState | null;
   checked: ReadonlySet<string>;
   status?: JourneyStatusView | null;
 }) {
+  const pulse = usePulseSignal(step && engagement ? engagement.id : null);
+  const note =
+    step && engagement && pulse.phase === 'ready' ? partnerPulseNote(pulse.result.data, engagement.stage) : null;
   if (!step) {
     return (
       <section className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5" aria-label="What's happening now">
@@ -50,6 +62,18 @@ export default function HappeningNow({
           </dd>
         </div>
       </dl>
+      {note && (
+        <p className="text-sm text-slate-600" aria-label="Progress on this step">
+          {note.elapsed}
+          {note.lastActivity ? ` ${note.lastActivity}` : ''}
+          {note.overdue && (
+            <span className="block mt-1 text-amber-700">
+              This is longer than this step usually takes.{' '}
+              {status?.contactName ? `${status.contactName} can tell you what it is waiting on.` : 'Your DSSG contact can tell you what it is waiting on.'}
+            </span>
+          )}
+        </p>
+      )}
       {total > 0 && (
         <Link
           to={clientStepPagePath(step)}

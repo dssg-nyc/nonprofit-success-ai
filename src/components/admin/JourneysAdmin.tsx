@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, Save, Users } from 'lucide-react';
+import { Activity, Clock, Save, Users } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { STAGE_ORDER } from '../../lib/lifecycle';
 import { ENGAGEMENT_STEP_TITLES } from '../../lib/clientJourney';
 import { JOURNEY_DECISIONS, isJourneyDecision, stageMetrics, type JourneyDecision } from '../../lib/journeyProgress';
 import type { EngagementStage, EngagementStatus } from '../../types';
+import { EnvoyPanel } from '../envoy/EnvoyPanel';
+import { HealthCard } from '../pulse/HealthCard';
+import { liveEngagement } from './liveEngagement';
 
 /**
  * /admin/journeys — staff side of the client journey (#90).
@@ -13,6 +16,12 @@ import type { EngagementStage, EngagementStatus } from '../../types';
  * and their DSSG contact's first name and role (journey_status, 0013_journey). Below,
  * time in each stage across all partners, so the "typical wait" on the client's map can
  * be checked against reality.
+ *
+ * Each partner with a stage row also has "Health and messages" (#136): Pulse's health
+ * signal for the stage they are at, and Envoy's message drafts with the usual approve or
+ * reject control. Both load only when opened, so the page does not make a health check per
+ * partner on load. Envoy drafts are per engagement, so a partner with no stage row (an
+ * applicant still in review, declined or redirected) has neither.
  */
 
 interface BusinessRow {
@@ -28,6 +37,7 @@ interface StatusDraft {
 }
 
 interface EngagementRow {
+  id: string;
   business_id: string;
   stage: EngagementStage;
   status: EngagementStatus;
@@ -51,6 +61,7 @@ export default function JourneysAdmin() {
   const [engagements, setEngagements] = useState<EngagementRow[]>([]);
   const [saving, setSaving] = useState<string | null>(null);
   const [message, setMessage] = useState<{ id: string; text: string; ok: boolean } | null>(null);
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,7 +71,7 @@ export default function JourneysAdmin() {
       const [biz, status, eng] = await Promise.all([
         supabase.from('businesses').select('id, name').order('name'),
         supabase.from('journey_status').select('*'),
-        supabase.from('engagements').select('business_id, stage, status, created_at, updated_at'),
+        supabase.from('engagements').select('id, business_id, stage, status, created_at, updated_at'),
       ]);
       if (cancelled) return;
       if (biz.error || status.error || eng.error) {
@@ -95,6 +106,19 @@ export default function JourneysAdmin() {
       ),
     [engagements],
   );
+
+  const byBusiness = useMemo(() => {
+    const map = new Map<string, EngagementRow[]>();
+    for (const e of engagements) map.set(e.business_id, [...(map.get(e.business_id) ?? []), e]);
+    return map;
+  }, [engagements]);
+
+  const toggle = (id: string) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   const update = (id: string, patch: Partial<StatusDraft>) =>
     setDrafts((d) => ({ ...d, [id]: { ...(d[id] ?? emptyDraft), ...patch } }));
@@ -160,6 +184,9 @@ export default function JourneysAdmin() {
         <ul className="space-y-3">
           {businesses.map((b) => {
             const d = drafts[b.id] ?? emptyDraft;
+            const rows = byBusiness.get(b.id) ?? [];
+            const live = liveEngagement(rows);
+            const expanded = open.has(b.id);
             return (
               <li key={b.id} className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -208,6 +235,29 @@ export default function JourneysAdmin() {
                     <span role="status" className={`text-xs ${message.ok ? 'text-emerald-600' : 'text-red-600'}`}>
                       {message.text}
                     </span>
+                  )}
+                </div>
+                <div className="border-t border-slate-100 pt-3 space-y-3">
+                  {live ? (
+                    <button
+                      type="button"
+                      onClick={() => toggle(b.id)}
+                      aria-expanded={expanded}
+                      className="inline-flex items-center gap-2 min-h-11 text-sm font-bold text-dssg-blue"
+                    >
+                      <Activity size={15} aria-hidden="true" />
+                      {expanded ? 'Hide health and messages' : `Health and messages · ${ENGAGEMENT_STEP_TITLES[live.stage]}`}
+                    </button>
+                  ) : (
+                    <p className="text-xs text-slate-400">
+                      No health signal or message drafts yet. They start when this partner has a first stage.
+                    </p>
+                  )}
+                  {live && expanded && (
+                    <div className="grid lg:grid-cols-2 gap-4 items-start">
+                      <HealthCard engagementId={live.id} />
+                      <EnvoyPanel engagementId={live.id} engagementIds={rows.map((r) => r.id)} />
+                    </div>
                   )}
                 </div>
               </li>
