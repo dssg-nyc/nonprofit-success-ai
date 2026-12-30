@@ -343,6 +343,47 @@ describe("routeScoutIntake — readiness scoring", () => {
     });
   }
 
+  // The Lead path (#95) gives a free-text title and no name, so the title list has to
+  // cover what a nonprofit writes (#137). Timeline held vague so the role alone moves the score.
+  const titles = [
+    "Chief Operating Officer",
+    "COO",
+    "VP of Programs",
+    "Head of Data",
+    "Board Chair",
+    "Development Officer",
+    "Data Analyst",
+  ];
+  for (const title of titles) {
+    it(`reads "${title}" as a concrete role`, () => {
+      expect(
+        routeScoutIntake(intake({ contact_name_role: `Named contact, ${title}`, timeline: "whenever" })).poc_score,
+      ).toBe(2);
+    });
+  }
+
+  it("does not read a role into a contact with no title", () => {
+    for (const role of ["Named contact", "Named contact, volunteer", ""]) {
+      expect(routeScoutIntake(intake({ contact_name_role: role, timeline: "whenever" })).poc_score).toBe(1);
+    }
+  });
+
+  // Role held unrecognised so the timeline alone moves the score.
+  const timelines: Array<[string, 1 | 2]> = [
+    ["next quarter", 2],
+    ["next year", 2],
+    ["by the fall", 2],
+    ["within 90 days", 2],
+    ["maybe later", 1],
+    ["not sure yet", 1],
+    ["whenever there is capacity", 1],
+  ];
+  for (const [timeline, score] of timelines) {
+    it(`timeline "${timeline}" ${score === 2 ? "is" : "is not"} concrete`, () => {
+      expect(routeScoutIntake(intake({ contact_name_role: "someone", timeline })).poc_score).toBe(score);
+    });
+  }
+
   it("empty current systems scores foothold at 1", () => {
     expect(
       routeScoutIntake(intake({ current_systems: "" })).foothold_score,
