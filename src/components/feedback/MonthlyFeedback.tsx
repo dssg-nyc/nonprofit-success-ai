@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { feedbackMonth, markShown, shownThisMonth, type FeedbackRole } from '../../lib/feedback';
 
 /** Pages with a job of their own, where a popup would get in the way. */
-const QUIET = ['/reset-password', '/join/', '/mission-preview'];
+const QUIET = ['/reset-password', '/join/', '/training/join', '/mission-preview'];
 
 const FIELD = 'mt-1 w-full px-3 py-2 text-sm rounded-xl border border-slate-200';
 

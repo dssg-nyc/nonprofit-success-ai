@@ -20,7 +20,7 @@ const HOMEWORK: TrainingSection = { id: 'homework', label: 'Homework' };
 const FELLOW: { heading: string; items: TrainingSection[] }[] = [
   {
     heading: 'Learn',
-    items: [HOME, HOMEWORK, { id: 'readings', label: 'Readings' }, { id: 'videos', label: 'Videos' }, { id: 'submission', label: 'My submission' }],
+    items: [HOME, HOMEWORK, { id: 'readings', label: 'Readings' }, { id: 'videos', label: 'Videos' }, { id: 'submission', label: 'My submission' }, { id: 'help', label: 'Get help' }],
   },
   {
     heading: 'Lead my squad',

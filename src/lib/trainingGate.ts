@@ -12,7 +12,7 @@ export type TrainingRole = 'fellow' | 'associate';
 /**
  * On for the official portal and the test deployment (migration 0017 is on their database), or
  * where VITE_TRAINING_ENABLED is 'true'. Setting it to 'false' turns it off everywhere. Being on
- * admits no one by itself: a learner also needs an invite from staff.
+ * admits no one by itself: a learner also needs an invite from staff, and agrees to the notice.
  */
 export function trainingEnabled(
   flag: string | undefined = import.meta.env?.VITE_TRAINING_ENABLED,

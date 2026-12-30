@@ -1797,7 +1797,7 @@ export type Database = {
       // 0017_training.
       my_training_role: { Args: Record<PropertyKey, never>; Returns: string | null };
       my_training: { Args: Record<PropertyKey, never>; Returns: Json };
-      claim_training_invite: { Args: { p_token: string }; Returns: string };
+      claim_training_invite: { Args: { p_token: string; p_notice_version: string }; Returns: string };
       set_training_availability: { Args: { p_region: string; p_time_zone: string; p_windows: string[] }; Returns: undefined };
       set_training_item: { Args: { p_item: string; p_done: boolean }; Returns: undefined };
       submit_training_work: { Args: { p_week: number; p_body: string }; Returns: undefined };

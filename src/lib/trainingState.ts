@@ -229,6 +229,7 @@ const MESSAGES: Record<string, string> = {
   invalid_availability: 'Check your time zone and times, then try again.',
   sign_in_required: 'Sign in to use your invite.',
   email_not_confirmed: 'Confirm your email first, then open the invite link again.',
+  consent_required: 'The consent notice has changed. Reload the page and read it again.',
   invite_not_found: 'This invite link does not work any more. Ask staff for a new one.',
   invite_used: 'This invite was already used.',
   invite_expired: 'This invite has expired. Ask staff for a new one.',
