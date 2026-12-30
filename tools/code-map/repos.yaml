@@ -1,0 +1,70 @@
+# Status, kind, partner and event of each repository, set by hand.
+# Changed by pull request and approved by an organization owner (docs/code-map-design.md).
+#
+# status: active | hackathon | inactive
+#   A repository with no code needs no status here: the indexer marks it inactive itself.
+#   A repository with code and no status here fails the check.
+# kind (active only): service | website | learning_material | template
+# pushed_from: the repository this one receives its code from. Listed, not indexed twice.
+# replaced_by: for an inactive repository, where the work went.
+# confirmed: false marks a proposal nobody has confirmed yet.
+
+nonprofit-success-ai:
+  status: active
+  kind: service
+
+datadiplomats-website:
+  status: active
+  kind: website
+
+dssg-nyc.github.io:
+  status: active
+  kind: website
+
+grantpilot-ai:
+  status: active
+  kind: service
+  confirmed: false   # confirm someone still runs it
+
+FOIA-Fluent:
+  status: active
+  kind: service
+  confirmed: false   # quiet since August 2026
+
+dssg-volunteer-dash:
+  status: active
+  kind: service
+  confirmed: false   # quiet since March 2026
+
+grant-fundraising-ai:
+  status: active
+  kind: service
+
+fss-superspeeder-policy-tracker:
+  status: active
+  kind: service
+  partner: Families for Safe Streets
+
+nonprofit-success-portal:
+  status: active
+  kind: service
+  pushed_from: nonprofit-success-ai
+
+lescc-hackathon:
+  status: hackathon
+
+KAVI-datathon:
+  status: hackathon
+
+stop-super-speeders-hackathon:
+  status: hackathon
+
+DSSG-nyc-zaptracker:
+  status: hackathon
+  confirmed: false   # created and last pushed on the same day
+
+volunteer-engagement-ai:
+  replaced_by: nonprofit-success-ai
+
+project-mgmt-ai:
+  replaced_by: nonprofit-success-ai

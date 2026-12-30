@@ -1,0 +1,30 @@
+{
+  "repo": "KAVI-datathon",
+  "commit": "160a03d3635cf5590d3660d150d297490a69cc31",
+  "file": "core/pipeline/match_pdf.py",
+  "language": "python",
+  "symbols": [
+    ["norm", "function", true, "norm(text)"],
+    ["load", "function", true, "load(path)"],
+    ["pick", "function", true, "pick(listings, chapter, section)"],
+    ["index_by_name", "function", true, "index_by_name(pdf_rows)"],
+    ["match", "function", true, "match(name, chapter, section, prev_name, pdf_rows, by_name)"],
+    ["main", "function", true, "main()"],
+    ["agrees", "function", true, "agrees(csv_value, listing, field)"]
+  ],
+  "imports": [
+  ],
+  "calls": [
+    ["pick", "core/pipeline/match_pdf.py", "norm"],
+    ["index_by_name", "core/pipeline/match_pdf.py", "norm"],
+    ["match", "core/pipeline/match_pdf.py", "norm"],
+    ["match", "core/pipeline/match_pdf.py", "pick"],
+    ["main", "core/pipeline/match_pdf.py", "load"],
+    ["main", "core/pipeline/match_pdf.py", "index_by_name"],
+    ["main", "core/pipeline/match_pdf.py", "match"],
+    ["main", "core/pipeline/match_pdf.py", "agrees"],
+    ["main", "core/pipeline/match_pdf.py", "norm"],
+    ["agrees", "core/pipeline/match_pdf.py", "norm"],
+    [null, "core/pipeline/match_pdf.py", "main"]
+  ]
+}

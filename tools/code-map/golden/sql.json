@@ -1,0 +1,13 @@
+{
+  "repo": "KAVI-datathon",
+  "commit": "160a03d3635cf5590d3660d150d297490a69cc31",
+  "file": "supabase/migrations/20261024153238_create_resources.sql",
+  "language": "sql",
+  "symbols": [
+    ["public.resources", "table", null, null]
+  ],
+  "imports": [
+  ],
+  "calls": [
+  ]
+}

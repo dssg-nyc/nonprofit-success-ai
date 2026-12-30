@@ -1,0 +1,125 @@
+{"file": "scripts/render-impact-pages.jsx", "name": "renderImpactPage", "kind": "function", "exported": true, "signature": "renderImpactPage(path)", "doc": null, "start_line": 6, "end_line": 16}
+{"file": "src/App.jsx", "name": "ToHome", "kind": "function", "exported": false, "signature": "ToHome()", "doc": null, "start_line": 26, "end_line": 29}
+{"file": "src/App.jsx", "name": "App", "kind": "function", "exported": true, "signature": "App()", "doc": null, "start_line": 31, "end_line": 63}
+{"file": "src/components/ApplicantAffiliationPack.jsx", "name": "CirclePack", "kind": "function", "exported": false, "signature": "CirclePack({ group, active, selected, select })", "doc": null, "start_line": 6, "end_line": 36}
+{"file": "src/components/ApplicantAffiliationPack.jsx", "name": "ApplicantAffiliationPack", "kind": "function", "exported": true, "signature": "ApplicantAffiliationPack({ active })", "doc": null, "start_line": 39, "end_line": 47}
+{"file": "src/components/ApplicantAffiliationSankey.jsx", "name": "heights", "kind": "function", "exported": false, "signature": "heights(_, g)", "doc": null, "start_line": 9, "end_line": 9}
+{"file": "src/components/ApplicantAffiliationSankey.jsx", "name": "rows", "kind": "function", "exported": false, "signature": "rows({ label, counts })", "doc": null, "start_line": 13, "end_line": 25}
+{"file": "src/components/ApplicantAffiliationSankey.jsx", "name": "pct", "kind": "function", "exported": false, "signature": "pct(count, g)", "doc": null, "start_line": 26, "end_line": 26}
+{"file": "src/components/ApplicantAffiliationSankey.jsx", "name": "ApplicantAffiliationSankey", "kind": "function", "exported": true, "signature": "ApplicantAffiliationSankey()", "doc": null, "start_line": 28, "end_line": 52}
+{"file": "src/components/ApplicantDataCharts.jsx", "name": "p", "kind": "function", "exported": false, "signature": "p(a, n)", "doc": null, "start_line": 5, "end_line": 5}
+{"file": "src/components/ApplicantDataCharts.jsx", "name": "VolumeChart", "kind": "function", "exported": true, "signature": "VolumeChart()", "doc": null, "start_line": 7, "end_line": 27}
+{"file": "src/components/ApplicantDataCharts.jsx", "name": "ThemeChart", "kind": "function", "exported": true, "signature": "ThemeChart()", "doc": null, "start_line": 29, "end_line": 51}
+{"file": "src/components/ApplicantEditorial.jsx", "name": "ApplicantEditorial", "kind": "function", "exported": true, "signature": "ApplicantEditorial({ story })", "doc": null, "start_line": 26, "end_line": 80}
+{"file": "src/components/ApplicantReel.jsx", "name": "deck", "kind": "function", "exported": false, "signature": "deck(key)", "doc": null, "start_line": 20, "end_line": 20}
+{"file": "src/components/ApplicantReel.jsx", "name": "fmt", "kind": "function", "exported": false, "signature": "fmt(n)", "doc": null, "start_line": 21, "end_line": 21}
+{"file": "src/components/ApplicantReel.jsx", "name": "pct", "kind": "function", "exported": false, "signature": "pct(n, d)", "doc": null, "start_line": 22, "end_line": 22}
+{"file": "src/components/ApplicantReel.jsx", "name": "GrowthPlot", "kind": "function", "exported": true, "signature": "GrowthPlot()", "doc": null, "start_line": 24, "end_line": 32}
+{"file": "src/components/ApplicantReel.jsx", "name": "ReelFigure", "kind": "function", "exported": false, "signature": "ReelFigure({ kind, active })", "doc": null, "start_line": 34, "end_line": 73}
+{"file": "src/components/ApplicantReel.jsx", "name": "ApplicantReel", "kind": "function", "exported": true, "signature": "ApplicantReel(_, ref)", "doc": null, "start_line": 77, "end_line": 170}
+{"file": "src/components/ApplicantReel.jsx", "name": "ReachExplorer", "kind": "function", "exported": true, "signature": "ReachExplorer()", "doc": null, "start_line": 172, "end_line": 183}
+{"file": "src/components/ApplicantReelExtra.jsx", "name": "extraSlides", "kind": "const", "exported": true, "signature": "extraSlides", "doc": null, "start_line": 17, "end_line": 22}
+{"file": "src/components/ApplicantReelExtra.jsx", "name": "WorldPlot", "kind": "function", "exported": false, "signature": "WorldPlot()", "doc": null, "start_line": 24, "end_line": 36}
+{"file": "src/components/ApplicantReelExtra.jsx", "name": "EmploymentPlot", "kind": "function", "exported": false, "signature": "EmploymentPlot()", "doc": null, "start_line": 37, "end_line": 45}
+{"file": "src/components/ApplicantReelExtra.jsx", "name": "GoalsPlot", "kind": "function", "exported": false, "signature": "GoalsPlot()", "doc": null, "start_line": 46, "end_line": 59}
+{"file": "src/components/ApplicantReelExtra.jsx", "name": "ExtraPlot", "kind": "function", "exported": true, "signature": "ExtraPlot({ kind, active })", "doc": null, "start_line": 60, "end_line": 65}
+{"file": "src/components/Apps.jsx", "name": "Apps", "kind": "function", "exported": true, "signature": "Apps()", "doc": null, "start_line": 11, "end_line": 80}
+{"file": "src/components/CookieConsent.jsx", "name": "CookieConsent", "kind": "function", "exported": true, "signature": "CookieConsent()", "doc": null, "start_line": 30, "end_line": 161}
+{"file": "src/components/DataDiplomats.jsx", "name": "allMembers", "kind": "function", "exported": false, "signature": "allMembers(cohort)", "doc": null, "start_line": 189, "end_line": 189}
+{"file": "src/components/DataDiplomats.jsx", "name": "findMember", "kind": "function", "exported": false, "signature": "findMember(name)", "doc": null, "start_line": 190, "end_line": 190}
+{"file": "src/components/DataDiplomats.jsx", "name": "Duotone", "kind": "function", "exported": false, "signature": "Duotone({ src, alt, tint, className, zoom, loading })", "doc": null, "start_line": 192, "end_line": 201}
+{"file": "src/components/DataDiplomats.jsx", "name": "HeroFeature", "kind": "function", "exported": false, "signature": "HeroFeature()", "doc": null, "start_line": 207, "end_line": 280}
+{"file": "src/components/DataDiplomats.jsx", "name": "RoleChip", "kind": "function", "exported": false, "signature": "RoleChip({ role })", "doc": null, "start_line": 282, "end_line": 284}
+{"file": "src/components/DataDiplomats.jsx", "name": "DiplomatCard", "kind": "function", "exported": false, "signature": "DiplomatCard({ member })", "doc": null, "start_line": 286, "end_line": 301}
+{"file": "src/components/DataDiplomats.jsx", "name": "Marquee", "kind": "function", "exported": false, "signature": "Marquee({ direction, speed, children })", "doc": null, "start_line": 304, "end_line": 311}
+{"file": "src/components/DataDiplomats.jsx", "name": "DataDiplomats", "kind": "function", "exported": true, "signature": "DataDiplomats()", "doc": null, "start_line": 348, "end_line": 803}
+{"file": "src/components/DonateBanner.jsx", "name": "CopyForAiButton", "kind": "function", "exported": false, "signature": "CopyForAiButton()", "doc": null, "start_line": 31, "end_line": 106}
+{"file": "src/components/DonateBanner.jsx", "name": "DonateBanner", "kind": "function", "exported": true, "signature": "DonateBanner()", "doc": null, "start_line": 117, "end_line": 211}
+{"file": "src/components/Footer.jsx", "name": "Footer", "kind": "function", "exported": true, "signature": "Footer()", "doc": null, "start_line": 26, "end_line": 134}
+{"file": "src/components/Give.jsx", "name": "SearchSteps", "kind": "function", "exported": false, "signature": "SearchSteps({ platformId })", "doc": null, "start_line": 17, "end_line": 36}
+{"file": "src/components/Give.jsx", "name": "PlatformStatus", "kind": "function", "exported": false, "signature": "PlatformStatus({ platformId })", "doc": null, "start_line": 38, "end_line": 45}
+{"file": "src/components/Give.jsx", "name": "EmployerResult", "kind": "function", "exported": false, "signature": "EmployerResult({ employer })", "doc": null, "start_line": 47, "end_line": 60}
+{"file": "src/components/Give.jsx", "name": "Fallback", "kind": "function", "exported": false, "signature": "Fallback({ query })", "doc": null, "start_line": 62, "end_line": 77}
+{"file": "src/components/Give.jsx", "name": "EmployerSearch", "kind": "function", "exported": false, "signature": "EmployerSearch()", "doc": null, "start_line": 91, "end_line": 157}
+{"file": "src/components/Give.jsx", "name": "Give", "kind": "function", "exported": true, "signature": "Give()", "doc": null, "start_line": 159, "end_line": 228}
+{"file": "src/components/GiveThankYou.jsx", "name": "GiveThankYou", "kind": "function", "exported": true, "signature": "GiveThankYou()", "doc": "Where Givebutter sends donors after a gift.", "start_line": 11, "end_line": 43}
+{"file": "src/components/Header.jsx", "name": "Header", "kind": "function", "exported": true, "signature": "Header()", "doc": null, "start_line": 47, "end_line": 245}
+{"file": "src/components/ImpactArticle.jsx", "name": "impactArticleSchema", "kind": "function", "exported": false, "signature": "impactArticleSchema(story)", "doc": null, "start_line": 14, "end_line": 42}
+{"file": "src/components/ImpactArticle.jsx", "name": "trackClick", "kind": "function", "exported": false, "signature": "trackClick(slug, destination)", "doc": null, "start_line": 57, "end_line": 62}
+{"file": "src/components/ImpactArticle.jsx", "name": "ArticleActions", "kind": "function", "exported": false, "signature": "ArticleActions({ slug })", "doc": null, "start_line": 64, "end_line": 80}
+{"file": "src/components/ImpactArticle.jsx", "name": "ImpactArticle", "kind": "function", "exported": true, "signature": "ImpactArticle()", "doc": null, "start_line": 83, "end_line": 144}
+{"file": "src/components/ImpactStories.jsx", "name": "StoryCover", "kind": "function", "exported": false, "signature": "StoryCover({ story })", "doc": null, "start_line": 50, "end_line": 60}
+{"file": "src/components/ImpactStories.jsx", "name": "ImpactStories", "kind": "function", "exported": true, "signature": "ImpactStories()", "doc": null, "start_line": 65, "end_line": 172}
+{"file": "src/components/LogoCloud.jsx", "name": "LogoCloud", "kind": "function", "exported": true, "signature": "LogoCloud({ title, logos })", "doc": null, "start_line": 8, "end_line": 44}
+{"file": "src/components/PageIntro.jsx", "name": "PageIntro", "kind": "function", "exported": true, "signature": "PageIntro({ eyebrow, title, children, actions })", "doc": "Eyebrow, display heading and one-line lede that open a secondary page.", "start_line": 4, "end_line": 13}
+{"file": "src/components/Partner.jsx", "name": "Partner", "kind": "function", "exported": true, "signature": "Partner()", "doc": null, "start_line": 48, "end_line": 126}
+{"file": "src/components/Recaptcha.jsx", "name": "Recaptcha", "kind": "function", "exported": true, "signature": "Recaptcha({ siteKey, onChange, onReady })", "doc": null, "start_line": 7, "end_line": 42}
+{"file": "src/components/Research.jsx", "name": "Research", "kind": "function", "exported": true, "signature": "Research()", "doc": null, "start_line": 33, "end_line": 114}
+{"file": "src/components/ScrollToTop.jsx", "name": "ScrollToTop", "kind": "function", "exported": true, "signature": "ScrollToTop()", "doc": null, "start_line": 5, "end_line": 21}
+{"file": "src/components/SectionLink.jsx", "name": "SectionLink", "kind": "function", "exported": true, "signature": "SectionLink({ section, page, onClick, ...rest })", "doc": "Link to a section by id, optionally on another page.", "start_line": 11, "end_line": 22}
+{"file": "src/components/Seo.jsx", "name": "Seo", "kind": "function", "exported": true, "signature": "Seo({ title, description, type, name, image, canonicalPath })", "doc": null, "start_line": 10, "end_line": 31}
+{"file": "src/components/Volunteer.jsx", "name": "Volunteer", "kind": "function", "exported": true, "signature": "Volunteer()", "doc": null, "start_line": 21, "end_line": 69}
+{"file": "src/components/VolunteerForm.jsx", "name": "post", "kind": "function", "exported": false, "signature": "post(action, entries)", "doc": null, "start_line": 10, "end_line": 24}
+{"file": "src/components/VolunteerForm.jsx", "name": "shown", "kind": "function", "exported": false, "signature": "shown(value)", "doc": null, "start_line": 26, "end_line": 26}
+{"file": "src/components/VolunteerForm.jsx", "name": "VolunteerForm", "kind": "function", "exported": true, "signature": "VolunteerForm()", "doc": null, "start_line": 28, "end_line": 219}
+{"file": "src/components/VolunteerOnboarding.jsx", "name": "VolunteerOnboarding", "kind": "function", "exported": true, "signature": "VolunteerOnboarding()", "doc": null, "start_line": 38, "end_line": 88}
+{"file": "src/components/Workshops.jsx", "name": "embedsAllowed", "kind": "function", "exported": false, "signature": "embedsAllowed(preferences)", "doc": null, "start_line": 12, "end_line": 12}
+{"file": "src/components/Workshops.jsx", "name": "embedUrl", "kind": "function", "exported": false, "signature": "embedUrl(id)", "doc": null, "start_line": 16, "end_line": 16}
+{"file": "src/components/Workshops.jsx", "name": "step", "kind": "function", "exported": false, "signature": "step(index)", "doc": null, "start_line": 21, "end_line": 21}
+{"file": "src/components/Workshops.jsx", "name": "Landing", "kind": "function", "exported": false, "signature": "Landing({ lumaUrl })", "doc": null, "start_line": 23, "end_line": 73}
+{"file": "src/components/Workshops.jsx", "name": "Register", "kind": "function", "exported": false, "signature": "Register({ event, embeds })", "doc": null, "start_line": 79, "end_line": 121}
+{"file": "src/components/Workshops.jsx", "name": "Workshops", "kind": "function", "exported": true, "signature": "Workshops()", "doc": null, "start_line": 132, "end_line": 162}
+{"file": "src/components/carousel/CarouselSlide.jsx", "name": "CarouselSlide", "kind": "function", "exported": true, "signature": "CarouselSlide({ story, offset, isActive, position, total, onSelect })", "doc": "One card on the coverflow ring: a browser-chrome mockup wrapping the live", "start_line": 31, "end_line": 76}
+{"file": "src/components/carousel/ImpactCarousel.jsx", "name": "ringOffset", "kind": "function", "exported": false, "signature": "ringOffset(index, active)", "doc": "Signed distance from the active slide, wrapped so the ring always takes the", "start_line": 20, "end_line": 23}
+{"file": "src/components/carousel/ImpactCarousel.jsx", "name": "ImpactCarousel", "kind": "function", "exported": true, "signature": "ImpactCarousel()", "doc": null, "start_line": 25, "end_line": 204}
+{"file": "src/components/carousel/useCarouselAutoplay.js", "name": "usePrefersReducedMotion", "kind": "function", "exported": true, "signature": "usePrefersReducedMotion()", "doc": "True when the visitor has asked for reduced motion. Re-evaluated on change so", "start_line": 11, "end_line": 29}
+{"file": "src/components/carousel/useCarouselAutoplay.js", "name": "useCarouselAutoplay", "kind": "function", "exported": true, "signature": "useCarouselAutoplay({ isEnabled, intervalMs, onTick })", "doc": "Drives carousel auto-advance. The interval only runs while the carousel is", "start_line": 42, "end_line": 73}
+{"file": "src/components/carousel/useInViewReveal.js", "name": "useInViewReveal", "kind": "function", "exported": true, "signature": "useInViewReveal(threshold)", "doc": "One-shot reveal. Returns a ref to attach to the element and a boolean that", "start_line": 17, "end_line": 51}
+{"file": "src/components/legal/AiPolicy.jsx", "name": "AiPolicy", "kind": "function", "exported": true, "signature": "AiPolicy()", "doc": null, "start_line": 5, "end_line": 122}
+{"file": "src/components/legal/CookiePolicy.jsx", "name": "CookiePolicy", "kind": "function", "exported": true, "signature": "CookiePolicy()", "doc": null, "start_line": 5, "end_line": 128}
+{"file": "src/components/legal/LegalPage.jsx", "name": "LegalPage", "kind": "function", "exported": true, "signature": "LegalPage({ title, description, children })", "doc": null, "start_line": 8, "end_line": 25}
+{"file": "src/components/legal/PrivacyPolicy.jsx", "name": "PrivacyPolicy", "kind": "function", "exported": true, "signature": "PrivacyPolicy()", "doc": null, "start_line": 6, "end_line": 237}
+{"file": "src/components/useScrollReveal.js", "name": "useScrollReveal", "kind": "function", "exported": true, "signature": "useScrollReveal(pathname)", "doc": null, "start_line": 25, "end_line": 59}
+{"file": "src/components/volunteerFields.js", "name": "expertiseOptions", "kind": "const", "exported": true, "signature": "expertiseOptions", "doc": null, "start_line": 4, "end_line": 7}
+{"file": "src/components/volunteerFields.js", "name": "experienceOptions", "kind": "const", "exported": true, "signature": "experienceOptions", "doc": null, "start_line": 8, "end_line": 8}
+{"file": "src/components/volunteerFields.js", "name": "interestOptions", "kind": "const", "exported": true, "signature": "interestOptions", "doc": null, "start_line": 9, "end_line": 9}
+{"file": "src/components/volunteerFields.js", "name": "trackOptions", "kind": "const", "exported": true, "signature": "trackOptions", "doc": null, "start_line": 10, "end_line": 10}
+{"file": "src/components/volunteerFields.js", "name": "availabilityOptions", "kind": "const", "exported": true, "signature": "availabilityOptions", "doc": null, "start_line": 11, "end_line": 11}
+{"file": "src/components/volunteerFields.js", "name": "statusOptions", "kind": "const", "exported": true, "signature": "statusOptions", "doc": null, "start_line": 12, "end_line": 12}
+{"file": "src/components/volunteerFields.js", "name": "spectrumOptions", "kind": "const", "exported": true, "signature": "spectrumOptions", "doc": null, "start_line": 13, "end_line": 13}
+{"file": "src/components/volunteerFields.js", "name": "CONDUCT_LINKS", "kind": "const", "exported": true, "signature": "CONDUCT_LINKS", "doc": null, "start_line": 15, "end_line": 18}
+{"file": "src/components/volunteerFields.js", "name": "steps", "kind": "const", "exported": true, "signature": "steps", "doc": null, "start_line": 20, "end_line": 38}
+{"file": "src/components/volunteerFields.js", "name": "limits", "kind": "const", "exported": true, "signature": "limits", "doc": null, "start_line": 40, "end_line": 40}
+{"file": "src/components/volunteerFields.js", "name": "normalizeLinkedIn", "kind": "function", "exported": true, "signature": "normalizeLinkedIn(value)", "doc": null, "start_line": 42, "end_line": 46}
+{"file": "src/components/volunteerFields.js", "name": "empty", "kind": "function", "exported": false, "signature": "empty(value)", "doc": null, "start_line": 48, "end_line": 48}
+{"file": "src/components/volunteerFields.js", "name": "stepError", "kind": "function", "exported": true, "signature": "stepError(step, answers)", "doc": null, "start_line": 51, "end_line": 64}
+{"file": "src/components/volunteerLead.js", "name": "LEAD_SOURCE", "kind": "const", "exported": true, "signature": "LEAD_SOURCE", "doc": null, "start_line": 6, "end_line": 6}
+{"file": "src/components/volunteerLead.js", "name": "isFormReady", "kind": "function", "exported": true, "signature": "isFormReady(config)", "doc": null, "start_line": 8, "end_line": 9}
+{"file": "src/components/volunteerLead.js", "name": "volunteerEntries", "kind": "function", "exported": true, "signature": "volunteerEntries(answers, config, { recaptchaResponse, timestamp })", "doc": null, "start_line": 11, "end_line": 41}
+{"file": "src/consent/consent.js", "name": "CONSENT_KEY", "kind": "const", "exported": true, "signature": "CONSENT_KEY", "doc": null, "start_line": 1, "end_line": 1}
+{"file": "src/consent/consent.js", "name": "CONSENT_CHANGE_EVENT", "kind": "const", "exported": true, "signature": "CONSENT_CHANGE_EVENT", "doc": null, "start_line": 2, "end_line": 2}
+{"file": "src/consent/consent.js", "name": "OPEN_CONSENT_EVENT", "kind": "const", "exported": true, "signature": "OPEN_CONSENT_EVENT", "doc": null, "start_line": 3, "end_line": 3}
+{"file": "src/consent/consent.js", "name": "defaultPreferences", "kind": "function", "exported": true, "signature": "defaultPreferences()", "doc": null, "start_line": 12, "end_line": 16}
+{"file": "src/consent/consent.js", "name": "deniedPreferences", "kind": "function", "exported": false, "signature": "deniedPreferences()", "doc": null, "start_line": 18, "end_line": 22}
+{"file": "src/consent/consent.js", "name": "hasGlobalPrivacyControl", "kind": "function", "exported": true, "signature": "hasGlobalPrivacyControl()", "doc": null, "start_line": 24, "end_line": 26}
+{"file": "src/consent/consent.js", "name": "applyGpc", "kind": "function", "exported": false, "signature": "applyGpc(preferences)", "doc": null, "start_line": 28, "end_line": 32}
+{"file": "src/consent/consent.js", "name": "readConsent", "kind": "function", "exported": true, "signature": "readConsent()", "doc": null, "start_line": 34, "end_line": 44}
+{"file": "src/consent/consent.js", "name": "pushDataLayer", "kind": "function", "exported": false, "signature": "pushDataLayer()", "doc": null, "start_line": 49, "end_line": 52}
+{"file": "src/consent/consent.js", "name": "toConsentMode", "kind": "function", "exported": true, "signature": "toConsentMode(preferences)", "doc": null, "start_line": 54, "end_line": 65}
+{"file": "src/consent/consent.js", "name": "loadGoogleTag", "kind": "function", "exported": false, "signature": "loadGoogleTag(preferences)", "doc": null, "start_line": 79, "end_line": 95}
+{"file": "src/consent/consent.js", "name": "applyConsentMode", "kind": "function", "exported": false, "signature": "applyConsentMode(preferences)", "doc": null, "start_line": 97, "end_line": 114}
+{"file": "src/consent/consent.js", "name": "initConsent", "kind": "function", "exported": true, "signature": "initConsent()", "doc": null, "start_line": 116, "end_line": 125}
+{"file": "src/consent/consent.js", "name": "saveConsent", "kind": "function", "exported": true, "signature": "saveConsent(partial)", "doc": null, "start_line": 127, "end_line": 153}
+{"file": "src/consent/consent.js", "name": "subscribeConsent", "kind": "function", "exported": true, "signature": "subscribeConsent(listener)", "doc": null, "start_line": 155, "end_line": 159}
+{"file": "src/consent/consent.js", "name": "openCookieSettings", "kind": "function", "exported": true, "signature": "openCookieSettings()", "doc": null, "start_line": 161, "end_line": 163}
+{"file": "src/giving/employerMatch.js", "name": "normalize", "kind": "function", "exported": true, "signature": "normalize(value)", "doc": null, "start_line": 3, "end_line": 10}
+{"file": "src/giving/employerMatch.js", "name": "names", "kind": "function", "exported": false, "signature": "names(employer)", "doc": null, "start_line": 12, "end_line": 12}
+{"file": "src/giving/employerMatch.js", "name": "searchEmployers", "kind": "function", "exported": true, "signature": "searchEmployers(query, employers, limit)", "doc": "Employers whose name or alias starts with, or contains, the query. Best matches first.", "start_line": 15, "end_line": 28}
+{"file": "src/tracking/donationConversion.js", "name": "DONATION_SEND_TO", "kind": "const", "exported": true, "signature": "DONATION_SEND_TO", "doc": null, "start_line": 6, "end_line": 6}
+{"file": "src/tracking/donationConversion.js", "name": "reportDonation", "kind": "function", "exported": true, "signature": "reportDonation(search)", "doc": null, "start_line": 12, "end_line": 34}
+{"file": "src/tracking/impactStoryClick.js", "name": "recordImpactStoryClick", "kind": "function", "exported": true, "signature": "recordImpactStoryClick({ slug, destination, consent, tag, measurementId })", "doc": null, "start_line": 4, "end_line": 14}
+{"file": "src/tracking/lumaPurchase.js", "name": "WORKSHOP_CONVERSION", "kind": "const", "exported": true, "signature": "WORKSHOP_CONVERSION", "doc": null, "start_line": 2, "end_line": 2}
+{"file": "src/tracking/lumaPurchase.js", "name": "recordLumaPurchase", "kind": "function", "exported": true, "signature": "recordLumaPurchase(message, { frameWindow, consent, gtag, destination, seen })", "doc": null, "start_line": 8, "end_line": 35}
+{"file": "tests/applicantPoolStory.test.js", "name": "read", "kind": "function", "exported": false, "signature": "read(path)", "doc": null, "start_line": 6, "end_line": 6}
+{"file": "tests/impactStories.test.js", "name": "read", "kind": "function", "exported": false, "signature": "read(path)", "doc": null, "start_line": 7, "end_line": 7}
+{"file": "tests/lumaPurchase.test.js", "name": "fixture", "kind": "function", "exported": false, "signature": "fixture()", "doc": null, "start_line": 5, "end_line": 15}

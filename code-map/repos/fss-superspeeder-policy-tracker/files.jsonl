@@ -1,0 +1,25 @@
+{"path": ".gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "index.html", "language": "html", "loc": 21, "role": null, "work": "frontend", "rule": "type:markup", "also": []}
+{"path": "metadata.json", "language": "json", "loc": 6, "role": null, "work": null, "rule": null, "also": []}
+{"path": "package.json", "language": "json", "loc": 36, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "public/assets/aistudio/.gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/fss-logo.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "server.ts", "language": "typescript", "loc": 719, "role": null, "work": "ai", "rule": "import:@google/genai", "also": ["backend"]}
+{"path": "src/App.tsx", "language": "typescript", "loc": 349, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/AiPolicyModal.tsx", "language": "typescript", "loc": 125, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/ArchiveLog.tsx", "language": "typescript", "loc": 207, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/BillDetailModal.tsx", "language": "typescript", "loc": 380, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/BillRepository.tsx", "language": "typescript", "loc": 360, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/DetectionEngine.tsx", "language": "typescript", "loc": 282, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/DistributionEngine.tsx", "language": "typescript", "loc": 401, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/ManualIngestModal.tsx", "language": "typescript", "loc": 245, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/MetricsOverview.tsx", "language": "typescript", "loc": 125, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/Navbar.tsx", "language": "typescript", "loc": 157, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/ReviewQueue.tsx", "language": "typescript", "loc": 398, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/UsMapAnalytics.tsx", "language": "typescript", "loc": 574, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/data/mockData.ts", "language": null, "loc": null, "role": "data", "format": "ts", "work": null, "rule": null, "also": []}
+{"path": "src/index.css", "language": "css", "loc": 77, "role": null, "work": "frontend", "rule": "type:markup", "also": []}
+{"path": "src/main.tsx", "language": "typescript", "loc": 9, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/types.ts", "language": "typescript", "loc": 185, "role": null, "work": "frontend", "rule": "used-by:frontend", "also": []}
+{"path": "tsconfig.json", "language": "json", "loc": 26, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "vite.config.ts", "language": "typescript", "loc": 21, "role": null, "work": "infra", "rule": "import:@tailwindcss/vite", "also": []}

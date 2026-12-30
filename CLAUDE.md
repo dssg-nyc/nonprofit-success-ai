@@ -130,9 +130,23 @@ UI → `model/`/`observability/`/agent `model.ts`, and `lib/` → agents/UI.)*
 - `docs/` — tracked, shared documentation: the PRD (pdf + html), the generated system-design
   record (html), `architect-design.md` (the superseded Architect source spec), the client-journey
   docs (`client-journey-vision.md`, `client-success-journey.md`), `learning-hub-open-questions.md`,
-  `salesforce-lead-fields.md`, `pii-inventory.md` (where personal data goes, and the three known gaps, #99) and `operations.md` (restore drill, proven once on 2026-12-30; the agent alert; pausing the agents; incident steps, #137). Build contracts live in `.claude/specs/`, not here.
+  `salesforce-lead-fields.md`, `code-map-design.md` (the design of the code map of the organization's repositories; Phases 1–3 built, #141), `pii-inventory.md` (where personal data goes, and the three known gaps, #99) and `operations.md` (restore drill, proven once on 2026-12-30; the agent alert; pausing the agents; incident steps, #137). Build contracts live in `.claude/specs/`, not here.
 - `.claude/docs/` — plans, research, archive. **Git-ignored**, so nothing here is visible
   to collaborators; anything that must be shared belongs under `docs/`.
+- `tools/code-map/` and `code-map/` — the code map of the organization's repositories (#141). The tool is
+  Python + uv, outside the node toolchain and outside `gate`; it is not a Vercel function. Phases 1–3 are built:
+  `make code-map` asks GitHub for the repository list, languages and file listing (no
+  author, issue or pull request is read) and writes `code-map/inventory.json` and `code-map/INDEX.md` for all
+  22 repositories, private ones included; then it checks out each active and hackathon repository at the
+  recorded commit, without history, into `~/.cache/code-map/` and writes `code-map/repos/<name>/files.jsonl`,
+  `symbols.jsonl` and `edges.jsonl` (files, functions/classes/types/routes/tables, imports and calls; data
+  files are listed and never opened, secret files are neither listed nor opened, notebook outputs are never read). Each file gets a kind of work (`ai`, `data_prep`, `backend`, `frontend`, `infra`, or `tests`/`docs`, which are left out of the shares; a file whose imports make it two kinds has its lines split) from `tools/code-map/rules/classify.yaml`, and `files.jsonl` names the rule that set it; a wrong label is fixed in that file, not in the output. Status (`active` / `hackathon` / `inactive`) and kind are set by hand
+  in `tools/code-map/repos.yaml`; a repository with no code is marked inactive by rule. `code-map/` is generated:
+  never edit it by hand. The `code-map` CI job runs the tool's tests and `code-map check`, which fails on an
+  email address or key pattern anywhere under `code-map/`, on a repository whose three files are missing or
+  stale, and when the output for four real files differs from the hand-made answers in `tools/code-map/golden/`, and when more than 15% of a repository's lines match no classification rule.
+  This repository's own entry is as of the commit `make code-map` last ran at, so it trails `main`. Profiles
+  (Phase 4) are not built.
 
 ### Tests colocate
 

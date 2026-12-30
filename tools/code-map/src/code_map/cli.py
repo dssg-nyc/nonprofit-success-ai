@@ -1,0 +1,155 @@
+"""`code-map inventory` lists the repositories, `code-map index` maps the code of each active
+and hackathon one (both need GitHub access), and `code-map check` verifies the result offline."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import json
+import shutil
+
+import yaml
+
+from code_map.check import check, indexed
+from code_map.classify import UNCLASSIFIED, UNCLASSIFIED_LIMIT, Classifier
+from code_map.checkout import CheckoutError, checkout
+from code_map.github import GitHub, GitHubError
+from code_map.index import index_repo, write
+from code_map.inventory import build, dumps
+from code_map.render import render
+from code_map.skip import SkipRules
+
+TOOL_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_OUT = TOOL_DIR.parents[1] / "code-map"
+
+
+def _token() -> str | None:
+    """GITHUB_TOKEN or GH_TOKEN, else the signed-in gh CLI's token. Never printed."""
+    for name in ("GITHUB_TOKEN", "GH_TOKEN"):
+        if os.environ.get(name):
+            return os.environ[name]
+    try:
+        proc = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=10, check=False)  # noqa: S603, S607
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return proc.stdout.strip() or None if proc.returncode == 0 else None
+
+
+def _report(problems: list[str]) -> int:
+    for problem in problems:
+        print(f"  - {problem}", file=sys.stderr)
+    return 1 if problems else 0
+
+
+def _inventory(args: argparse.Namespace) -> int:
+    token = _token()
+    if token is None:
+        print("no GitHub token: only public repositories are visible to this run", file=sys.stderr)
+    repos_yaml = yaml.safe_load((TOOL_DIR / "repos.yaml").read_text(encoding="utf-8")) or {}
+    rules = SkipRules.load(TOOL_DIR / "rules" / "skip.yaml")
+    try:
+        inventory, problems = build(GitHub(args.org, token), args.org, repos_yaml, rules)
+    except GitHubError as err:
+        print(f"GitHub: {err}", file=sys.stderr)
+        return 2
+
+    # A run that cannot see a repository named in repos.yaml would silently delete its
+    # entry. Write nothing in that case.
+    if any("not returned by GitHub" in problem for problem in problems):
+        print("nothing written:", file=sys.stderr)
+        return _report(problems)
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    # Phase 2's line shares stay with an entry only while its commit is the one that was indexed.
+    previous_path = args.out / "inventory.json"
+    previous = json.loads(previous_path.read_text(encoding="utf-8"))["repos"] if previous_path.exists() else []
+    kept = {r["name"]: r for r in previous if "languages_code_lines" in r}
+    for repo in inventory["repos"]:
+        old = kept.get(repo["name"])
+        if old and old["indexed_commit"] == repo["indexed_commit"] and indexed(repo):
+            repo["languages_code_lines"] = old["languages_code_lines"]
+            if "work" in old:
+                repo["work"] = old["work"]
+    (args.out / "inventory.json").write_text(dumps(inventory), encoding="utf-8")
+    (args.out / "INDEX.md").write_text(render(inventory), encoding="utf-8")
+    print(f"wrote {len(inventory['repos'])} repositories to {args.out}")
+    if problems:
+        print("written, with problems to fix before merging:", file=sys.stderr)
+    return _report(problems)
+
+
+def _index(args: argparse.Namespace) -> int:
+    inventory_path = args.out / "inventory.json"
+    if not inventory_path.exists():
+        print("no inventory.json: run `code-map inventory` first", file=sys.stderr)
+        return 2
+    inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+    rules = SkipRules.load(TOOL_DIR / "rules" / "skip.yaml")
+    token = _token()
+    repos_dir = args.out / "repos"
+    wanted = {repo["name"] for repo in inventory["repos"] if indexed(repo)}
+
+    # An inactive repository, or one that left the organization, keeps no directory.
+    for stale in sorted(p for p in repos_dir.iterdir() if p.is_dir() and p.name not in wanted) if repos_dir.exists() else []:
+        shutil.rmtree(stale)
+
+    failed, flagged = [], []
+    classifier = Classifier.load(TOOL_DIR / "rules" / "classify.yaml")
+    for repo in inventory["repos"]:
+        if repo["name"] not in wanted:
+            repo.pop("languages_code_lines", None)
+            repo.pop("work", None)
+            continue
+        if args.only and repo["name"] not in args.only:
+            continue
+        try:
+            root = checkout(inventory["organization"], repo["name"], repo["indexed_commit"], args.cache, token)
+        except CheckoutError as err:
+            failed.append(f"{repo['name']}: {err}")
+            continue
+        result = index_repo(root, rules, classifier)
+        write(result, repos_dir / repo["name"])
+        repo["languages_code_lines"] = result.languages_code_lines
+        repo["work"] = result.work
+        if result.work.get(UNCLASSIFIED, 0) > UNCLASSIFIED_LIMIT:
+            flagged.append(f"{repo['name']}: {result.work[UNCLASSIFIED]:.0%} of its lines match no rule in classify.yaml")
+        print(f"{repo['name']}: {len(result.files)} files, {len(result.symbols)} symbols, {len(result.edges)} edges")
+        for note in result.notes:
+            print(f"  note: {note}")
+
+    inventory_path.write_text(dumps(inventory), encoding="utf-8")
+    (args.out / "INDEX.md").write_text(render(inventory), encoding="utf-8")
+    for line in flagged:
+        print(f"  flag: {line}")
+    return _report(failed)
+
+
+def _check(args: argparse.Namespace) -> int:
+    problems = check(args.out, TOOL_DIR / "golden")
+    if not problems:
+        print(f"{args.out}: ok")
+    return _report(problems)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="code-map", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name, func in (("inventory", _inventory), ("index", _index), ("check", _check)):
+        command = sub.add_parser(name)
+        command.add_argument("--out", type=Path, default=DEFAULT_OUT)
+        command.set_defaults(func=func)
+        if name == "inventory":
+            command.add_argument("--org", default="dssg-nyc")
+        if name == "index":
+            command.add_argument("--only", nargs="*", help="index only these repositories")
+            command.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "code-map" / "checkouts")
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

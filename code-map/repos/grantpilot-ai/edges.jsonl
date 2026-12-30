@@ -1,0 +1,974 @@
+{"type": "call", "from_file": "__tests__/integration/api/auth-login.test.ts", "from_symbol": null, "to_file": "__tests__/integration/api/auth-login.test.ts", "to_symbol": "makeRequest", "resolution": "exact"}
+{"type": "call", "from_file": "__tests__/integration/api/auth-login.test.ts", "from_symbol": null, "to_file": "app/api/auth/login/route.ts", "to_symbol": "POST", "resolution": "exact"}
+{"type": "call", "from_file": "__tests__/integration/api/auth-signup.test.ts", "from_symbol": null, "to_file": "__tests__/integration/api/auth-signup.test.ts", "to_symbol": "makeRequest", "resolution": "exact"}
+{"type": "call", "from_file": "__tests__/integration/api/auth-signup.test.ts", "from_symbol": null, "to_file": "app/api/auth/signup/route.ts", "to_symbol": "POST", "resolution": "exact"}
+{"type": "call", "from_file": "__tests__/unit/components/OpportunityCard.test.tsx", "from_symbol": null, "to_file": "components/opportunities/OpportunityCard.tsx", "to_symbol": "OpportunityCard", "resolution": "exact"}
+{"type": "call", "from_file": "__tests__/unit/components/PipelineCard.test.tsx", "from_symbol": null, "to_file": "components/pipeline/PipelineCard.tsx", "to_symbol": "PipelineCard", "resolution": "exact"}
+{"type": "call", "from_file": "__tests__/unit/hooks/usePipeline.test.tsx", "from_symbol": null, "to_file": "__tests__/unit/hooks/usePipeline.test.tsx", "to_symbol": "setup", "resolution": "exact"}
+{"type": "call", "from_file": "__tests__/unit/hooks/usePipeline.test.tsx", "from_symbol": null, "to_file": "hooks/usePipeline.ts", "to_symbol": "useUpdatePipelineStage", "resolution": "exact"}
+{"type": "call", "from_file": "__tests__/unit/hooks/usePipeline.test.tsx", "from_symbol": "setup", "to_file": "__tests__/unit/hooks/usePipeline.test.tsx", "to_symbol": "makeWrapper", "resolution": "exact"}
+{"type": "call", "from_file": "__tests__/unit/lib/matching/score-calculator.test.ts", "from_symbol": null, "to_file": "lib/matching/score-calculator.ts", "to_symbol": "computeCompositeScore", "resolution": "exact"}
+{"type": "call", "from_file": "app/(auth)/login/page.tsx", "from_symbol": "LoginPage", "to_file": "components/auth/LoginForm.tsx", "to_symbol": "LoginForm", "resolution": "exact"}
+{"type": "call", "from_file": "app/(auth)/reset-password/page.tsx", "from_symbol": "ResetPasswordPage", "to_file": "app/(auth)/reset-password/page.tsx", "to_symbol": "ResetPasswordInner", "resolution": "exact"}
+{"type": "call", "from_file": "app/(auth)/signup/page.tsx", "from_symbol": "SignupPage", "to_file": "components/auth/SignupForm.tsx", "to_symbol": "SignupForm", "resolution": "exact"}
+{"type": "call", "from_file": "app/(auth)/verify-email/page.tsx", "from_symbol": "VerifyEmailPage", "to_file": "app/(auth)/verify-email/page.tsx", "to_symbol": "VerifyEmailInner", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/account/delete/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/account/delete/route.ts", "from_symbol": "POST", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/agents/trigger/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/chat/route.ts", "from_symbol": "POST", "to_file": "app/api/assistant/chat/route.ts", "to_symbol": "sseLine", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/chat/route.ts", "from_symbol": "POST", "to_file": "lib/anthropic/agent/run-agent.ts", "to_symbol": "runAgent", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/chat/route.ts", "from_symbol": "POST", "to_file": "lib/anthropic/agent/system-prompt.ts", "to_symbol": "buildAgentSystemPrompt", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/chat/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/chat/route.ts", "from_symbol": "POST", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/conversations/[id]/route.ts", "from_symbol": "DELETE", "to_file": "app/api/assistant/conversations/[id]/route.ts", "to_symbol": "getCaller", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/conversations/[id]/route.ts", "from_symbol": "GET", "to_file": "app/api/assistant/conversations/[id]/route.ts", "to_symbol": "getCaller", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/conversations/[id]/route.ts", "from_symbol": "getCaller", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/conversations/route.ts", "from_symbol": "GET", "to_file": "app/api/assistant/conversations/route.ts", "to_symbol": "getCaller", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/conversations/route.ts", "from_symbol": "POST", "to_file": "app/api/assistant/conversations/route.ts", "to_symbol": "getCaller", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/assistant/conversations/route.ts", "from_symbol": "getCaller", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/auth/callback/route.ts", "from_symbol": "GET", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/auth/login/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/auth/login/route.ts", "from_symbol": "POST", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/auth/signup/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/auth/signup/route.ts", "from_symbol": "POST", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/billing/checkout/route.ts", "from_symbol": "POST", "to_file": "app/api/billing/checkout/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/billing/checkout/route.ts", "from_symbol": "POST", "to_file": "lib/stripe/client.ts", "to_symbol": "isStripeConfigured", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/billing/checkout/route.ts", "from_symbol": "getOrgId", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/billing/portal/route.ts", "from_symbol": "POST", "to_file": "app/api/billing/portal/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/billing/portal/route.ts", "from_symbol": "POST", "to_file": "lib/stripe/client.ts", "to_symbol": "isStripeConfigured", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/billing/portal/route.ts", "from_symbol": "getOrgId", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/billing/usage/route.ts", "from_symbol": "GET", "to_file": "app/api/billing/usage/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/billing/usage/route.ts", "from_symbol": "GET", "to_file": "lib/billing/plans.ts", "to_symbol": "getPlanLimits", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/billing/usage/route.ts", "from_symbol": "getOrgId", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/foundations/route.ts", "from_symbol": "GET", "to_file": "app/api/cron/foundations/route.ts", "to_symbol": "sleep", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/foundations/route.ts", "from_symbol": "GET", "to_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_symbol": "scrapeAllFoundations", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/foundations/route.ts", "from_symbol": "GET", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/reembed/route.ts", "from_symbol": "GET", "to_file": "app/api/cron/reembed/route.ts", "to_symbol": "sleep", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/reembed/route.ts", "from_symbol": "GET", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/route.ts", "from_symbol": "GET", "to_file": "app/api/cron/route.ts", "to_symbol": "generateAISummary", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/route.ts", "from_symbol": "GET", "to_file": "app/api/cron/route.ts", "to_symbol": "parseEligibility", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/route.ts", "from_symbol": "GET", "to_file": "app/api/cron/route.ts", "to_symbol": "sleep", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/route.ts", "from_symbol": "GET", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "fetchGrantDetails", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/route.ts", "from_symbol": "GET", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "fetchGrantsGovOpportunities", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/route.ts", "from_symbol": "GET", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/route.ts", "from_symbol": "GET", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/rss/route.ts", "from_symbol": "GET", "to_file": "app/api/cron/rss/route.ts", "to_symbol": "generateAISummary", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/rss/route.ts", "from_symbol": "GET", "to_file": "app/api/cron/rss/route.ts", "to_symbol": "sleep", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/rss/route.ts", "from_symbol": "GET", "to_file": "lib/data-sources/rss-monitor.ts", "to_symbol": "fetchAllRssFeeds", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/cron/rss/route.ts", "from_symbol": "GET", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/[id]/route.ts", "from_symbol": "PATCH", "to_file": "app/api/matches/[id]/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/[id]/route.ts", "from_symbol": "getOrgId", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/compute/route.ts", "from_symbol": "GET", "to_file": "app/api/matches/compute/route.ts", "to_symbol": "computeMatchesForOrg", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/compute/route.ts", "from_symbol": "POST", "to_file": "app/api/matches/compute/route.ts", "to_symbol": "computeMatchesForOrg", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/compute/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/compute/route.ts", "from_symbol": "POST", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/compute/route.ts", "from_symbol": "computeMatchesForOrg", "to_file": "lib/matching/compute.ts", "to_symbol": "computeMatchRowsForOrg", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/refresh/route.ts", "from_symbol": "POST", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/route.ts", "from_symbol": "GET", "to_file": "lib/billing/plans.ts", "to_symbol": "getPlanLimits", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/route.ts", "from_symbol": "GET", "to_file": "lib/billing/plans.ts", "to_symbol": "isPro", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/matches/route.ts", "from_symbol": "GET", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/opportunities/[id]/route.ts", "from_symbol": "GET", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/opportunities/route.ts", "from_symbol": "GET", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/opportunities/submit/route.ts", "from_symbol": "POST", "to_file": "app/api/opportunities/submit/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/opportunities/submit/route.ts", "from_symbol": "POST", "to_file": "lib/opportunities/import-from-url.ts", "to_symbol": "importOpportunityFromUrl", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/opportunities/submit/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/opportunities/submit/route.ts", "from_symbol": "getOrgId", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/draft/route.ts", "from_symbol": "GET", "to_file": "app/api/pipeline/[id]/draft/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/draft/route.ts", "from_symbol": "POST", "to_file": "app/api/pipeline/[id]/draft/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/draft/route.ts", "from_symbol": "POST", "to_file": "app/api/pipeline/[id]/draft/route.ts", "to_symbol": "startOfCurrentMonthISO", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/draft/route.ts", "from_symbol": "POST", "to_file": "lib/anthropic/draft-generator.ts", "to_symbol": "generateDraftAssistance", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/draft/route.ts", "from_symbol": "POST", "to_file": "lib/billing/plans.ts", "to_symbol": "getPlanLimits", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/draft/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/draft/route.ts", "from_symbol": "getOrgId", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/grant-draft/route.ts", "from_symbol": "GET", "to_file": "app/api/pipeline/[id]/grant-draft/route.ts", "to_symbol": "getCaller", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/grant-draft/route.ts", "from_symbol": "PATCH", "to_file": "app/api/pipeline/[id]/grant-draft/route.ts", "to_symbol": "getCaller", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/grant-draft/route.ts", "from_symbol": "getCaller", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/route.ts", "from_symbol": "DELETE", "to_file": "app/api/pipeline/[id]/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/route.ts", "from_symbol": "PATCH", "to_file": "app/api/pipeline/[id]/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/[id]/route.ts", "from_symbol": "getOrgId", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/route.ts", "from_symbol": "GET", "to_file": "app/api/pipeline/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/route.ts", "from_symbol": "POST", "to_file": "app/api/pipeline/route.ts", "to_symbol": "getOrgId", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/route.ts", "from_symbol": "POST", "to_file": "lib/billing/plans.ts", "to_symbol": "getPlanLimits", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/pipeline/route.ts", "from_symbol": "getOrgId", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/ai-extract/route.ts", "from_symbol": "POST", "to_file": "lib/anthropic/prompts/profile-extraction.ts", "to_symbol": "PROFILE_EXTRACTION_PROMPT", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/ai-extract/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/from-website/route.ts", "from_symbol": "POST", "to_file": "app/api/profile/from-website/route.ts", "to_symbol": "toProfile", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/from-website/route.ts", "from_symbol": "POST", "to_file": "lib/anthropic/prompts/website-profile-extraction.ts", "to_symbol": "websiteProfilePrompt", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/from-website/route.ts", "from_symbol": "POST", "to_file": "lib/firecrawl/client.ts", "to_symbol": "crawlOrgSite", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/from-website/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/route.ts", "from_symbol": "GET", "to_file": "app/api/profile/route.ts", "to_symbol": "computeProfileCompleteness", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/route.ts", "from_symbol": "GET", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/route.ts", "from_symbol": "PATCH", "to_file": "app/api/profile/route.ts", "to_symbol": "buildEmbeddingText", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/route.ts", "from_symbol": "PATCH", "to_file": "app/api/profile/route.ts", "to_symbol": "computeProfileCompleteness", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/route.ts", "from_symbol": "PATCH", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/route.ts", "from_symbol": "PATCH", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/route.ts", "from_symbol": "POST", "to_file": "app/api/profile/route.ts", "to_symbol": "buildEmbeddingText", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/route.ts", "from_symbol": "POST", "to_file": "app/api/profile/route.ts", "to_symbol": "computeProfileCompleteness", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/route.ts", "from_symbol": "POST", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/profile/route.ts", "from_symbol": "POST", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/findings/[id]/import/route.ts", "from_symbol": "POST", "to_file": "lib/opportunities/import-from-url.ts", "to_symbol": "importOpportunityFromUrl", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/findings/[id]/import/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/findings/[id]/import/route.ts", "from_symbol": "POST", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/route.ts", "from_symbol": "POST", "to_file": "app/api/scout/route.ts", "to_symbol": "json", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/route.ts", "from_symbol": "POST", "to_file": "app/api/scout/route.ts", "to_symbol": "parseRequest", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/route.ts", "from_symbol": "POST", "to_file": "app/api/scout/route.ts", "to_symbol": "sseLine", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/route.ts", "from_symbol": "POST", "to_file": "lib/anthropic/scout/run-scout.ts", "to_symbol": "runScout", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/route.ts", "from_symbol": "POST", "to_file": "lib/anthropic/scout/system-prompt.ts", "to_symbol": "buildScoutSystemPrompt", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/route.ts", "from_symbol": "POST", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/runs/[id]/route.ts", "from_symbol": "DELETE", "to_file": "app/api/scout/runs/[id]/route.ts", "to_symbol": "getCaller", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/runs/[id]/route.ts", "from_symbol": "GET", "to_file": "app/api/scout/runs/[id]/route.ts", "to_symbol": "getCaller", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/runs/[id]/route.ts", "from_symbol": "getCaller", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/scout/runs/route.ts", "from_symbol": "GET", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/search/route.ts", "from_symbol": "GET", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/search/route.ts", "from_symbol": "GET", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/search/route.ts", "from_symbol": "GET", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/team/[id]/route.ts", "from_symbol": "DELETE", "to_file": "app/api/team/[id]/route.ts", "to_symbol": "getCallerContext", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/team/[id]/route.ts", "from_symbol": "getCallerContext", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/team/accept/route.ts", "from_symbol": "POST", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/team/route.ts", "from_symbol": "GET", "to_file": "app/api/team/route.ts", "to_symbol": "getCallerContext", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/team/route.ts", "from_symbol": "POST", "to_file": "app/api/team/route.ts", "to_symbol": "getCallerContext", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/team/route.ts", "from_symbol": "POST", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "rateLimitGuard", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/team/route.ts", "from_symbol": "getCallerContext", "to_file": "lib/supabase/server.ts", "to_symbol": "createSupabaseServerClient", "resolution": "exact"}
+{"type": "call", "from_file": "app/api/webhooks/stripe/route.ts", "from_symbol": "POST", "to_file": "app/api/webhooks/stripe/route.ts", "to_symbol": "findOrgIdBySubscription", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/assistant/page.tsx", "from_symbol": "AssistantPage", "to_file": "app/dashboard/assistant/page.tsx", "to_symbol": "AssistantPageInner", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/assistant/page.tsx", "from_symbol": "AssistantPageInner", "to_file": "components/assistant/ChatWindow.tsx", "to_symbol": "ChatWindow", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/assistant/page.tsx", "from_symbol": "AssistantPageInner", "to_file": "components/assistant/ConversationSidebar.tsx", "to_symbol": "ConversationSidebar", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/assistant/page.tsx", "from_symbol": "AssistantPageInner", "to_file": "components/assistant/DraftPanel.tsx", "to_symbol": "DraftPanel", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/assistant/page.tsx", "from_symbol": "AssistantPageInner", "to_file": "hooks/useAssistant.ts", "to_symbol": "useConversations", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/assistant/page.tsx", "from_symbol": "AssistantPageInner", "to_file": "hooks/useAssistant.ts", "to_symbol": "useCreateConversation", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/layout.tsx", "from_symbol": "DashboardLayout", "to_file": "components/dashboard/Sidebar.tsx", "to_symbol": "Sidebar", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/layout.tsx", "from_symbol": "DashboardLayout", "to_file": "components/dashboard/TopBar.tsx", "to_symbol": "TopBar", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchCard", "to_file": "app/dashboard/matches/page.tsx", "to_symbol": "ScoreBreakdown", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchCard", "to_file": "app/dashboard/matches/page.tsx", "to_symbol": "ScoreRing", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchCard", "to_file": "app/dashboard/matches/page.tsx", "to_symbol": "fmt", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchCard", "to_file": "hooks/useMatches.ts", "to_symbol": "useUpdateMatchStatus", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchCard", "to_file": "hooks/usePipeline.ts", "to_symbol": "useAddToPipeline", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchesPage", "to_file": "app/dashboard/matches/page.tsx", "to_symbol": "MatchCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchesPage", "to_file": "app/dashboard/matches/page.tsx", "to_symbol": "StatPill", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchesPage", "to_file": "app/dashboard/matches/page.tsx", "to_symbol": "UpgradeBanner", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchesPage", "to_file": "hooks/useMatches.ts", "to_symbol": "useMatches", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchesPage", "to_file": "hooks/usePipeline.ts", "to_symbol": "usePipeline", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/matches/page.tsx", "from_symbol": "MatchesPage", "to_file": "hooks/useProfile.ts", "to_symbol": "useProfile", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/opportunities/page.tsx", "from_symbol": "OpportunitiesPage", "to_file": "components/opportunities/OpportunityList.tsx", "to_symbol": "OpportunityList", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/page.tsx", "from_symbol": "DashboardHomePage", "to_file": "components/dashboard/RecentMatches.tsx", "to_symbol": "RecentMatches", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/page.tsx", "from_symbol": "DashboardHomePage", "to_file": "components/dashboard/StatsCards.tsx", "to_symbol": "StatsCards", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/pipeline/page.tsx", "from_symbol": "PipelinePage", "to_file": "components/pipeline/PipelineBoard.tsx", "to_symbol": "PipelineBoard", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/profile/edit/page.tsx", "from_symbol": "EditProfilePage", "to_file": "components/onboarding/OnboardingWizard.tsx", "to_symbol": "OnboardingWizard", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/profile/edit/page.tsx", "from_symbol": "EditProfilePage", "to_file": "hooks/useProfile.ts", "to_symbol": "useProfile", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/profile/page.tsx", "from_symbol": "ProfilePage", "to_file": "hooks/useProfile.ts", "to_symbol": "useProfile", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/scout/page.tsx", "from_symbol": "ScoutPage", "to_file": "app/dashboard/scout/page.tsx", "to_symbol": "buildExport", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/scout/page.tsx", "from_symbol": "ScoutPage", "to_file": "components/scout/ActivityFeed.tsx", "to_symbol": "ActivityFeed", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/scout/page.tsx", "from_symbol": "ScoutPage", "to_file": "components/scout/FindingCard.tsx", "to_symbol": "FindingCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/scout/page.tsx", "from_symbol": "ScoutPage", "to_file": "components/scout/RunHistory.tsx", "to_symbol": "RunHistory", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/scout/page.tsx", "from_symbol": "ScoutPage", "to_file": "components/scout/ScoutForm.tsx", "to_symbol": "ScoutForm", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/scout/page.tsx", "from_symbol": "ScoutPage", "to_file": "hooks/useScout.ts", "to_symbol": "useScoutRun", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/scout/page.tsx", "from_symbol": "ScoutPage", "to_file": "hooks/useScout.ts", "to_symbol": "useScoutRuns", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/scout/page.tsx", "from_symbol": "ScoutPage", "to_file": "hooks/useScout.ts", "to_symbol": "useScoutSession", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "BillingCard", "to_file": "app/dashboard/settings/page.tsx", "to_symbol": "UsageBar", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "BillingCard", "to_file": "hooks/useBilling.ts", "to_symbol": "useBillingUsage", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "BillingCard", "to_file": "hooks/useBilling.ts", "to_symbol": "useOpenBillingPortal", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "BillingCard", "to_file": "hooks/useBilling.ts", "to_symbol": "useStartCheckout", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "InviteAcceptBanner", "to_file": "hooks/useTeam.ts", "to_symbol": "useAcceptTeamInvite", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "SettingsPage", "to_file": "app/dashboard/settings/page.tsx", "to_symbol": "BillingCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "SettingsPage", "to_file": "app/dashboard/settings/page.tsx", "to_symbol": "InviteAcceptBanner", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "SettingsPage", "to_file": "app/dashboard/settings/page.tsx", "to_symbol": "TeamCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "SettingsPage", "to_file": "app/dashboard/settings/page.tsx", "to_symbol": "UpgradeBanner", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "SettingsPage", "to_file": "components/settings/DeleteAccountModal.tsx", "to_symbol": "DeleteAccountModal", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "SettingsPage", "to_file": "hooks/useProfile.ts", "to_symbol": "useProfile", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "TeamCard", "to_file": "components/settings/InviteTeamModal.tsx", "to_symbol": "InviteTeamModal", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "TeamCard", "to_file": "hooks/useTeam.ts", "to_symbol": "useRemoveTeamEntry", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/settings/page.tsx", "from_symbol": "TeamCard", "to_file": "hooks/useTeam.ts", "to_symbol": "useTeam", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/trending/page.tsx", "from_symbol": "TrendingPage", "to_file": "components/opportunities/OpportunityCard.tsx", "to_symbol": "OpportunityCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/dashboard/trending/page.tsx", "from_symbol": "TrendingPage", "to_file": "hooks/useOpportunities.ts", "to_symbol": "useOpportunities", "resolution": "exact"}
+{"type": "call", "from_file": "app/layout.tsx", "from_symbol": "RootLayout", "to_file": "components/Providers.tsx", "to_symbol": "Providers", "resolution": "exact"}
+{"type": "call", "from_file": "app/onboarding/page.tsx", "from_symbol": "OnboardingPage", "to_file": "components/onboarding/OnboardingWizard.tsx", "to_symbol": "OnboardingWizard", "resolution": "exact"}
+{"type": "call", "from_file": "app/page.tsx", "from_symbol": "Home", "to_file": "components/landing/Features.tsx", "to_symbol": "Features", "resolution": "exact"}
+{"type": "call", "from_file": "app/page.tsx", "from_symbol": "Home", "to_file": "components/landing/Footer.tsx", "to_symbol": "Footer", "resolution": "exact"}
+{"type": "call", "from_file": "app/page.tsx", "from_symbol": "Home", "to_file": "components/landing/Hero.tsx", "to_symbol": "Hero", "resolution": "exact"}
+{"type": "call", "from_file": "app/page.tsx", "from_symbol": "Home", "to_file": "components/landing/HowItWorks.tsx", "to_symbol": "HowItWorks", "resolution": "exact"}
+{"type": "call", "from_file": "app/page.tsx", "from_symbol": "Home", "to_file": "components/landing/Nav.tsx", "to_symbol": "Nav", "resolution": "exact"}
+{"type": "call", "from_file": "app/page.tsx", "from_symbol": "Home", "to_file": "components/landing/Stats.tsx", "to_symbol": "Stats", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/ChatWindow.tsx", "from_symbol": "ChatWindow", "to_file": "components/assistant/MessageBubble.tsx", "to_symbol": "MessageBubble", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/ChatWindow.tsx", "from_symbol": "ChatWindow", "to_file": "hooks/useAssistant.ts", "to_symbol": "useAssistantChat", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/ConversationSidebar.tsx", "from_symbol": "ConversationSidebar", "to_file": "hooks/useAssistant.ts", "to_symbol": "useConversations", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/ConversationSidebar.tsx", "from_symbol": "ConversationSidebar", "to_file": "hooks/useAssistant.ts", "to_symbol": "useCreateConversation", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/ConversationSidebar.tsx", "from_symbol": "ConversationSidebar", "to_file": "hooks/useAssistant.ts", "to_symbol": "useDeleteConversation", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/DraftPanel.tsx", "from_symbol": "DraftPanel", "to_file": "components/assistant/DraftPanel.tsx", "to_symbol": "SectionEditor", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/DraftPanel.tsx", "from_symbol": "DraftPanel", "to_file": "hooks/useGrantDraft.ts", "to_symbol": "useGrantDraft", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/DraftPanel.tsx", "from_symbol": "SectionEditor", "to_file": "hooks/useGrantDraft.ts", "to_symbol": "useUpdateGrantDraftSection", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/MessageBubble.tsx", "from_symbol": "MessageBubble", "to_file": "components/assistant/SimpleFormattedText.tsx", "to_symbol": "SimpleFormattedText", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/MessageBubble.tsx", "from_symbol": "MessageBubble", "to_file": "components/assistant/ToolActivity.tsx", "to_symbol": "ToolActivity", "resolution": "exact"}
+{"type": "call", "from_file": "components/assistant/SimpleFormattedText.tsx", "from_symbol": "SimpleFormattedText", "to_file": "components/assistant/SimpleFormattedText.tsx", "to_symbol": "renderInline", "resolution": "exact"}
+{"type": "call", "from_file": "components/auth/SignupForm.tsx", "from_symbol": "SignupForm", "to_file": "components/auth/OAuthButtons.tsx", "to_symbol": "OAuthButtons", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/RecentMatches.tsx", "from_symbol": "RecentMatches", "to_file": "components/dashboard/RecentMatches.tsx", "to_symbol": "ScoreRing", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/RecentMatches.tsx", "from_symbol": "RecentMatches", "to_file": "hooks/useMatches.ts", "to_symbol": "useMatches", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/RecentMatches.tsx", "from_symbol": "RecentMatches", "to_file": "hooks/useProfile.ts", "to_symbol": "useProfile", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/Sidebar.tsx", "from_symbol": "Sidebar", "to_file": "components/dashboard/Sidebar.tsx", "to_symbol": "Brand", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/Sidebar.tsx", "from_symbol": "Sidebar", "to_file": "components/dashboard/Sidebar.tsx", "to_symbol": "NavLinks", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/Sidebar.tsx", "from_symbol": "Sidebar", "to_file": "components/dashboard/Sidebar.tsx", "to_symbol": "SyncHint", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/Sidebar.tsx", "from_symbol": "Sidebar", "to_file": "store/useUIStore.ts", "to_symbol": "useUIStore", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/StatsCards.tsx", "from_symbol": "StatsCards", "to_file": "hooks/useMatches.ts", "to_symbol": "useMatches", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/StatsCards.tsx", "from_symbol": "StatsCards", "to_file": "hooks/usePipeline.ts", "to_symbol": "usePipeline", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/TopBar.tsx", "from_symbol": "AccountMenu", "to_file": "lib/supabase/client.ts", "to_symbol": "supabaseBrowser", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/TopBar.tsx", "from_symbol": "DeadlinesMenu", "to_file": "hooks/usePipeline.ts", "to_symbol": "usePipeline", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/TopBar.tsx", "from_symbol": "TopBar", "to_file": "components/dashboard/TopBar.tsx", "to_symbol": "AccountMenu", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/TopBar.tsx", "from_symbol": "TopBar", "to_file": "components/dashboard/TopBar.tsx", "to_symbol": "DeadlinesMenu", "resolution": "exact"}
+{"type": "call", "from_file": "components/dashboard/TopBar.tsx", "from_symbol": "TopBar", "to_file": "store/useUIStore.ts", "to_symbol": "useUIStore", "resolution": "exact"}
+{"type": "call", "from_file": "components/onboarding/OnboardingWizard.tsx", "from_symbol": "OnboardingWizard", "to_file": "components/onboarding/OnboardingWizard.tsx", "to_symbol": "validateStep", "resolution": "exact"}
+{"type": "call", "from_file": "components/onboarding/OnboardingWizard.tsx", "from_symbol": "OnboardingWizard", "to_file": "components/onboarding/WebsiteImport.tsx", "to_symbol": "WebsiteImport", "resolution": "exact"}
+{"type": "call", "from_file": "components/onboarding/OnboardingWizard.tsx", "from_symbol": "OnboardingWizard", "to_file": "components/onboarding/steps/FocusAreasStep.tsx", "to_symbol": "FocusAreasStep", "resolution": "exact"}
+{"type": "call", "from_file": "components/onboarding/OnboardingWizard.tsx", "from_symbol": "OnboardingWizard", "to_file": "components/onboarding/steps/FundingHistoryStep.tsx", "to_symbol": "FundingHistoryStep", "resolution": "exact"}
+{"type": "call", "from_file": "components/onboarding/OnboardingWizard.tsx", "from_symbol": "OnboardingWizard", "to_file": "components/onboarding/steps/MissionStep.tsx", "to_symbol": "MissionStep", "resolution": "exact"}
+{"type": "call", "from_file": "components/onboarding/OnboardingWizard.tsx", "from_symbol": "OnboardingWizard", "to_file": "components/onboarding/steps/OperationalStep.tsx", "to_symbol": "OperationalStep", "resolution": "exact"}
+{"type": "call", "from_file": "components/onboarding/OnboardingWizard.tsx", "from_symbol": "OnboardingWizard", "to_file": "components/onboarding/steps/OrgInfoStep.tsx", "to_symbol": "OrgInfoStep", "resolution": "exact"}
+{"type": "call", "from_file": "components/onboarding/OnboardingWizard.tsx", "from_symbol": "OnboardingWizard", "to_file": "components/onboarding/steps/PreferencesStep.tsx", "to_symbol": "PreferencesStep", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityCard.tsx", "from_symbol": "OpportunityCard", "to_file": "components/opportunities/OpportunityCard.tsx", "to_symbol": "deadlineInfo", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityCard.tsx", "from_symbol": "OpportunityCard", "to_file": "components/opportunities/OpportunityCard.tsx", "to_symbol": "formatAmount", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityCard.tsx", "from_symbol": "OpportunityCard", "to_file": "components/opportunities/OpportunityCard.tsx", "to_symbol": "postedInfo", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityCard.tsx", "from_symbol": "formatAmount", "to_file": "app/dashboard/matches/page.tsx", "to_symbol": "fmt", "resolution": "ambiguous"}
+{"type": "call", "from_file": "components/opportunities/OpportunityCard.tsx", "from_symbol": "formatAmount", "to_file": "components/opportunities/OpportunityDetail.tsx", "to_symbol": "fmt", "resolution": "ambiguous"}
+{"type": "call", "from_file": "components/opportunities/OpportunityDetail.tsx", "from_symbol": "OpportunityDetail", "to_file": "components/opportunities/OpportunityDetail.tsx", "to_symbol": "formatAmount", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityDetail.tsx", "from_symbol": "OpportunityDetail", "to_file": "components/opportunities/OpportunityDetail.tsx", "to_symbol": "formatDeadline", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityDetail.tsx", "from_symbol": "formatAmount", "to_file": "components/opportunities/OpportunityDetail.tsx", "to_symbol": "fmt", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityFilters.tsx", "from_symbol": "OpportunityFilters", "to_file": "components/opportunities/OpportunityFilters.tsx", "to_symbol": "FilterSection", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityList.tsx", "from_symbol": "OpportunityList", "to_file": "components/opportunities/FeedTabs.tsx", "to_symbol": "FeedTabs", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityList.tsx", "from_symbol": "OpportunityList", "to_file": "components/opportunities/OpportunityCard.tsx", "to_symbol": "OpportunityCard", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityList.tsx", "from_symbol": "OpportunityList", "to_file": "components/opportunities/OpportunityDetail.tsx", "to_symbol": "OpportunityDetail", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityList.tsx", "from_symbol": "OpportunityList", "to_file": "components/opportunities/OpportunityFilters.tsx", "to_symbol": "OpportunityFilters", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityList.tsx", "from_symbol": "OpportunityList", "to_file": "components/opportunities/SearchBar.tsx", "to_symbol": "SearchBar", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityList.tsx", "from_symbol": "OpportunityList", "to_file": "hooks/useOpportunities.ts", "to_symbol": "useOpportunities", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityList.tsx", "from_symbol": "OpportunityList", "to_file": "hooks/usePipeline.ts", "to_symbol": "useAddToPipeline", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityList.tsx", "from_symbol": "OpportunityList", "to_file": "hooks/usePipeline.ts", "to_symbol": "usePipeline", "resolution": "exact"}
+{"type": "call", "from_file": "components/opportunities/OpportunityList.tsx", "from_symbol": "OpportunityList", "to_file": "hooks/useSearch.ts", "to_symbol": "useSearch", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/AddGrantModal.tsx", "from_symbol": "AddGrantModal", "to_file": "hooks/useOpportunities.ts", "to_symbol": "useSubmitOpportunity", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/AddGrantModal.tsx", "from_symbol": "AddGrantModal", "to_file": "hooks/usePipeline.ts", "to_symbol": "useAddToPipeline", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineBoard.tsx", "from_symbol": "PipelineBoard", "to_file": "components/pipeline/AddGrantModal.tsx", "to_symbol": "AddGrantModal", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineBoard.tsx", "from_symbol": "PipelineBoard", "to_file": "components/pipeline/PipelineColumn.tsx", "to_symbol": "PipelineColumn", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineBoard.tsx", "from_symbol": "PipelineBoard", "to_file": "components/pipeline/PipelineItemDetailModal.tsx", "to_symbol": "PipelineItemDetailModal", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineBoard.tsx", "from_symbol": "PipelineBoard", "to_file": "hooks/usePipeline.ts", "to_symbol": "useDeletePipelineItem", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineBoard.tsx", "from_symbol": "PipelineBoard", "to_file": "hooks/usePipeline.ts", "to_symbol": "usePipeline", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineBoard.tsx", "from_symbol": "PipelineBoard", "to_file": "hooks/usePipeline.ts", "to_symbol": "useUpdatePipelineStage", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineColumn.tsx", "from_symbol": "PipelineColumn", "to_file": "components/pipeline/PipelineCard.tsx", "to_symbol": "PipelineCard", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineItemDetailModal.tsx", "from_symbol": "PipelineItemDetailModal", "to_file": "components/pipeline/PipelineItemDetailModal.tsx", "to_symbol": "DraftList", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineItemDetailModal.tsx", "from_symbol": "PipelineItemDetailModal", "to_file": "components/pipeline/PipelineItemDetailModal.tsx", "to_symbol": "DraftSection", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineItemDetailModal.tsx", "from_symbol": "PipelineItemDetailModal", "to_file": "hooks/usePipeline.ts", "to_symbol": "useGenerateDraft", "resolution": "exact"}
+{"type": "call", "from_file": "components/pipeline/PipelineItemDetailModal.tsx", "from_symbol": "PipelineItemDetailModal", "to_file": "hooks/usePipeline.ts", "to_symbol": "usePipelineDraft", "resolution": "exact"}
+{"type": "call", "from_file": "components/scout/ActivityFeed.tsx", "from_symbol": "ActivityFeed", "to_file": "components/scout/ActivityFeed.tsx", "to_symbol": "shorten", "resolution": "exact"}
+{"type": "call", "from_file": "components/scout/FindingCard.tsx", "from_symbol": "FindingCard", "to_file": "components/scout/FindingCard.tsx", "to_symbol": "deadlineLabel", "resolution": "exact"}
+{"type": "call", "from_file": "components/scout/FindingCard.tsx", "from_symbol": "FindingCard", "to_file": "components/scout/FindingCard.tsx", "to_symbol": "formatAmount", "resolution": "exact"}
+{"type": "call", "from_file": "components/scout/FindingCard.tsx", "from_symbol": "FindingCard", "to_file": "components/scout/FindingCard.tsx", "to_symbol": "hostOf", "resolution": "exact"}
+{"type": "call", "from_file": "components/scout/FindingCard.tsx", "from_symbol": "FindingCard", "to_file": "components/scout/FindingCard.tsx", "to_symbol": "scoreTone", "resolution": "exact"}
+{"type": "call", "from_file": "components/scout/FindingCard.tsx", "from_symbol": "FindingCard", "to_file": "hooks/useScout.ts", "to_symbol": "useImportFinding", "resolution": "exact"}
+{"type": "call", "from_file": "components/scout/FindingCard.tsx", "from_symbol": "formatAmount", "to_file": "app/dashboard/matches/page.tsx", "to_symbol": "fmt", "resolution": "ambiguous"}
+{"type": "call", "from_file": "components/scout/FindingCard.tsx", "from_symbol": "formatAmount", "to_file": "components/opportunities/OpportunityDetail.tsx", "to_symbol": "fmt", "resolution": "ambiguous"}
+{"type": "call", "from_file": "components/scout/RunHistory.tsx", "from_symbol": "RunHistory", "to_file": "components/scout/RunHistory.tsx", "to_symbol": "when", "resolution": "exact"}
+{"type": "call", "from_file": "components/scout/RunHistory.tsx", "from_symbol": "RunHistory", "to_file": "hooks/useScout.ts", "to_symbol": "useDeleteScoutRun", "resolution": "exact"}
+{"type": "call", "from_file": "components/scout/ScoutForm.tsx", "from_symbol": "ScoutForm", "to_file": "components/scout/ScoutForm.tsx", "to_symbol": "parseMoney", "resolution": "exact"}
+{"type": "call", "from_file": "components/settings/DeleteAccountModal.tsx", "from_symbol": "DeleteAccountDialog", "to_file": "hooks/useProfile.ts", "to_symbol": "useDeleteAccount", "resolution": "exact"}
+{"type": "call", "from_file": "components/settings/DeleteAccountModal.tsx", "from_symbol": "DeleteAccountModal", "to_file": "components/settings/DeleteAccountModal.tsx", "to_symbol": "DeleteAccountDialog", "resolution": "exact"}
+{"type": "call", "from_file": "components/settings/InviteTeamModal.tsx", "from_symbol": "InviteTeamModal", "to_file": "hooks/useTeam.ts", "to_symbol": "useInviteTeammate", "resolution": "exact"}
+{"type": "call", "from_file": "hooks/useAssistant.ts", "from_symbol": "useAssistantChat", "to_file": "hooks/useAssistant.ts", "to_symbol": "throwIfNotOk", "resolution": "exact"}
+{"type": "call", "from_file": "hooks/useAssistant.ts", "from_symbol": "useConversations", "to_file": "hooks/useAssistant.ts", "to_symbol": "throwIfNotOk", "resolution": "exact"}
+{"type": "call", "from_file": "hooks/useAssistant.ts", "from_symbol": "useCreateConversation", "to_file": "hooks/useAssistant.ts", "to_symbol": "throwIfNotOk", "resolution": "exact"}
+{"type": "call", "from_file": "hooks/useAssistant.ts", "from_symbol": "useDeleteConversation", "to_file": "hooks/useAssistant.ts", "to_symbol": "throwIfNotOk", "resolution": "exact"}
+{"type": "call", "from_file": "hooks/useScout.ts", "from_symbol": "useDeleteScoutRun", "to_file": "hooks/useScout.ts", "to_symbol": "throwIfNotOk", "resolution": "exact"}
+{"type": "call", "from_file": "hooks/useScout.ts", "from_symbol": "useImportFinding", "to_file": "hooks/useScout.ts", "to_symbol": "throwIfNotOk", "resolution": "exact"}
+{"type": "call", "from_file": "hooks/useScout.ts", "from_symbol": "useScoutRun", "to_file": "hooks/useScout.ts", "to_symbol": "throwIfNotOk", "resolution": "exact"}
+{"type": "call", "from_file": "hooks/useScout.ts", "from_symbol": "useScoutRuns", "to_file": "hooks/useScout.ts", "to_symbol": "throwIfNotOk", "resolution": "exact"}
+{"type": "call", "from_file": "hooks/useScout.ts", "from_symbol": "useScoutSession", "to_file": "hooks/useScout.ts", "to_symbol": "throwIfNotOk", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/compute-matches.ts", "from_symbol": "computeMatchesForNewOpportunities", "to_file": "lib/matching/compute.ts", "to_symbol": "computeMatchRowsForOrg", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/crawl-foundations.ts", "from_symbol": "crawlFoundations", "to_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_symbol": "scrapeAllFoundations", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/crawl-foundations.ts", "from_symbol": "crawlFoundations", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedTexts", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/monitor-rss.ts", "from_symbol": "monitorRss", "to_file": "inngest/functions/monitor-rss.ts", "to_symbol": "generateAISummary", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/monitor-rss.ts", "from_symbol": "monitorRss", "to_file": "inngest/functions/monitor-rss.ts", "to_symbol": "sleep", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/monitor-rss.ts", "from_symbol": "monitorRss", "to_file": "lib/data-sources/rss-monitor.ts", "to_symbol": "fetchAllRssFeeds", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/monitor-rss.ts", "from_symbol": "monitorRss", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/recompute-org-matches.ts", "from_symbol": "recomputeOrgMatches", "to_file": "lib/matching/compute.ts", "to_symbol": "computeMatchRowsForOrg", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/send-digest-emails.ts", "from_symbol": "sendDigestEmails", "to_file": "emails/DigestEmail.tsx", "to_symbol": "DigestEmail", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/sync-grants-gov.ts", "from_symbol": "syncGrantsGov", "to_file": "inngest/functions/sync-grants-gov.ts", "to_symbol": "enrichWithAI", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/sync-grants-gov.ts", "from_symbol": "syncGrantsGov", "to_file": "inngest/functions/sync-grants-gov.ts", "to_symbol": "mapWithConcurrency", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/sync-grants-gov.ts", "from_symbol": "syncGrantsGov", "to_file": "inngest/functions/sync-grants-gov.ts", "to_symbol": "parseEligibility", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/sync-grants-gov.ts", "from_symbol": "syncGrantsGov", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "fetchGrantDetails", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/sync-grants-gov.ts", "from_symbol": "syncGrantsGov", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "fetchGrantsGovOpportunities", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/sync-grants-gov.ts", "from_symbol": "syncGrantsGov", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedTexts", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/sync-sam-gov.ts", "from_symbol": "syncSamGov", "to_file": "inngest/functions/sync-sam-gov.ts", "to_symbol": "generateAISummary", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/sync-sam-gov.ts", "from_symbol": "syncSamGov", "to_file": "inngest/functions/sync-sam-gov.ts", "to_symbol": "sleep", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/sync-sam-gov.ts", "from_symbol": "syncSamGov", "to_file": "lib/data-sources/sam-gov.ts", "to_symbol": "fetchSamGovOpportunities", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/sync-sam-gov.ts", "from_symbol": "syncSamGov", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "inngest/functions/update-trending-scores.ts", "from_symbol": "updateTrendingScores", "to_file": "inngest/functions/update-trending-scores.ts", "to_symbol": "computeTrendingScore", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/agent/tool-handlers.ts", "from_symbol": "addToPipeline", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_symbol": "str", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/agent/tool-handlers.ts", "from_symbol": "addToPipeline", "to_file": "lib/billing/plans.ts", "to_symbol": "getPlanLimits", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/agent/tool-handlers.ts", "from_symbol": "getDraft", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_symbol": "str", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/agent/tool-handlers.ts", "from_symbol": "getOpportunityDetail", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_symbol": "str", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/agent/tool-handlers.ts", "from_symbol": "importWebOpportunity", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_symbol": "str", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/agent/tool-handlers.ts", "from_symbol": "importWebOpportunity", "to_file": "lib/opportunities/import-from-url.ts", "to_symbol": "importOpportunityFromUrl", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/agent/tool-handlers.ts", "from_symbol": "searchOpportunities", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_symbol": "str", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/agent/tool-handlers.ts", "from_symbol": "searchOpportunities", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/agent/tool-handlers.ts", "from_symbol": "updatePipelineStage", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_symbol": "str", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/agent/tool-handlers.ts", "from_symbol": "writeDraftSection", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_symbol": "str", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/draft-generator.ts", "from_symbol": "generateDraftAssistance", "to_file": "lib/anthropic/draft-generator.ts", "to_symbol": "isValidDraftAssistance", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/draft-generator.ts", "from_symbol": "generateDraftAssistance", "to_file": "lib/anthropic/prompts/draft-assistance.ts", "to_symbol": "DRAFT_ASSISTANCE_PROMPT", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/match-analyzer.ts", "from_symbol": "analyzeMatch", "to_file": "lib/anthropic/match-analyzer.ts", "to_symbol": "normalizeAnalysis", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/match-analyzer.ts", "from_symbol": "analyzeMatch", "to_file": "lib/anthropic/prompts/match-analysis.ts", "to_symbol": "MATCH_ANALYSIS_PROMPT", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/match-analyzer.ts", "from_symbol": "batchAnalyzeMatches", "to_file": "lib/anthropic/match-analyzer.ts", "to_symbol": "analyzeMatch", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/match-analyzer.ts", "from_symbol": "normalizeAnalysis", "to_file": "lib/anthropic/match-analyzer.ts", "to_symbol": "clamp", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/record-finding.ts", "from_symbol": "isoDate", "to_file": "lib/anthropic/scout/record-finding.ts", "to_symbol": "str", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/record-finding.ts", "from_symbol": "recordFinding", "to_file": "lib/anthropic/scout/record-finding.ts", "to_symbol": "isoDate", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/record-finding.ts", "from_symbol": "recordFinding", "to_file": "lib/anthropic/scout/record-finding.ts", "to_symbol": "num", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/record-finding.ts", "from_symbol": "recordFinding", "to_file": "lib/anthropic/scout/record-finding.ts", "to_symbol": "str", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/record-finding.ts", "from_symbol": "recordFinding", "to_file": "lib/anthropic/scout/record-finding.ts", "to_symbol": "strArray", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/record-finding.ts", "from_symbol": "recordFinding", "to_file": "lib/anthropic/scout/record-finding.ts", "to_symbol": "url", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/record-finding.ts", "from_symbol": "url", "to_file": "lib/anthropic/scout/record-finding.ts", "to_symbol": "str", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/run-scout.ts", "from_symbol": "runScout", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_symbol": "searchOpportunities", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/run-scout.ts", "from_symbol": "runScout", "to_file": "lib/anthropic/scout/record-finding.ts", "to_symbol": "recordFinding", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/run-scout.ts", "from_symbol": "runScout", "to_file": "lib/anthropic/scout/run-scout.ts", "to_symbol": "activityForToolStart", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/system-prompt.ts", "from_symbol": "assignmentBlock", "to_file": "lib/anthropic/scout/system-prompt.ts", "to_symbol": "money", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/system-prompt.ts", "from_symbol": "buildScoutSystemPrompt", "to_file": "lib/anthropic/scout/system-prompt.ts", "to_symbol": "assignmentBlock", "resolution": "exact"}
+{"type": "call", "from_file": "lib/anthropic/scout/system-prompt.ts", "from_symbol": "buildScoutSystemPrompt", "to_file": "lib/anthropic/scout/system-prompt.ts", "to_symbol": "orgBlock", "resolution": "exact"}
+{"type": "call", "from_file": "lib/data-sources/grants-gov.ts", "from_symbol": "fetchGrantDetails", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "stripHtml", "resolution": "exact"}
+{"type": "call", "from_file": "lib/data-sources/rss-monitor.ts", "from_symbol": "fetchRssFeed", "to_file": "lib/data-sources/rss-monitor.ts", "to_symbol": "extractItemsViaRegex", "resolution": "exact"}
+{"type": "call", "from_file": "lib/data-sources/rss-monitor.ts", "from_symbol": "fetchRssFeed", "to_file": "lib/data-sources/rss-monitor.ts", "to_symbol": "sanitizeXml", "resolution": "exact"}
+{"type": "call", "from_file": "lib/data-sources/rss-monitor.ts", "from_symbol": "fetchRssFeed", "to_file": "lib/data-sources/rss-monitor.ts", "to_symbol": "stripTags", "resolution": "exact"}
+{"type": "call", "from_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "from_symbol": "scrapeAllFoundations", "to_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_symbol": "scrapeFoundation", "resolution": "exact"}
+{"type": "call", "from_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "from_symbol": "scrapeFoundation", "to_file": "lib/firecrawl/client.ts", "to_symbol": "crawlGrantPage", "resolution": "exact"}
+{"type": "call", "from_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "from_symbol": "scrapeFoundation", "to_file": "lib/firecrawl/scrapers/grant-page-parser.ts", "to_symbol": "extractOpportunitiesFromMarkdown", "resolution": "exact"}
+{"type": "call", "from_file": "lib/matching/compute.ts", "from_symbol": "computeMatchRowsForOrg", "to_file": "lib/anthropic/match-analyzer.ts", "to_symbol": "batchAnalyzeMatches", "resolution": "exact"}
+{"type": "call", "from_file": "lib/matching/compute.ts", "from_symbol": "computeMatchRowsForOrg", "to_file": "lib/matching/score-calculator.ts", "to_symbol": "computeScoreBreakdown", "resolution": "exact"}
+{"type": "call", "from_file": "lib/matching/compute.ts", "from_symbol": "computeMatchRowsForOrg", "to_file": "lib/matching/vector-search.ts", "to_symbol": "vectorSimilaritySearch", "resolution": "exact"}
+{"type": "call", "from_file": "lib/matching/score-calculator.ts", "from_symbol": "computeCompositeScore", "to_file": "lib/matching/score-calculator.ts", "to_symbol": "computeScoreBreakdown", "resolution": "exact"}
+{"type": "call", "from_file": "lib/matching/score-calculator.ts", "from_symbol": "computeScoreBreakdown", "to_file": "lib/matching/eligibility-checker.ts", "to_symbol": "passesGeographicFilter", "resolution": "exact"}
+{"type": "call", "from_file": "lib/matching/score-calculator.ts", "from_symbol": "computeScoreBreakdown", "to_file": "lib/matching/eligibility-checker.ts", "to_symbol": "passesHardEligibility", "resolution": "exact"}
+{"type": "call", "from_file": "lib/matching/score-calculator.ts", "from_symbol": "computeScoreBreakdown", "to_file": "lib/matching/score-calculator.ts", "to_symbol": "computeFocusAreaOverlap", "resolution": "exact"}
+{"type": "call", "from_file": "lib/matching/score-calculator.ts", "from_symbol": "computeScoreBreakdown", "to_file": "lib/matching/score-calculator.ts", "to_symbol": "computeSizeFit", "resolution": "exact"}
+{"type": "call", "from_file": "lib/opportunities/import-from-url.ts", "from_symbol": "importOpportunityFromUrl", "to_file": "lib/billing/plans.ts", "to_symbol": "getPlanLimits", "resolution": "exact"}
+{"type": "call", "from_file": "lib/opportunities/import-from-url.ts", "from_symbol": "importOpportunityFromUrl", "to_file": "lib/firecrawl/client.ts", "to_symbol": "crawlGrantPage", "resolution": "exact"}
+{"type": "call", "from_file": "lib/opportunities/import-from-url.ts", "from_symbol": "importOpportunityFromUrl", "to_file": "lib/firecrawl/scrapers/grant-page-parser.ts", "to_symbol": "extractOpportunitiesFromMarkdown", "resolution": "exact"}
+{"type": "call", "from_file": "lib/opportunities/import-from-url.ts", "from_symbol": "importOpportunityFromUrl", "to_file": "lib/matching/compute.ts", "to_symbol": "computeMatchRowsForOrg", "resolution": "exact"}
+{"type": "call", "from_file": "lib/opportunities/import-from-url.ts", "from_symbol": "importOpportunityFromUrl", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedText", "resolution": "exact"}
+{"type": "call", "from_file": "lib/redis/rate-limiter.ts", "from_symbol": "rateLimitGuard", "to_file": "lib/redis/rate-limiter.ts", "to_symbol": "clientKey", "resolution": "exact"}
+{"type": "call", "from_file": "lib/voyage/embeddings.ts", "from_symbol": "embedChunk", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "sleep", "resolution": "exact"}
+{"type": "call", "from_file": "lib/voyage/embeddings.ts", "from_symbol": "embedText", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedTexts", "resolution": "exact"}
+{"type": "call", "from_file": "lib/voyage/embeddings.ts", "from_symbol": "embedTexts", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedChunk", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/backfill-focus-areas.ts", "from_symbol": null, "to_file": "scripts/backfill-focus-areas.ts", "to_symbol": "main", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/backfill-focus-areas.ts", "from_symbol": "main", "to_file": "scripts/backfill-focus-areas.ts", "to_symbol": "log", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/backfill-focus-areas.ts", "from_symbol": "main", "to_file": "scripts/backfill-focus-areas.ts", "to_symbol": "mapWithConcurrency", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/e2e-pipeline.ts", "from_symbol": null, "to_file": "scripts/e2e-pipeline.ts", "to_symbol": "main", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/e2e-pipeline.ts", "from_symbol": "main", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "fetchGrantDetails", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/e2e-pipeline.ts", "from_symbol": "main", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "fetchGrantsGovOpportunities", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/e2e-pipeline.ts", "from_symbol": "main", "to_file": "lib/matching/compute.ts", "to_symbol": "computeMatchRowsForOrg", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/e2e-pipeline.ts", "from_symbol": "main", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedTexts", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/e2e-pipeline.ts", "from_symbol": "main", "to_file": "scripts/e2e-pipeline.ts", "to_symbol": "log", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/e2e-pipeline.ts", "from_symbol": "main", "to_file": "scripts/e2e-pipeline.ts", "to_symbol": "parseElig", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/ingest-foundations.ts", "from_symbol": null, "to_file": "scripts/ingest-foundations.ts", "to_symbol": "main", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/ingest-foundations.ts", "from_symbol": "main", "to_file": "lib/anthropic/match-analyzer.ts", "to_symbol": "batchAnalyzeMatches", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/ingest-foundations.ts", "from_symbol": "main", "to_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_symbol": "scrapeFoundation", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/ingest-foundations.ts", "from_symbol": "main", "to_file": "lib/matching/score-calculator.ts", "to_symbol": "computeCompositeScore", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/ingest-foundations.ts", "from_symbol": "main", "to_file": "lib/matching/vector-search.ts", "to_symbol": "vectorSimilaritySearch", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/ingest-foundations.ts", "from_symbol": "main", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedTexts", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/ingest-foundations.ts", "from_symbol": "main", "to_file": "scripts/ingest-foundations.ts", "to_symbol": "log", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/match-org.ts", "from_symbol": null, "to_file": "scripts/match-org.ts", "to_symbol": "main", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/match-org.ts", "from_symbol": "main", "to_file": "lib/matching/compute.ts", "to_symbol": "computeMatchRowsForOrg", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/match-org.ts", "from_symbol": "main", "to_file": "scripts/match-org.ts", "to_symbol": "log", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/scout-run.ts", "from_symbol": null, "to_file": "scripts/scout-run.ts", "to_symbol": "main", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/scout-run.ts", "from_symbol": "main", "to_file": "lib/anthropic/scout/run-scout.ts", "to_symbol": "runScout", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/scout-run.ts", "from_symbol": "main", "to_file": "lib/anthropic/scout/system-prompt.ts", "to_symbol": "buildScoutSystemPrompt", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/scout-verify.ts", "from_symbol": null, "to_file": "scripts/scout-verify.ts", "to_symbol": "main", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/scout-verify.ts", "from_symbol": "main", "to_file": "lib/anthropic/scout/record-finding.ts", "to_symbol": "recordFinding", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/scout-verify.ts", "from_symbol": "main", "to_file": "scripts/scout-verify.ts", "to_symbol": "check", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-all.ts", "from_symbol": null, "to_file": "scripts/sync-all.ts", "to_symbol": "main", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-all.ts", "from_symbol": "main", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "fetchGrantDetails", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-all.ts", "from_symbol": "main", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "fetchGrantsGovOpportunities", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-all.ts", "from_symbol": "main", "to_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_symbol": "scrapeAllFoundations", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-all.ts", "from_symbol": "main", "to_file": "lib/matching/compute.ts", "to_symbol": "computeMatchRowsForOrg", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-all.ts", "from_symbol": "main", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedTexts", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-all.ts", "from_symbol": "main", "to_file": "scripts/sync-all.ts", "to_symbol": "log", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-all.ts", "from_symbol": "main", "to_file": "scripts/sync-all.ts", "to_symbol": "parseElig", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-all.ts", "from_symbol": "main", "to_file": "scripts/sync-all.ts", "to_symbol": "toISO", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-grants-latest.ts", "from_symbol": null, "to_file": "scripts/sync-grants-latest.ts", "to_symbol": "main", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-grants-latest.ts", "from_symbol": "main", "to_file": "lib/anthropic/match-analyzer.ts", "to_symbol": "batchAnalyzeMatches", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-grants-latest.ts", "from_symbol": "main", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "fetchGrantDetails", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-grants-latest.ts", "from_symbol": "main", "to_file": "lib/data-sources/grants-gov.ts", "to_symbol": "fetchGrantsGovOpportunities", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-grants-latest.ts", "from_symbol": "main", "to_file": "lib/matching/score-calculator.ts", "to_symbol": "computeCompositeScore", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-grants-latest.ts", "from_symbol": "main", "to_file": "lib/matching/vector-search.ts", "to_symbol": "vectorSimilaritySearch", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-grants-latest.ts", "from_symbol": "main", "to_file": "lib/voyage/embeddings.ts", "to_symbol": "embedTexts", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-grants-latest.ts", "from_symbol": "main", "to_file": "scripts/sync-grants-latest.ts", "to_symbol": "log", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-grants-latest.ts", "from_symbol": "main", "to_file": "scripts/sync-grants-latest.ts", "to_symbol": "parseElig", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/sync-grants-latest.ts", "from_symbol": "main", "to_file": "scripts/sync-grants-latest.ts", "to_symbol": "toISO", "resolution": "exact"}
+{"type": "import", "from_file": "__tests__/e2e/auth.spec.ts", "to_file": null, "to_package": "@playwright/test"}
+{"type": "import", "from_file": "__tests__/integration/api/auth-login.test.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "__tests__/integration/api/auth-login.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "__tests__/integration/api/auth-login.test.ts", "to_file": "app/api/auth/login/route.ts", "to_package": null}
+{"type": "import", "from_file": "__tests__/integration/api/auth-signup.test.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "__tests__/integration/api/auth-signup.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "__tests__/integration/api/auth-signup.test.ts", "to_file": "app/api/auth/signup/route.ts", "to_package": null}
+{"type": "import", "from_file": "__tests__/integration/api/profile.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "__tests__/integration/jobs/compute-matches.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "__tests__/unit/components/OpportunityCard.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "__tests__/unit/components/OpportunityCard.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "__tests__/unit/components/OpportunityCard.test.tsx", "to_file": "components/opportunities/OpportunityCard.tsx", "to_package": null}
+{"type": "import", "from_file": "__tests__/unit/components/PipelineCard.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "__tests__/unit/components/PipelineCard.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "__tests__/unit/components/PipelineCard.test.tsx", "to_file": "components/pipeline/PipelineCard.tsx", "to_package": null}
+{"type": "import", "from_file": "__tests__/unit/hooks/usePipeline.test.tsx", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "__tests__/unit/hooks/usePipeline.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "__tests__/unit/hooks/usePipeline.test.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "__tests__/unit/hooks/usePipeline.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "__tests__/unit/hooks/usePipeline.test.tsx", "to_file": "hooks/usePipeline.ts", "to_package": null}
+{"type": "import", "from_file": "__tests__/unit/hooks/usePipeline.test.tsx", "to_file": "types/pipeline.ts", "to_package": null}
+{"type": "import", "from_file": "__tests__/unit/lib/matching/score-calculator.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "__tests__/unit/lib/matching/score-calculator.test.ts", "to_file": "lib/matching/score-calculator.ts", "to_package": null}
+{"type": "import", "from_file": "__tests__/unit/lib/utils/taxonomy.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "__tests__/unit/lib/utils/taxonomy.test.ts", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "app/(auth)/login/page.tsx", "to_file": "components/auth/LoginForm.tsx", "to_package": null}
+{"type": "import", "from_file": "app/(auth)/reset-password/page.tsx", "to_file": null, "to_package": "@supabase/ssr"}
+{"type": "import", "from_file": "app/(auth)/reset-password/page.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/(auth)/reset-password/page.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/(auth)/signup/page.tsx", "to_file": "components/auth/SignupForm.tsx", "to_package": null}
+{"type": "import", "from_file": "app/(auth)/verify-email/page.tsx", "to_file": null, "to_package": "@supabase/ssr"}
+{"type": "import", "from_file": "app/(auth)/verify-email/page.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "app/(auth)/verify-email/page.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/(auth)/verify-email/page.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/api/account/delete/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/account/delete/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/account/delete/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/account/delete/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/agents/trigger/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/agents/trigger/route.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/agents/trigger/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/assistant/chat/route.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "app/api/assistant/chat/route.ts", "to_file": "lib/anthropic/agent/run-agent.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/assistant/chat/route.ts", "to_file": "lib/anthropic/agent/system-prompt.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/assistant/chat/route.ts", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/assistant/chat/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/assistant/chat/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/assistant/chat/route.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/assistant/conversations/[id]/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/assistant/conversations/[id]/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/assistant/conversations/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/assistant/conversations/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/auth/callback/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/auth/callback/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/auth/login/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/auth/login/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/auth/login/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/auth/signup/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/auth/signup/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/auth/signup/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/billing/checkout/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/billing/checkout/route.ts", "to_file": "lib/stripe/client.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/billing/checkout/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/billing/checkout/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/billing/portal/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/billing/portal/route.ts", "to_file": "lib/stripe/client.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/billing/portal/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/billing/portal/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/billing/usage/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/billing/usage/route.ts", "to_file": "lib/billing/plans.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/billing/usage/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/billing/usage/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/foundations/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/cron/foundations/route.ts", "to_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/foundations/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/foundations/route.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/reembed/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/cron/reembed/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/reembed/route.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/route.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "app/api/cron/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/cron/route.ts", "to_file": "lib/data-sources/grants-gov.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/route.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/rss/route.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "app/api/cron/rss/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/cron/rss/route.ts", "to_file": "lib/data-sources/rss-monitor.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/rss/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/cron/rss/route.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/matches/[id]/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/matches/[id]/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/matches/compute/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/matches/compute/route.ts", "to_file": "lib/matching/compute.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/matches/compute/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/matches/compute/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/matches/compute/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/matches/compute/route.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/matches/refresh/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/matches/refresh/route.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/matches/refresh/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/matches/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/matches/route.ts", "to_file": "lib/billing/plans.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/matches/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/opportunities/[id]/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/opportunities/[id]/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/opportunities/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/opportunities/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/opportunities/submit/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/opportunities/submit/route.ts", "to_file": "lib/opportunities/import-from-url.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/opportunities/submit/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/opportunities/submit/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/opportunities/submit/route.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/draft/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/pipeline/[id]/draft/route.ts", "to_file": "lib/anthropic/draft-generator.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/draft/route.ts", "to_file": "lib/billing/plans.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/draft/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/draft/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/draft/route.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/draft/route.ts", "to_file": "types/pipeline.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/draft/route.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/grant-draft/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/pipeline/[id]/grant-draft/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/grant-draft/route.ts", "to_file": "lib/utils/grant-sections.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/pipeline/[id]/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/[id]/route.ts", "to_file": "lib/utils/validators.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/pipeline/route.ts", "to_file": "lib/billing/plans.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/pipeline/route.ts", "to_file": "lib/utils/validators.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/ai-extract/route.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "app/api/profile/ai-extract/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/profile/ai-extract/route.ts", "to_file": "lib/anthropic/prompts/profile-extraction.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/ai-extract/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/from-website/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/profile/from-website/route.ts", "to_file": "lib/anthropic/client.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/from-website/route.ts", "to_file": "lib/anthropic/prompts/website-profile-extraction.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/from-website/route.ts", "to_file": "lib/firecrawl/client.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/from-website/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/from-website/route.ts", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/from-website/route.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/profile/route.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/route.ts", "to_file": "lib/utils/validators.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/profile/route.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/findings/[id]/import/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/scout/findings/[id]/import/route.ts", "to_file": "lib/opportunities/import-from-url.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/findings/[id]/import/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/findings/[id]/import/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/findings/[id]/import/route.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/route.ts", "to_file": "lib/anthropic/scout/run-scout.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/route.ts", "to_file": "lib/anthropic/scout/system-prompt.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/route.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/route.ts", "to_file": "types/scout.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/runs/[id]/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/scout/runs/[id]/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/scout/runs/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/scout/runs/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/search/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/search/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/search/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/search/route.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/team/[id]/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/team/[id]/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/team/[id]/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/team/accept/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/team/accept/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/team/accept/route.ts", "to_file": "lib/utils/validators.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/team/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/team/route.ts", "to_file": null, "to_package": "resend"}
+{"type": "import", "from_file": "app/api/team/route.ts", "to_file": "lib/redis/rate-limiter.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/team/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/team/route.ts", "to_file": "lib/supabase/server.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/team/route.ts", "to_file": "lib/utils/validators.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/inngest/route.ts", "to_file": null, "to_package": "inngest"}
+{"type": "import", "from_file": "app/api/webhooks/inngest/route.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/inngest/route.ts", "to_file": "inngest/functions/compute-matches.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/inngest/route.ts", "to_file": "inngest/functions/crawl-foundations.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/inngest/route.ts", "to_file": "inngest/functions/monitor-rss.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/inngest/route.ts", "to_file": "inngest/functions/recompute-org-matches.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/inngest/route.ts", "to_file": "inngest/functions/send-digest-emails.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/inngest/route.ts", "to_file": "inngest/functions/sync-grants-gov.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/inngest/route.ts", "to_file": "inngest/functions/sync-sam-gov.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/inngest/route.ts", "to_file": "inngest/functions/update-trending-scores.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/stripe/route.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/api/webhooks/stripe/route.ts", "to_file": null, "to_package": "stripe"}
+{"type": "import", "from_file": "app/api/webhooks/stripe/route.ts", "to_file": "lib/stripe/client.ts", "to_package": null}
+{"type": "import", "from_file": "app/api/webhooks/stripe/route.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/assistant/page.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "app/dashboard/assistant/page.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/dashboard/assistant/page.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/dashboard/assistant/page.tsx", "to_file": "components/assistant/ChatWindow.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/assistant/page.tsx", "to_file": "components/assistant/ConversationSidebar.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/assistant/page.tsx", "to_file": "components/assistant/DraftPanel.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/assistant/page.tsx", "to_file": "hooks/useAssistant.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/layout.tsx", "to_file": "components/dashboard/Sidebar.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/layout.tsx", "to_file": "components/dashboard/TopBar.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/matches/page.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "app/dashboard/matches/page.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/dashboard/matches/page.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/dashboard/matches/page.tsx", "to_file": "hooks/useMatches.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/matches/page.tsx", "to_file": "hooks/usePipeline.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/matches/page.tsx", "to_file": "hooks/useProfile.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/opportunities/page.tsx", "to_file": "components/opportunities/OpportunityList.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/page.tsx", "to_file": "components/dashboard/RecentMatches.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/page.tsx", "to_file": "components/dashboard/StatsCards.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/pipeline/page.tsx", "to_file": "components/pipeline/PipelineBoard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/profile/edit/page.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "app/dashboard/profile/edit/page.tsx", "to_file": "components/onboarding/OnboardingWizard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/profile/edit/page.tsx", "to_file": "hooks/useProfile.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/profile/edit/page.tsx", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/profile/page.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/dashboard/profile/page.tsx", "to_file": "hooks/useProfile.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/scout/page.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "app/dashboard/scout/page.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/dashboard/scout/page.tsx", "to_file": "components/scout/ActivityFeed.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/scout/page.tsx", "to_file": "components/scout/FindingCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/scout/page.tsx", "to_file": "components/scout/RunHistory.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/scout/page.tsx", "to_file": "components/scout/ScoutForm.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/scout/page.tsx", "to_file": "hooks/useScout.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/scout/page.tsx", "to_file": "types/scout.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/settings/page.tsx", "to_file": null, "to_package": "@supabase/ssr"}
+{"type": "import", "from_file": "app/dashboard/settings/page.tsx", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "app/dashboard/settings/page.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "app/dashboard/settings/page.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/dashboard/settings/page.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/dashboard/settings/page.tsx", "to_file": "components/settings/DeleteAccountModal.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/settings/page.tsx", "to_file": "components/settings/InviteTeamModal.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/settings/page.tsx", "to_file": "hooks/useBilling.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/settings/page.tsx", "to_file": "hooks/useProfile.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/settings/page.tsx", "to_file": "hooks/useTeam.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/trending/page.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "app/dashboard/trending/page.tsx", "to_file": "components/opportunities/OpportunityCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/trending/page.tsx", "to_file": "hooks/useOpportunities.ts", "to_package": null}
+{"type": "import", "from_file": "app/dashboard/trending/page.tsx", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "app/error.tsx", "to_file": null, "to_package": "@sentry/nextjs"}
+{"type": "import", "from_file": "app/error.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/layout.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "app/layout.tsx", "to_file": "app/globals.css", "to_package": null}
+{"type": "import", "from_file": "app/layout.tsx", "to_file": "components/Providers.tsx", "to_package": null}
+{"type": "import", "from_file": "app/onboarding/page.tsx", "to_file": "components/onboarding/OnboardingWizard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/page.tsx", "to_file": "components/landing/Features.tsx", "to_package": null}
+{"type": "import", "from_file": "app/page.tsx", "to_file": "components/landing/Footer.tsx", "to_package": null}
+{"type": "import", "from_file": "app/page.tsx", "to_file": "components/landing/Hero.tsx", "to_package": null}
+{"type": "import", "from_file": "app/page.tsx", "to_file": "components/landing/HowItWorks.tsx", "to_package": null}
+{"type": "import", "from_file": "app/page.tsx", "to_file": "components/landing/Nav.tsx", "to_package": null}
+{"type": "import", "from_file": "app/page.tsx", "to_file": "components/landing/Stats.tsx", "to_package": null}
+{"type": "import", "from_file": "components/Providers.tsx", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "components/Providers.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/assistant/ChatWindow.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/assistant/ChatWindow.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/assistant/ChatWindow.tsx", "to_file": "components/assistant/MessageBubble.tsx", "to_package": null}
+{"type": "import", "from_file": "components/assistant/ChatWindow.tsx", "to_file": "hooks/useAssistant.ts", "to_package": null}
+{"type": "import", "from_file": "components/assistant/ConversationSidebar.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/assistant/ConversationSidebar.tsx", "to_file": "hooks/useAssistant.ts", "to_package": null}
+{"type": "import", "from_file": "components/assistant/DraftPanel.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/assistant/DraftPanel.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/assistant/DraftPanel.tsx", "to_file": "hooks/useGrantDraft.ts", "to_package": null}
+{"type": "import", "from_file": "components/assistant/DraftPanel.tsx", "to_file": "lib/utils/grant-sections.ts", "to_package": null}
+{"type": "import", "from_file": "components/assistant/MessageBubble.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/assistant/MessageBubble.tsx", "to_file": "components/assistant/SimpleFormattedText.tsx", "to_package": null}
+{"type": "import", "from_file": "components/assistant/MessageBubble.tsx", "to_file": "components/assistant/ToolActivity.tsx", "to_package": null}
+{"type": "import", "from_file": "components/assistant/MessageBubble.tsx", "to_file": "hooks/useAssistant.ts", "to_package": null}
+{"type": "import", "from_file": "components/assistant/ToolActivity.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/assistant/ToolActivity.tsx", "to_file": "hooks/useAssistant.ts", "to_package": null}
+{"type": "import", "from_file": "components/assistant/ToolActivity.tsx", "to_file": "lib/utils/grant-sections.ts", "to_package": null}
+{"type": "import", "from_file": "components/auth/LoginForm.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/auth/LoginForm.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/auth/OAuthButtons.tsx", "to_file": null, "to_package": "@supabase/ssr"}
+{"type": "import", "from_file": "components/auth/SignupForm.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/auth/SignupForm.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/auth/SignupForm.tsx", "to_file": "components/auth/OAuthButtons.tsx", "to_package": null}
+{"type": "import", "from_file": "components/dashboard/RecentMatches.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/dashboard/RecentMatches.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/dashboard/RecentMatches.tsx", "to_file": "hooks/useMatches.ts", "to_package": null}
+{"type": "import", "from_file": "components/dashboard/RecentMatches.tsx", "to_file": "hooks/useProfile.ts", "to_package": null}
+{"type": "import", "from_file": "components/dashboard/Sidebar.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/dashboard/Sidebar.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/dashboard/Sidebar.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/dashboard/Sidebar.tsx", "to_file": "store/useUIStore.ts", "to_package": null}
+{"type": "import", "from_file": "components/dashboard/StatsCards.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/dashboard/StatsCards.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/dashboard/StatsCards.tsx", "to_file": "hooks/useMatches.ts", "to_package": null}
+{"type": "import", "from_file": "components/dashboard/StatsCards.tsx", "to_file": "hooks/usePipeline.ts", "to_package": null}
+{"type": "import", "from_file": "components/dashboard/TopBar.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/dashboard/TopBar.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/dashboard/TopBar.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/dashboard/TopBar.tsx", "to_file": "hooks/usePipeline.ts", "to_package": null}
+{"type": "import", "from_file": "components/dashboard/TopBar.tsx", "to_file": "lib/supabase/client.ts", "to_package": null}
+{"type": "import", "from_file": "components/dashboard/TopBar.tsx", "to_file": "store/useUIStore.ts", "to_package": null}
+{"type": "import", "from_file": "components/landing/Features.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/landing/Footer.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/landing/Footer.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/landing/Hero.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/landing/HowItWorks.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/landing/Nav.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/landing/Nav.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/landing/Stats.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": "components/onboarding/WebsiteImport.tsx", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": "components/onboarding/steps/FocusAreasStep.tsx", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": "components/onboarding/steps/FundingHistoryStep.tsx", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": "components/onboarding/steps/MissionStep.tsx", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": "components/onboarding/steps/OperationalStep.tsx", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": "components/onboarding/steps/OrgInfoStep.tsx", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": "components/onboarding/steps/PreferencesStep.tsx", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/OnboardingWizard.tsx", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/WebsiteImport.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/onboarding/WebsiteImport.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/onboarding/WebsiteImport.tsx", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/steps/FocusAreasStep.tsx", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/steps/FocusAreasStep.tsx", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/steps/FundingHistoryStep.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/onboarding/steps/FundingHistoryStep.tsx", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/steps/MissionStep.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/onboarding/steps/MissionStep.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/onboarding/steps/MissionStep.tsx", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/steps/OperationalStep.tsx", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/steps/OrgInfoStep.tsx", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "components/onboarding/steps/PreferencesStep.tsx", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/FeedTabs.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/opportunities/OpportunityCard.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/opportunities/OpportunityCard.tsx", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityDetail.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/opportunities/OpportunityDetail.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/opportunities/OpportunityDetail.tsx", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityFilters.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/opportunities/OpportunityFilters.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/opportunities/OpportunityFilters.tsx", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityList.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/opportunities/OpportunityList.tsx", "to_file": "components/opportunities/FeedTabs.tsx", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityList.tsx", "to_file": "components/opportunities/OpportunityCard.tsx", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityList.tsx", "to_file": "components/opportunities/OpportunityDetail.tsx", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityList.tsx", "to_file": "components/opportunities/OpportunityFilters.tsx", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityList.tsx", "to_file": "components/opportunities/SearchBar.tsx", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityList.tsx", "to_file": "hooks/useOpportunities.ts", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityList.tsx", "to_file": "hooks/usePipeline.ts", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityList.tsx", "to_file": "hooks/useSearch.ts", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/OpportunityList.tsx", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "components/opportunities/SearchBar.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/opportunities/SearchBar.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/pipeline/AddGrantModal.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/pipeline/AddGrantModal.tsx", "to_file": "hooks/useOpportunities.ts", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/AddGrantModal.tsx", "to_file": "hooks/usePipeline.ts", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/AddGrantModal.tsx", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/PipelineBoard.tsx", "to_file": null, "to_package": "@hello-pangea/dnd"}
+{"type": "import", "from_file": "components/pipeline/PipelineBoard.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/pipeline/PipelineBoard.tsx", "to_file": "components/pipeline/AddGrantModal.tsx", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/PipelineBoard.tsx", "to_file": "components/pipeline/PipelineColumn.tsx", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/PipelineBoard.tsx", "to_file": "components/pipeline/PipelineItemDetailModal.tsx", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/PipelineBoard.tsx", "to_file": "hooks/usePipeline.ts", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/PipelineBoard.tsx", "to_file": "types/pipeline.ts", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/PipelineCard.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/pipeline/PipelineColumn.tsx", "to_file": null, "to_package": "@hello-pangea/dnd"}
+{"type": "import", "from_file": "components/pipeline/PipelineColumn.tsx", "to_file": "components/pipeline/PipelineCard.tsx", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/PipelineColumn.tsx", "to_file": "types/pipeline.ts", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/PipelineItemDetailModal.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/pipeline/PipelineItemDetailModal.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/pipeline/PipelineItemDetailModal.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/pipeline/PipelineItemDetailModal.tsx", "to_file": "hooks/usePipeline.ts", "to_package": null}
+{"type": "import", "from_file": "components/pipeline/PipelineItemDetailModal.tsx", "to_file": "types/pipeline.ts", "to_package": null}
+{"type": "import", "from_file": "components/scout/ActivityFeed.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/scout/ActivityFeed.tsx", "to_file": "hooks/useScout.ts", "to_package": null}
+{"type": "import", "from_file": "components/scout/FindingCard.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/scout/FindingCard.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/scout/FindingCard.tsx", "to_file": "hooks/useScout.ts", "to_package": null}
+{"type": "import", "from_file": "components/scout/FindingCard.tsx", "to_file": "types/scout.ts", "to_package": null}
+{"type": "import", "from_file": "components/scout/RunHistory.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/scout/RunHistory.tsx", "to_file": "hooks/useScout.ts", "to_package": null}
+{"type": "import", "from_file": "components/scout/RunHistory.tsx", "to_file": "types/scout.ts", "to_package": null}
+{"type": "import", "from_file": "components/scout/ScoutForm.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/scout/ScoutForm.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/scout/ScoutForm.tsx", "to_file": "types/scout.ts", "to_package": null}
+{"type": "import", "from_file": "components/settings/DeleteAccountModal.tsx", "to_file": null, "to_package": "@supabase/ssr"}
+{"type": "import", "from_file": "components/settings/DeleteAccountModal.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/settings/DeleteAccountModal.tsx", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "components/settings/DeleteAccountModal.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/settings/DeleteAccountModal.tsx", "to_file": "hooks/useProfile.ts", "to_package": null}
+{"type": "import", "from_file": "components/settings/InviteTeamModal.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "components/settings/InviteTeamModal.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "components/settings/InviteTeamModal.tsx", "to_file": "hooks/useTeam.ts", "to_package": null}
+{"type": "import", "from_file": "emails/AlertEmail.tsx", "to_file": null, "to_package": "@react-email/components"}
+{"type": "import", "from_file": "emails/DigestEmail.tsx", "to_file": null, "to_package": "@react-email/components"}
+{"type": "import", "from_file": "emails/WelcomeEmail.tsx", "to_file": null, "to_package": "@react-email/components"}
+{"type": "import", "from_file": "eslint.config.mjs", "to_file": null, "to_package": "eslint"}
+{"type": "import", "from_file": "eslint.config.mjs", "to_file": null, "to_package": "eslint-config-next"}
+{"type": "import", "from_file": "hooks/useAssistant.ts", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "hooks/useAssistant.ts", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "hooks/useBilling.ts", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "hooks/useGrantDraft.ts", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "hooks/useGrantDraft.ts", "to_file": "lib/utils/grant-sections.ts", "to_package": null}
+{"type": "import", "from_file": "hooks/useMatches.ts", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "hooks/useOpportunities.ts", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "hooks/useOpportunities.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "hooks/usePipeline.ts", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "hooks/usePipeline.ts", "to_file": "types/pipeline.ts", "to_package": null}
+{"type": "import", "from_file": "hooks/useProfile.ts", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "hooks/useScout.ts", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "hooks/useScout.ts", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "hooks/useScout.ts", "to_file": "types/scout.ts", "to_package": null}
+{"type": "import", "from_file": "hooks/useSearch.ts", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "hooks/useTeam.ts", "to_file": null, "to_package": "@tanstack/react-query"}
+{"type": "import", "from_file": "inngest/client.ts", "to_file": null, "to_package": "inngest"}
+{"type": "import", "from_file": "inngest/functions/compute-matches.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/compute-matches.ts", "to_file": "lib/matching/compute.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/compute-matches.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/compute-matches.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/crawl-foundations.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/crawl-foundations.ts", "to_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/crawl-foundations.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/crawl-foundations.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/monitor-rss.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "inngest/functions/monitor-rss.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/monitor-rss.ts", "to_file": "lib/data-sources/rss-monitor.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/monitor-rss.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/monitor-rss.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/recompute-org-matches.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/recompute-org-matches.ts", "to_file": "lib/matching/compute.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/recompute-org-matches.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/recompute-org-matches.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/send-digest-emails.ts", "to_file": null, "to_package": "@react-email/render"}
+{"type": "import", "from_file": "inngest/functions/send-digest-emails.ts", "to_file": null, "to_package": "resend"}
+{"type": "import", "from_file": "inngest/functions/send-digest-emails.ts", "to_file": "emails/DigestEmail.tsx", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/send-digest-emails.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/send-digest-emails.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/sync-grants-gov.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "inngest/functions/sync-grants-gov.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/sync-grants-gov.ts", "to_file": "lib/data-sources/grants-gov.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/sync-grants-gov.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/sync-grants-gov.ts", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/sync-grants-gov.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/sync-sam-gov.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "inngest/functions/sync-sam-gov.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/sync-sam-gov.ts", "to_file": "lib/data-sources/sam-gov.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/sync-sam-gov.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/sync-sam-gov.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/update-trending-scores.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "inngest/functions/update-trending-scores.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "instrumentation-client.ts", "to_file": null, "to_package": "@sentry/nextjs"}
+{"type": "import", "from_file": "instrumentation.ts", "to_file": null, "to_package": "@sentry/nextjs"}
+{"type": "import", "from_file": "instrumentation.ts", "to_file": "sentry.edge.config.ts", "to_package": null}
+{"type": "import", "from_file": "instrumentation.ts", "to_file": "sentry.server.config.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/run-agent.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "lib/anthropic/agent/run-agent.ts", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/run-agent.ts", "to_file": "lib/anthropic/agent/tools.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/run-agent.ts", "to_file": "lib/anthropic/client.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/system-prompt.ts", "to_file": "lib/utils/grant-sections.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/system-prompt.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/tool-handlers.ts", "to_file": null, "to_package": "@supabase/supabase-js"}
+{"type": "import", "from_file": "lib/anthropic/agent/tool-handlers.ts", "to_file": "lib/billing/plans.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/tool-handlers.ts", "to_file": "lib/opportunities/import-from-url.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/tool-handlers.ts", "to_file": "lib/utils/grant-sections.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/tool-handlers.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/tools.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "lib/anthropic/agent/tools.ts", "to_file": "lib/utils/grant-sections.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/agent/tools.ts", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/client.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "lib/anthropic/draft-generator.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "lib/anthropic/draft-generator.ts", "to_file": "lib/anthropic/client.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/draft-generator.ts", "to_file": "lib/anthropic/prompts/draft-assistance.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/draft-generator.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/draft-generator.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/match-analyzer.ts", "to_file": "lib/anthropic/client.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/match-analyzer.ts", "to_file": "lib/anthropic/prompts/match-analysis.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/match-analyzer.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/match-analyzer.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/prompts/draft-assistance.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/prompts/draft-assistance.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/prompts/match-analysis.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/prompts/match-analysis.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/prompts/profile-extraction.ts", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/prompts/website-profile-extraction.ts", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/record-finding.ts", "to_file": null, "to_package": "@supabase/supabase-js"}
+{"type": "import", "from_file": "lib/anthropic/scout/record-finding.ts", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/record-finding.ts", "to_file": "types/scout.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/run-scout.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "lib/anthropic/scout/run-scout.ts", "to_file": null, "to_package": "@supabase/supabase-js"}
+{"type": "import", "from_file": "lib/anthropic/scout/run-scout.ts", "to_file": "lib/anthropic/agent/tool-handlers.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/run-scout.ts", "to_file": "lib/anthropic/client.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/run-scout.ts", "to_file": "lib/anthropic/scout/record-finding.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/run-scout.ts", "to_file": "lib/anthropic/scout/tools.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/run-scout.ts", "to_file": "types/scout.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/system-prompt.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/system-prompt.ts", "to_file": "types/scout.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/tools.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "lib/anthropic/scout/tools.ts", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "lib/anthropic/scout/tools.ts", "to_file": "types/scout.ts", "to_package": null}
+{"type": "import", "from_file": "lib/data-sources/rss-monitor.ts", "to_file": null, "to_package": "rss-parser"}
+{"type": "import", "from_file": "lib/firecrawl/client.ts", "to_file": null, "to_package": "@mendable/firecrawl-js"}
+{"type": "import", "from_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_file": "lib/firecrawl/client.ts", "to_package": null}
+{"type": "import", "from_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_file": "lib/firecrawl/scrapers/grant-page-parser.ts", "to_package": null}
+{"type": "import", "from_file": "lib/firecrawl/scrapers/grant-page-parser.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "lib/firecrawl/scrapers/grant-page-parser.ts", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/compute.ts", "to_file": "lib/anthropic/match-analyzer.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/compute.ts", "to_file": "lib/matching/score-calculator.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/compute.ts", "to_file": "lib/matching/vector-search.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/compute.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/compute.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/eligibility-checker.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/eligibility-checker.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/score-calculator.ts", "to_file": "lib/matching/eligibility-checker.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/score-calculator.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/score-calculator.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "lib/matching/vector-search.ts", "to_file": null, "to_package": "@supabase/supabase-js"}
+{"type": "import", "from_file": "lib/matching/vector-search.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": null, "to_package": "@supabase/supabase-js"}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": "inngest/client.ts", "to_package": null}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": "lib/billing/plans.ts", "to_package": null}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": "lib/firecrawl/client.ts", "to_package": null}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": "lib/firecrawl/scrapers/grant-page-parser.ts", "to_package": null}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": "lib/matching/compute.ts", "to_package": null}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": "types/pipeline.ts", "to_package": null}
+{"type": "import", "from_file": "lib/opportunities/import-from-url.ts", "to_file": "types/profile.ts", "to_package": null}
+{"type": "import", "from_file": "lib/redis/client.ts", "to_file": null, "to_package": "@upstash/redis"}
+{"type": "import", "from_file": "lib/redis/rate-limiter.ts", "to_file": null, "to_package": "@upstash/ratelimit"}
+{"type": "import", "from_file": "lib/redis/rate-limiter.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "lib/redis/rate-limiter.ts", "to_file": "lib/redis/client.ts", "to_package": null}
+{"type": "import", "from_file": "lib/stripe/client.ts", "to_file": null, "to_package": "stripe"}
+{"type": "import", "from_file": "lib/supabase/admin.ts", "to_file": null, "to_package": "@supabase/supabase-js"}
+{"type": "import", "from_file": "lib/supabase/client.ts", "to_file": null, "to_package": "@supabase/ssr"}
+{"type": "import", "from_file": "lib/supabase/server.ts", "to_file": null, "to_package": "@supabase/ssr"}
+{"type": "import", "from_file": "lib/supabase/server.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "lib/utils/date-utils.ts", "to_file": null, "to_package": "date-fns"}
+{"type": "import", "from_file": "lib/utils/normalize-opportunity.ts", "to_file": "types/opportunity.ts", "to_package": null}
+{"type": "import", "from_file": "lib/utils/validators.ts", "to_file": null, "to_package": "zod"}
+{"type": "import", "from_file": "next.config.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "playwright.config.ts", "to_file": null, "to_package": "@playwright/test"}
+{"type": "import", "from_file": "proxy.ts", "to_file": null, "to_package": "@supabase/ssr"}
+{"type": "import", "from_file": "proxy.ts", "to_file": null, "to_package": "next"}
+{"type": "import", "from_file": "scripts/backfill-focus-areas.ts", "to_file": null, "to_package": "@anthropic-ai/sdk"}
+{"type": "import", "from_file": "scripts/backfill-focus-areas.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/backfill-focus-areas.ts", "to_file": "lib/utils/taxonomy.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/e2e-pipeline.ts", "to_file": "lib/data-sources/grants-gov.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/e2e-pipeline.ts", "to_file": "lib/matching/compute.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/e2e-pipeline.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/e2e-pipeline.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/e2e-ui.mjs", "to_file": null, "to_package": "playwright"}
+{"type": "import", "from_file": "scripts/ingest-foundations.ts", "to_file": "lib/anthropic/match-analyzer.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/ingest-foundations.ts", "to_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/ingest-foundations.ts", "to_file": "lib/matching/score-calculator.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/ingest-foundations.ts", "to_file": "lib/matching/vector-search.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/ingest-foundations.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/ingest-foundations.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/match-org.ts", "to_file": "lib/matching/compute.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/match-org.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/scout-run.ts", "to_file": "lib/anthropic/scout/run-scout.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/scout-run.ts", "to_file": "lib/anthropic/scout/system-prompt.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/scout-run.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/scout-verify.ts", "to_file": "lib/anthropic/scout/record-finding.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/scout-verify.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-all.ts", "to_file": "lib/data-sources/grants-gov.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-all.ts", "to_file": "lib/firecrawl/scrapers/foundation-scraper.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-all.ts", "to_file": "lib/matching/compute.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-all.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-all.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-grants-latest.ts", "to_file": "lib/anthropic/match-analyzer.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-grants-latest.ts", "to_file": "lib/data-sources/grants-gov.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-grants-latest.ts", "to_file": "lib/matching/score-calculator.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-grants-latest.ts", "to_file": "lib/matching/vector-search.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-grants-latest.ts", "to_file": "lib/supabase/admin.ts", "to_package": null}
+{"type": "import", "from_file": "scripts/sync-grants-latest.ts", "to_file": "lib/voyage/embeddings.ts", "to_package": null}
+{"type": "import", "from_file": "sentry.edge.config.ts", "to_file": null, "to_package": "@sentry/nextjs"}
+{"type": "import", "from_file": "sentry.server.config.ts", "to_file": null, "to_package": "@sentry/nextjs"}
+{"type": "import", "from_file": "store/useFilterStore.ts", "to_file": null, "to_package": "zustand"}
+{"type": "import", "from_file": "store/useUIStore.ts", "to_file": null, "to_package": "zustand"}
+{"type": "import", "from_file": "tailwind.config.ts", "to_file": null, "to_package": "tailwindcss"}
+{"type": "import", "from_file": "vitest.config.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "vitest.setup.ts", "to_file": null, "to_package": "@testing-library/jest-dom"}

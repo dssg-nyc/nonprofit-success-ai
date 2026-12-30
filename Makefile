@@ -210,3 +210,13 @@ metrics:  ## Q5 metrics from the local stack: agent_run_metrics, newest day firs
 	@url=$$($(SUPABASE) status -o env 2>/dev/null | sed -n 's/^DB_URL="\{0,1\}\([^"]*\)"\{0,1\}$$/\1/p'); \
 	[ -n "$$url" ] || { echo "metrics: local stack not running (make db-start)"; exit 1; }; \
 	psql "$$url" -P pager=off -c "select agent, day, runs, errors, fallbacks, round(error_rate, 3) as error_rate, round(fallback_rate, 3) as fallback_rate, p50_ms, p95_ms, input_tokens, output_tokens, cost_cents, runs_costed, approved, rejected, round(override_rate, 3) as override_rate from agent_run_metrics order by day desc, agent limit 60"
+
+# The code map of the dssg-nyc repositories (tools/code-map/README.md, #141). Python + uv,
+# apart from the node toolchain above and not part of `gate`; CI runs code-map-check.
+# .PHONY because a directory named code-map exists; without it make calls the target up to date.
+.PHONY: code-map code-map-check
+code-map:  ## Rebuild code-map/ from GitHub: the inventory, then files, symbols and edges per repository (needs gh signed in, or GITHUB_TOKEN)
+	cd tools/code-map && uv run --locked code-map inventory && uv run --locked code-map index
+
+code-map-check:  ## Test the code-map tool and check the committed code-map/ output, offline (what CI runs)
+	cd tools/code-map && uv run --locked pytest -q && uv run --locked code-map check

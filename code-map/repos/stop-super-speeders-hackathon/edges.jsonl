@@ -1,0 +1,18 @@
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": null, "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "download_and_cache_data", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": null, "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "process_local_files", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": null, "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "run_project_sql_pipeline", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": null, "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "setup_database_environment", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": "DuckDBWrapper.export", "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "DuckDBWrapper.run_query", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": "DuckDBWrapper.register_data_view", "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "DuckDBWrapper.connect", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": "DuckDBWrapper.run_query", "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "DuckDBWrapper._print_simple_table", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": "DuckDBWrapper.run_query", "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "DuckDBWrapper.connect", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": "DuckDBWrapper.show_schema", "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "DuckDBWrapper._print_fancy_table", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": "DuckDBWrapper.show_schema", "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "DuckDBWrapper.run_query", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": "DuckDBWrapper.show_tables", "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "DuckDBWrapper._print_fancy_table", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": "DuckDBWrapper.show_tables", "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "DuckDBWrapper.run_query", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/Hackathon.ipynb", "from_symbol": "setup_database_environment", "to_file": "notebooks/Hackathon.ipynb", "to_symbol": "DuckDBWrapper", "resolution": "exact"}
+{"type": "import", "from_file": "notebooks/Hackathon.ipynb", "to_file": null, "to_package": "IPython"}
+{"type": "import", "from_file": "notebooks/Hackathon.ipynb", "to_file": null, "to_package": "duckdb"}
+{"type": "import", "from_file": "notebooks/Hackathon.ipynb", "to_file": null, "to_package": "polars"}
+{"type": "import", "from_file": "notebooks/Hackathon.ipynb", "to_file": null, "to_package": "requests"}
+{"type": "import", "from_file": "notebooks/Hackathon.ipynb", "to_file": null, "to_package": "rich"}

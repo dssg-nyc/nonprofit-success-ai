@@ -1,0 +1,58 @@
+{"type": "call", "from_file": "server.ts", "from_symbol": null, "to_file": "server.ts", "to_symbol": "getCPCScheduledProjects", "resolution": "exact"}
+{"type": "call", "from_file": "server.ts", "from_symbol": null, "to_file": "server.ts", "to_symbol": "resolveNtaForProject", "resolution": "exact"}
+{"type": "call", "from_file": "server.ts", "from_symbol": null, "to_file": "server.ts", "to_symbol": "startServer", "resolution": "exact"}
+{"type": "call", "from_file": "server.ts", "from_symbol": "getCPCScheduledProjects", "to_file": "server.ts", "to_symbol": "getCandidateWednesdays", "resolution": "exact"}
+{"type": "call", "from_file": "server.ts", "from_symbol": "getDisplacementRiskData", "to_file": "server.ts", "to_symbol": "parseCSV", "resolution": "exact"}
+{"type": "call", "from_file": "server.ts", "from_symbol": "lookupDisplacementRisks", "to_file": "server.ts", "to_symbol": "getDisplacementRiskData", "resolution": "exact"}
+{"type": "call", "from_file": "server.ts", "from_symbol": "parseCSV", "to_file": "server.ts", "to_symbol": "parseCSVLine", "resolution": "exact"}
+{"type": "call", "from_file": "server.ts", "from_symbol": "resolveNtaForProject", "to_file": "server.ts", "to_symbol": "lookupDisplacementRisks", "resolution": "exact"}
+{"type": "call", "from_file": "server.ts", "from_symbol": "resolveNtaForProject", "to_file": "server.ts", "to_symbol": "resolveApplicantType", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/ProjectCard.tsx", "to_symbol": "ProjectCard", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/ProjectFilters.tsx", "to_symbol": "ProjectFilters", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/SocrataPortalSync.tsx", "to_symbol": "SocrataPortalSync", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/TrackedList.tsx", "to_symbol": "TrackedList", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ProjectCard.tsx", "from_symbol": "ProjectCard", "to_file": "src/components/ProjectCard.tsx", "to_symbol": "getProjectPhase", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ProjectCard.tsx", "from_symbol": "ProjectCard", "to_file": "src/lib/calendar.ts", "to_symbol": "downloadIcsFile", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ProjectCard.tsx", "from_symbol": "ProjectCard", "to_file": "src/lib/calendar.ts", "to_symbol": "getGoogleCalendarUrl", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/TrackedList.tsx", "from_symbol": "TrackedList", "to_file": "src/components/ProjectCard.tsx", "to_symbol": "getProjectPhase", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/TrackedList.tsx", "from_symbol": "TrackedList", "to_file": "src/lib/calendar.ts", "to_symbol": "downloadIcsFile", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/TrackedList.tsx", "from_symbol": "TrackedList", "to_file": "src/lib/calendar.ts", "to_symbol": "getGoogleCalendarUrl", "resolution": "exact"}
+{"type": "call", "from_file": "src/lib/calendar.ts", "from_symbol": "downloadIcsFile", "to_file": "src/lib/calendar.ts", "to_symbol": "getIcsContent", "resolution": "exact"}
+{"type": "call", "from_file": "src/lib/calendar.ts", "from_symbol": "getGoogleCalendarUrl", "to_file": "src/lib/calendar.ts", "to_symbol": "formatLocalDate", "resolution": "exact"}
+{"type": "call", "from_file": "src/lib/calendar.ts", "from_symbol": "getIcsContent", "to_file": "src/lib/calendar.ts", "to_symbol": "formatLocalDate", "resolution": "exact"}
+{"type": "call", "from_file": "src/main.tsx", "from_symbol": null, "to_file": "src/App.tsx", "to_symbol": "App", "resolution": "exact"}
+{"type": "call", "from_file": "test-pdf-parse.js", "from_symbol": null, "to_file": "test-pdf-parse.js", "to_symbol": "main", "resolution": "exact"}
+{"type": "import", "from_file": "api/index.ts", "to_file": "server.ts", "to_package": null}
+{"type": "import", "from_file": "server.ts", "to_file": null, "to_package": "@google/genai"}
+{"type": "import", "from_file": "server.ts", "to_file": null, "to_package": "dotenv"}
+{"type": "import", "from_file": "server.ts", "to_file": null, "to_package": "express"}
+{"type": "import", "from_file": "server.ts", "to_file": null, "to_package": "pdfjs-dist"}
+{"type": "import", "from_file": "server.ts", "to_file": null, "to_package": "vite"}
+{"type": "import", "from_file": "src/App.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/App.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/ProjectCard.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/ProjectFilters.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/SocrataPortalSync.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/TrackedList.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/ProjectCard.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/ProjectCard.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ProjectCard.tsx", "to_file": "src/lib/calendar.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/ProjectCard.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/ProjectFilters.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/ProjectFilters.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/SocrataPortalSync.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/SocrataPortalSync.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/TrackedList.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/TrackedList.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/TrackedList.tsx", "to_file": "src/components/ProjectCard.tsx", "to_package": null}
+{"type": "import", "from_file": "src/components/TrackedList.tsx", "to_file": "src/lib/calendar.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/TrackedList.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/main.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/main.tsx", "to_file": null, "to_package": "react-dom"}
+{"type": "import", "from_file": "src/main.tsx", "to_file": "src/App.tsx", "to_package": null}
+{"type": "import", "from_file": "src/main.tsx", "to_file": "src/index.css", "to_package": null}
+{"type": "import", "from_file": "test-pdf-parse.js", "to_file": null, "to_package": "pdfjs-dist"}
+{"type": "import", "from_file": "vite.config.ts", "to_file": null, "to_package": "@tailwindcss/vite"}
+{"type": "import", "from_file": "vite.config.ts", "to_file": null, "to_package": "@vitejs/plugin-react"}
+{"type": "import", "from_file": "vite.config.ts", "to_file": null, "to_package": "vite"}

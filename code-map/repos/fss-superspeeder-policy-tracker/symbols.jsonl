@@ -1,0 +1,56 @@
+{"file": "server.ts", "name": "getGeminiClient", "kind": "function", "exported": false, "signature": "getGeminiClient(): GoogleGenAI | null", "doc": null, "start_line": 27, "end_line": 42}
+{"file": "server.ts", "name": "startServer", "kind": "function", "exported": false, "signature": "startServer()", "doc": null, "start_line": 44, "end_line": 795}
+{"file": "server.ts", "name": "GET /api/health", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 61, "end_line": 63}
+{"file": "server.ts", "name": "GET /api/states-analytics", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 66, "end_line": 73}
+{"file": "server.ts", "name": "GET /api/bills", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 76, "end_line": 92}
+{"file": "server.ts", "name": "GET /api/bills/:id", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 94, "end_line": 100}
+{"file": "server.ts", "name": "POST /api/ingest/manual", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 104, "end_line": 259}
+{"file": "server.ts", "name": "POST /api/ingest/run-check", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 262, "end_line": 362}
+{"file": "server.ts", "name": "GET /api/reviews", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 365, "end_line": 367}
+{"file": "server.ts", "name": "POST /api/reviews/:id/action", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 370, "end_line": 417}
+{"file": "server.ts", "name": "POST /api/reviews/:id/verify", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 420, "end_line": 457}
+{"file": "server.ts", "name": "POST /api/distributions/:id/dispatch", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 460, "end_line": 490}
+{"file": "server.ts", "name": "GET /api/collection-rules", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 493, "end_line": 495}
+{"file": "server.ts", "name": "POST /api/collection-rules", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 497, "end_line": 527}
+{"file": "server.ts", "name": "GET /api/audit-logs", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 530, "end_line": 532}
+{"file": "server.ts", "name": "POST /api/gemini/summarize-diff", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 542, "end_line": 634}
+{"file": "server.ts", "name": "POST /api/gemini/generate-communications", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 637, "end_line": 720}
+{"file": "server.ts", "name": "POST /api/gemini/generate-checklist", "kind": "route", "exported": null, "signature": null, "doc": null, "start_line": 723, "end_line": 771}
+{"file": "src/App.tsx", "name": "App", "kind": "function", "exported": true, "signature": "App()", "doc": null, "start_line": 29, "end_line": 374}
+{"file": "src/components/AiPolicyModal.tsx", "name": "AiPolicyModalProps", "kind": "interface", "exported": false, "signature": "AiPolicyModalProps", "doc": null, "start_line": 4, "end_line": 7}
+{"file": "src/components/AiPolicyModal.tsx", "name": "AiPolicyModal", "kind": "function", "exported": true, "signature": "AiPolicyModal({ isOpen, onClose })", "doc": null, "start_line": 9, "end_line": 137}
+{"file": "src/components/ArchiveLog.tsx", "name": "ArchiveLogProps", "kind": "interface", "exported": false, "signature": "ArchiveLogProps", "doc": null, "start_line": 16, "end_line": 18}
+{"file": "src/components/ArchiveLog.tsx", "name": "ArchiveLog", "kind": "function", "exported": true, "signature": "ArchiveLog({ logs })", "doc": null, "start_line": 20, "end_line": 223}
+{"file": "src/components/BillDetailModal.tsx", "name": "BillDetailModalProps", "kind": "interface", "exported": false, "signature": "BillDetailModalProps", "doc": null, "start_line": 20, "end_line": 24}
+{"file": "src/components/BillDetailModal.tsx", "name": "BillDetailModal", "kind": "function", "exported": true, "signature": "BillDetailModal({ bill, onClose, onGenerateTacticalChecklist })", "doc": null, "start_line": 26, "end_line": 409}
+{"file": "src/components/BillRepository.tsx", "name": "BillRepositoryProps", "kind": "interface", "exported": false, "signature": "BillRepositoryProps", "doc": null, "start_line": 18, "end_line": 22}
+{"file": "src/components/BillRepository.tsx", "name": "BillRepository", "kind": "function", "exported": true, "signature": "BillRepository({ bills, onSelectBill, onOpenManualIngest })", "doc": null, "start_line": 24, "end_line": 381}
+{"file": "src/components/DetectionEngine.tsx", "name": "DetectionEngineProps", "kind": "interface", "exported": false, "signature": "DetectionEngineProps", "doc": null, "start_line": 16, "end_line": 20}
+{"file": "src/components/DetectionEngine.tsx", "name": "DetectionEngine", "kind": "function", "exported": true, "signature": "DetectionEngine({ rules, onRunScheduledCheck, onAddRule })", "doc": null, "start_line": 22, "end_line": 306}
+{"file": "src/components/DistributionEngine.tsx", "name": "DistributionEngineProps", "kind": "interface", "exported": false, "signature": "DistributionEngineProps", "doc": null, "start_line": 18, "end_line": 23}
+{"file": "src/components/DistributionEngine.tsx", "name": "DistributionEngine", "kind": "function", "exported": true, "signature": "DistributionEngine({ selectedReview, reviews, onSelectReview, onDispatchChannel })", "doc": null, "start_line": 25, "end_line": 433}
+{"file": "src/components/ManualIngestModal.tsx", "name": "ManualIngestModalProps", "kind": "interface", "exported": false, "signature": "ManualIngestModalProps", "doc": null, "start_line": 14, "end_line": 27}
+{"file": "src/components/ManualIngestModal.tsx", "name": "ManualIngestModal", "kind": "function", "exported": true, "signature": "ManualIngestModal({ isOpen, onClose, onSubmit })", "doc": null, "start_line": 29, "end_line": 262}
+{"file": "src/components/MetricsOverview.tsx", "name": "MetricsOverviewProps", "kind": "interface", "exported": false, "signature": "MetricsOverviewProps", "doc": null, "start_line": 11, "end_line": 18}
+{"file": "src/components/MetricsOverview.tsx", "name": "MetricsOverview", "kind": "function", "exported": true, "signature": "MetricsOverview({ totalBills, activeChaptersCount, cameraStatesCount, pendingReviewsCount, unverifiedUpdatesCount, onSelectMetric })", "doc": null, "start_line": 20, "end_line": 131}
+{"file": "src/components/Navbar.tsx", "name": "NavbarProps", "kind": "interface", "exported": false, "signature": "NavbarProps", "doc": null, "start_line": 16, "end_line": 25}
+{"file": "src/components/Navbar.tsx", "name": "Navbar", "kind": "function", "exported": true, "signature": "Navbar({ currentTab, onSelectTab, pendingReviewCount, unverifiedCount, onOpenManualIngest, onRunDetection, onOpenAiPolicy, isDetecting })", "doc": null, "start_line": 27, "end_line": 166}
+{"file": "src/components/ReviewQueue.tsx", "name": "ReviewQueueProps", "kind": "interface", "exported": false, "signature": "ReviewQueueProps", "doc": null, "start_line": 19, "end_line": 25}
+{"file": "src/components/ReviewQueue.tsx", "name": "ReviewQueue", "kind": "function", "exported": true, "signature": "ReviewQueue({ reviews, onApproveReview, onRejectReview, onVerifyReview, onStageDistribution })", "doc": null, "start_line": 27, "end_line": 423}
+{"file": "src/components/UsMapAnalytics.tsx", "name": "UsMapAnalyticsProps", "kind": "interface", "exported": false, "signature": "UsMapAnalyticsProps", "doc": null, "start_line": 16, "end_line": 21}
+{"file": "src/components/UsMapAnalytics.tsx", "name": "UsMapAnalytics", "kind": "function", "exported": true, "signature": "UsMapAnalytics({ states, bills, onSelectState, onViewBill })", "doc": null, "start_line": 79, "end_line": 608}
+{"file": "src/types.ts", "name": "BillStatus", "kind": "type", "exported": true, "signature": "BillStatus", "doc": null, "start_line": 1, "end_line": 9}
+{"file": "src/types.ts", "name": "PolicyCategory", "kind": "type", "exported": true, "signature": "PolicyCategory", "doc": null, "start_line": 11, "end_line": 18}
+{"file": "src/types.ts", "name": "SourceType", "kind": "type", "exported": true, "signature": "SourceType", "doc": null, "start_line": 20, "end_line": 20}
+{"file": "src/types.ts", "name": "VerificationStatus", "kind": "type", "exported": true, "signature": "VerificationStatus", "doc": null, "start_line": 21, "end_line": 21}
+{"file": "src/types.ts", "name": "FssStance", "kind": "type", "exported": true, "signature": "FssStance", "doc": null, "start_line": 22, "end_line": 22}
+{"file": "src/types.ts", "name": "BillVersion", "kind": "interface", "exported": true, "signature": "BillVersion", "doc": null, "start_line": 24, "end_line": 33}
+{"file": "src/types.ts", "name": "EnforcementProvisions", "kind": "interface", "exported": true, "signature": "EnforcementProvisions", "doc": null, "start_line": 35, "end_line": 46}
+{"file": "src/types.ts", "name": "Bill", "kind": "interface", "exported": true, "signature": "Bill", "doc": null, "start_line": 48, "end_line": 83}
+{"file": "src/types.ts", "name": "KeyTextDiff", "kind": "interface", "exported": true, "signature": "KeyTextDiff", "doc": null, "start_line": 85, "end_line": 90}
+{"file": "src/types.ts", "name": "AiPolicyChecklist", "kind": "interface", "exported": true, "signature": "AiPolicyChecklist", "doc": null, "start_line": 92, "end_line": 97}
+{"file": "src/types.ts", "name": "OutboundCommunications", "kind": "interface", "exported": true, "signature": "OutboundCommunications", "doc": null, "start_line": 99, "end_line": 126}
+{"file": "src/types.ts", "name": "ReviewItem", "kind": "interface", "exported": true, "signature": "ReviewItem", "doc": null, "start_line": 128, "end_line": 155}
+{"file": "src/types.ts", "name": "StateAnalytics", "kind": "interface", "exported": true, "signature": "StateAnalytics", "doc": null, "start_line": 157, "end_line": 171}
+{"file": "src/types.ts", "name": "CollectionRule", "kind": "interface", "exported": true, "signature": "CollectionRule", "doc": null, "start_line": 173, "end_line": 184}
+{"file": "src/types.ts", "name": "AuditLogEntry", "kind": "interface", "exported": true, "signature": "AuditLogEntry", "doc": null, "start_line": 186, "end_line": 197}

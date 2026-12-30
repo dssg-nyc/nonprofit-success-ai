@@ -1,0 +1,173 @@
+{"path": ".gitattributes", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": ".github/workflows/ci.yml", "language": "yaml", "loc": 30, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": ".gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": ".python-version", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": ".vercelignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "LICENSE", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "README.md", "language": "markdown", "loc": 120, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "app/README.md", "language": "markdown", "loc": 32, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "app/audit.mjs", "language": "javascript", "loc": 66, "role": null, "work": "infra", "rule": "import:chrome-launcher", "also": []}
+{"path": "app/brand/brand.css", "language": "css", "loc": 411, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/brand/logo-kavi.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/brand/logo-liberty.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/brand/logo-triangle.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/components/__tests__/cards.test.mjs", "language": "javascript", "loc": 57, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "app/components/__tests__/contrast.test.mjs", "language": "javascript", "loc": 61, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "app/components/cards.js", "language": "javascript", "loc": 62, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/components/finder.css", "language": "css", "loc": 112, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/components/map.js", "language": "javascript", "loc": 172, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/components/page.css", "language": "css", "loc": 9, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/components/place-input.js", "language": "javascript", "loc": 135, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/components/resource.css", "language": "css", "loc": 11, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/config.js", "language": "javascript", "loc": 10, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/dev-server.mjs", "language": "javascript", "loc": 56, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/lib/__tests__/csv.test.mjs", "language": "javascript", "loc": 125, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "app/lib/__tests__/fallbacks.test.mjs", "language": "javascript", "loc": 77, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "app/lib/__tests__/filter.test.mjs", "language": "javascript", "loc": 41, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "app/lib/__tests__/layers.test.mjs", "language": "javascript", "loc": 40, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "app/lib/__tests__/share.test.mjs", "language": "javascript", "loc": 51, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "app/lib/__tests__/vendor.test.mjs", "language": "javascript", "loc": 70, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "app/lib/csv.js", "language": "javascript", "loc": 216, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/lib/filter.js", "language": "javascript", "loc": 85, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/lib/geo.js", "language": "javascript", "loc": 45, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/lib/layers.js", "language": "javascript", "loc": 35, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/lib/preview.js", "language": "javascript", "loc": 26, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/lib/resources.js", "language": "javascript", "loc": 116, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/lib/share.js", "language": "javascript", "loc": 37, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/lib/types.js", "language": "javascript", "loc": 60, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/lib/vendor.js", "language": "javascript", "loc": 36, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/pages/__tests__/pages.test.mjs", "language": "javascript", "loc": 111, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "app/pages/finder.html", "language": "html", "loc": 79, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/pages/finder.js", "language": "javascript", "loc": 399, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/pages/index.html", "language": "html", "loc": 228, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/pages/privacy.html", "language": "html", "loc": 63, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/pages/resource.html", "language": "html", "loc": 59, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/pages/resource.js", "language": "javascript", "loc": 71, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/prototypes/reach/build_reach_transit.py", "language": "python", "loc": 102, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/prototypes/reach/reach-prototype-engine.js", "language": "javascript", "loc": 193, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/prototypes/reach/reach-prototype.html", "language": "html", "loc": 81, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/prototypes/reach/reach-prototype.js", "language": "javascript", "loc": 232, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "core/README.md", "language": "markdown", "loc": 78, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "core/pipeline/__tests__/build_data.test.py", "language": "python", "loc": 113, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/pipeline/__tests__/check_data.test.py", "language": "python", "loc": 101, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/pipeline/__tests__/clean_guide.test.py", "language": "python", "loc": 94, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/pipeline/__tests__/extend_with_pdf.test.py", "language": "python", "loc": 39, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/pipeline/__tests__/geocode.test.py", "language": "python", "loc": 244, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/pipeline/__tests__/map_resources.test.py", "language": "python", "loc": 81, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/pipeline/__tests__/reference_layers.test.py", "language": "python", "loc": 96, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/pipeline/__tests__/resource_ids.test.py", "language": "python", "loc": 61, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/pipeline/build_data.py", "language": "python", "loc": 145, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/pipeline/check_audiences.py", "language": "python", "loc": 226, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/pipeline/check_data.py", "language": "python", "loc": 289, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/pipeline/clean_guide.py", "language": "python", "loc": 245, "role": null, "work": "data_prep", "rule": "import:pandas", "also": []}
+{"path": "core/pipeline/extend_with_pdf.py", "language": "python", "loc": 263, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/pipeline/extract_pdf.py", "language": "python", "loc": 170, "role": null, "work": "data_prep", "rule": "import:pymupdf", "also": []}
+{"path": "core/pipeline/geocode.py", "language": "python", "loc": 291, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/pipeline/map_resources.py", "language": "python", "loc": 350, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/pipeline/match_pdf.py", "language": "python", "loc": 110, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/pipeline/reference_layers.py", "language": "python", "loc": 151, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/pipeline/resource_ids.py", "language": "python", "loc": 99, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/pipeline/tag_audiences.py", "language": "python", "loc": 251, "role": null, "work": "data_prep", "rule": "import:pandas", "also": []}
+{"path": "core/run.py", "language": "python", "loc": 101, "role": null, "work": null, "rule": null, "also": []}
+{"path": "core/schemas/connections_pdf_listings.json", "language": "json", "loc": 20, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/kavi_resources.json", "language": "json", "loc": 79, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/layer_cooling_sites.json", "language": "json", "loc": 13, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/layer_health_facilities.json", "language": "json", "loc": 12, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/layer_libraries.json", "language": "json", "loc": 12, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/nypl_connections_resources.json", "language": "json", "loc": 36, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/resource_audiences.json", "language": "json", "loc": 26, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/resource_ids.json", "language": "json", "loc": 17, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/resources_clean.json", "language": "json", "loc": 40, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/resources_extended.json", "language": "json", "loc": 29, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/resources_provenance.json", "language": "json", "loc": 55, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/resources_public.json", "language": "json", "loc": 32, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/schemas/vocabularies.json", "language": "json", "loc": 38, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "core/supplement/README.md", "language": "markdown", "loc": 114, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "core/supplement/__tests__/build_map_data.test.py", "language": "python", "loc": 156, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/supplement/__tests__/build_supplement.test.py", "language": "python", "loc": 162, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/supplement/__tests__/crawl_sites.test.py", "language": "python", "loc": 301, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/supplement/__tests__/fetch_sources.test.py", "language": "python", "loc": 79, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/supplement/__tests__/match_nypl.test.py", "language": "python", "loc": 230, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/supplement/__tests__/review_recommendations.test.py", "language": "python", "loc": 147, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "core/supplement/build_map_data.py", "language": "python", "loc": 250, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/supplement/build_supplement.py", "language": "python", "loc": 695, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/supplement/coverage_report.py", "language": "python", "loc": 163, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/supplement/crawl_sites.py", "language": "python", "loc": 1020, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/supplement/extract_all.py", "language": "python", "loc": 179, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/supplement/fetch_bins.py", "language": "python", "loc": 95, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/supplement/fetch_sources.py", "language": "python", "loc": 489, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/supplement/match_nypl.py", "language": "python", "loc": 608, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "core/supplement/review_recommendations.py", "language": "python", "loc": 285, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "data/NYPL Connections Resources.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/NYPLConnections_NoMatch.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/cleaned/resource_audiences.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/cleaned/resources_clean.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/cleaned/resources_extended.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/cleaned/review_list.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/extracted/connections_pdf_listings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/extracted/connections_pdf_vs_csv.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/kavi_resources.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/nyc_osm_resources.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/nyc_osm_resources.geojson", "language": null, "loc": null, "role": "data", "format": "geojson", "work": null, "rule": null, "also": []}
+{"path": "data/nypl_connections_resources.geojson", "language": null, "loc": null, "role": "data", "format": "geojson", "work": null, "rule": null, "also": []}
+{"path": "data/osm/name_probe_controls.txt", "language": null, "loc": null, "role": "data", "format": "txt", "work": null, "rule": null, "also": []}
+{"path": "data/osm/name_probe_patterns.txt", "language": null, "loc": null, "role": "data", "format": "txt", "work": null, "rule": null, "also": []}
+{"path": "data/osm/nypl_aliases.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/prototype/reach_transit_PROTOTYPE.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/public/layers/cooling_sites.geojson", "language": null, "loc": null, "role": "data", "format": "geojson", "work": null, "rule": null, "also": []}
+{"path": "data/public/layers/health_facilities.geojson", "language": null, "loc": null, "role": "data", "format": "geojson", "work": null, "rule": null, "also": []}
+{"path": "data/public/layers/index.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/public/layers/libraries.geojson", "language": null, "loc": null, "role": "data", "format": "geojson", "work": null, "rule": null, "also": []}
+{"path": "data/public/resources.meta.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/public/resources.provenance.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/public/resources.public.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/reference/section_service_types.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/resource_ids.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/review/README.md", "language": null, "loc": null, "role": "data", "format": "md", "work": null, "rule": null, "also": []}
+{"path": "data/review/audience_no_match.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/review/audience_review.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/review/needs_address.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/review/new_service_types_review.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/review/reviewed_audiences.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/review/reviewed_service_types.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/review/reviewed_service_types_human_check.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/supplement/.gitignore", "language": null, "loc": null, "role": "data", "format": null, "work": null, "rule": null, "also": []}
+{"path": "data/supplement/guide_checks.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/supplement/matches_osm.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/supplement/osm.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/supplement/parent_orgs_osm.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/supplement/review_queue.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "docs/PRD.md", "language": "markdown", "loc": 323, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/architecture.md", "language": "markdown", "loc": 123, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/datathon/audience_matching.md", "language": "markdown", "loc": 66, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/datathon/audiences.md", "language": "markdown", "loc": 65, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/datathon/cleaning.md", "language": "markdown", "loc": 50, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/datathon/geocoding.md", "language": "markdown", "loc": 55, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/datathon/pdf_extension.md", "language": "markdown", "loc": 91, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/datathon/reach_prototype_spot_check.md", "language": "markdown", "loc": 22, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/handoff.md", "language": "markdown", "loc": 57, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/technical-requirements.md", "language": "markdown", "loc": 127, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "eslint.config.js", "language": "javascript", "loc": 14, "role": null, "work": "infra", "rule": "import:@eslint/js", "also": []}
+{"path": "notebooks/analysis/analyze_nypl_connections_location.py", "language": "python", "loc": 76, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "notebooks/analysis/nypl_connections_location_analysis.md", "language": "markdown", "loc": 147, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "notebooks/audience_enrichment.ipynb", "language": "notebook", "loc": 196, "role": null, "kernel": "python", "work": "data_prep", "rule": "import:pandas", "also": []}
+{"path": "notebooks/data_cleaning_added_features.ipynb", "language": "notebook", "loc": 186, "role": null, "kernel": "python", "work": "data_prep", "rule": "import:pandas", "also": []}
+{"path": "notebooks/osm/README.md", "language": "markdown", "loc": 39, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "notebooks/osm/map.html", "language": "html", "loc": 453, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "notebooks/osm/osm_eda.ipynb", "language": "notebook", "loc": 543, "role": null, "kernel": "python", "work": "data_prep", "rule": "import:matplotlib", "also": []}
+{"path": "notebooks/osm/probe_analyze.py", "language": "python", "loc": 111, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "notebooks/osm/probe_overpass.py", "language": "python", "loc": 98, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "package.json", "language": "json", "loc": 29, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "pyproject.toml", "language": "toml", "loc": 17, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "supabase/.gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "supabase/__tests__/map_resources.test.mjs", "language": "javascript", "loc": 56, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "supabase/config.toml", "language": "toml", "loc": 365, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "supabase/link_env.mjs", "language": "javascript", "loc": 35, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "supabase/load_supabase.mjs", "language": "javascript", "loc": 81, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "supabase/map_resources.mjs", "language": "javascript", "loc": 289, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "supabase/migrations/20261024153238_create_resources.sql", "language": "sql", "loc": 36, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "supabase/migrations/20261024154355_reshape_resources_to_match_csv.sql", "language": "sql", "loc": 50, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "supabase/migrations/20261024200000_add_geocode_columns_to_resources.sql", "language": "sql", "loc": 30, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "supabase/migrations/20261025050000_add_cleaned_and_pdf_columns_to_resources.sql", "language": "sql", "loc": 56, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "supabase/migrations/20261025140000_add_audience_columns_to_resources.sql", "language": "sql", "loc": 34, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "vercel.json", "language": "json", "loc": 57, "role": null, "work": "infra", "rule": "path:ci", "also": []}

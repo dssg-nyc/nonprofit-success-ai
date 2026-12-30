@@ -1,0 +1,71 @@
+{"type": "call", "from_file": "server.ts", "from_symbol": null, "to_file": "server.ts", "to_symbol": "startServer", "resolution": "exact"}
+{"type": "call", "from_file": "server.ts", "from_symbol": "startServer", "to_file": "server.ts", "to_symbol": "getGeminiClient", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/AiPolicyModal.tsx", "to_symbol": "AiPolicyModal", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/ArchiveLog.tsx", "to_symbol": "ArchiveLog", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/BillDetailModal.tsx", "to_symbol": "BillDetailModal", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/BillRepository.tsx", "to_symbol": "BillRepository", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/DetectionEngine.tsx", "to_symbol": "DetectionEngine", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/DistributionEngine.tsx", "to_symbol": "DistributionEngine", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/ManualIngestModal.tsx", "to_symbol": "ManualIngestModal", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/MetricsOverview.tsx", "to_symbol": "MetricsOverview", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/Navbar.tsx", "to_symbol": "Navbar", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/ReviewQueue.tsx", "to_symbol": "ReviewQueue", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.tsx", "from_symbol": "App", "to_file": "src/components/UsMapAnalytics.tsx", "to_symbol": "UsMapAnalytics", "resolution": "exact"}
+{"type": "call", "from_file": "src/main.tsx", "from_symbol": null, "to_file": "src/App.tsx", "to_symbol": "App", "resolution": "exact"}
+{"type": "import", "from_file": "server.ts", "to_file": null, "to_package": "@google/genai"}
+{"type": "import", "from_file": "server.ts", "to_file": null, "to_package": "dotenv"}
+{"type": "import", "from_file": "server.ts", "to_file": null, "to_package": "express"}
+{"type": "import", "from_file": "server.ts", "to_file": null, "to_package": "vite"}
+{"type": "import", "from_file": "server.ts", "to_file": "src/data/mockData.ts", "to_package": null}
+{"type": "import", "from_file": "server.ts", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/AiPolicyModal.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/ArchiveLog.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/BillDetailModal.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/BillRepository.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/DetectionEngine.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/DistributionEngine.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/ManualIngestModal.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/MetricsOverview.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/Navbar.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/ReviewQueue.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/components/UsMapAnalytics.tsx", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/data/mockData.ts", "to_package": null}
+{"type": "import", "from_file": "src/App.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/AiPolicyModal.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/AiPolicyModal.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ArchiveLog.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/ArchiveLog.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ArchiveLog.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/BillDetailModal.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/BillDetailModal.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/BillDetailModal.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/BillRepository.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/BillRepository.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/BillRepository.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/DetectionEngine.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/DetectionEngine.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/DetectionEngine.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/DistributionEngine.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/DistributionEngine.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/DistributionEngine.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/ManualIngestModal.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/ManualIngestModal.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ManualIngestModal.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/MetricsOverview.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/MetricsOverview.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/Navbar.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/Navbar.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ReviewQueue.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/ReviewQueue.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ReviewQueue.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/components/UsMapAnalytics.tsx", "to_file": null, "to_package": "lucide-react"}
+{"type": "import", "from_file": "src/components/UsMapAnalytics.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/UsMapAnalytics.tsx", "to_file": "src/types.ts", "to_package": null}
+{"type": "import", "from_file": "src/main.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/main.tsx", "to_file": null, "to_package": "react-dom"}
+{"type": "import", "from_file": "src/main.tsx", "to_file": "src/App.tsx", "to_package": null}
+{"type": "import", "from_file": "src/main.tsx", "to_file": "src/index.css", "to_package": null}
+{"type": "import", "from_file": "vite.config.ts", "to_file": null, "to_package": "@tailwindcss/vite"}
+{"type": "import", "from_file": "vite.config.ts", "to_file": null, "to_package": "@vitejs/plugin-react"}
+{"type": "import", "from_file": "vite.config.ts", "to_file": null, "to_package": "vite"}

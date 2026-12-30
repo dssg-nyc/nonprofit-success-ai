@@ -1,0 +1,86 @@
+# Files the code map never reads. Checked in this order: secrets, generated, data.
+# A change here is a change to what the organization publishes about its code, so it is
+# reviewed like code. Design: docs/code-map-design.md, section 7.
+
+# Never opened and never listed: the output does not even carry the path.
+secrets:
+  names:
+    - ".env"
+    - ".env.*"
+    - "*.pem"
+    - "*.key"
+    - "*.p12"
+    - "*.pfx"
+    - "*.keystore"
+    - "*credentials*"
+    - "*secret*"
+    - "id_rsa*"
+    - "id_ed25519*"
+    - ".npmrc"
+    - ".netrc"
+    - ".pypirc"
+
+# Never opened and not counted: produced by a tool, not written by the team.
+generated:
+  dirs:
+    - node_modules
+    - dist
+    - build
+    - out
+    - coverage
+    - vendor
+    - .git
+    - .next
+    - .vercel
+    - .venv
+    - venv
+    - __pycache__
+    - .ipynb_checkpoints
+  names:
+    - package-lock.json
+    - yarn.lock
+    - pnpm-lock.yaml
+    - uv.lock
+    - poetry.lock
+    - "*.min.js"
+    - "*.min.css"
+    - "*.map"
+  # A source file larger than this is treated as generated.
+  max_bytes: 500000
+
+# Never opened: listed by path and format only.
+data:
+  dirs:
+    - data
+    - seeds
+    - seed
+    - fixtures
+    - dumps
+    - uploads
+  extensions:
+    - csv
+    - tsv
+    - parquet
+    - feather
+    - xlsx
+    - xls
+    - sqlite
+    - sqlite3
+    - db
+    - duckdb
+    - dump
+    - jsonl
+    - ndjson
+    - geojson
+    - shp
+    - dbf
+    - pkl
+    - pickle
+    - npy
+    - npz
+    - h5
+    - docx
+    - doc
+    - pdf
+    - zip
+    - gz

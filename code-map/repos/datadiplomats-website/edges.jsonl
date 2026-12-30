@@ -1,0 +1,386 @@
+{"type": "call", "from_file": "scripts/render-impact-pages.jsx", "from_symbol": "renderImpactPage", "to_file": "src/App.jsx", "to_symbol": "App", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/write-route-pages.mjs", "from_symbol": null, "to_file": "scripts/render-impact-pages.jsx", "to_symbol": "renderImpactPage", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/App.jsx", "to_symbol": "ToHome", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Apps.jsx", "to_symbol": "Apps", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/CookieConsent.jsx", "to_symbol": "CookieConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/DataDiplomats.jsx", "to_symbol": "DataDiplomats", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/DonateBanner.jsx", "to_symbol": "DonateBanner", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Footer.jsx", "to_symbol": "Footer", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Give.jsx", "to_symbol": "Give", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/GiveThankYou.jsx", "to_symbol": "GiveThankYou", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Header.jsx", "to_symbol": "Header", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/ImpactArticle.jsx", "to_symbol": "ImpactArticle", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/ImpactStories.jsx", "to_symbol": "ImpactStories", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Partner.jsx", "to_symbol": "Partner", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Research.jsx", "to_symbol": "Research", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/ScrollToTop.jsx", "to_symbol": "ScrollToTop", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Volunteer.jsx", "to_symbol": "Volunteer", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/VolunteerOnboarding.jsx", "to_symbol": "VolunteerOnboarding", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Workshops.jsx", "to_symbol": "Workshops", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/legal/AiPolicy.jsx", "to_symbol": "AiPolicy", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/legal/CookiePolicy.jsx", "to_symbol": "CookiePolicy", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/legal/PrivacyPolicy.jsx", "to_symbol": "PrivacyPolicy", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/useScrollReveal.js", "to_symbol": "useScrollReveal", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantAffiliationPack.jsx", "from_symbol": "ApplicantAffiliationPack", "to_file": "src/components/ApplicantAffiliationPack.jsx", "to_symbol": "CirclePack", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantAffiliationSankey.jsx", "from_symbol": "ApplicantAffiliationSankey", "to_file": "src/components/ApplicantAffiliationSankey.jsx", "to_symbol": "pct", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantDataCharts.jsx", "from_symbol": "ThemeChart", "to_file": "src/components/ApplicantDataCharts.jsx", "to_symbol": "p", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantEditorial.jsx", "from_symbol": "ApplicantEditorial", "to_file": "src/components/ApplicantReel.jsx", "to_symbol": "ApplicantReel", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantEditorial.jsx", "from_symbol": "figures", "to_file": "src/components/ApplicantAffiliationSankey.jsx", "to_symbol": "ApplicantAffiliationSankey", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantEditorial.jsx", "from_symbol": "figures", "to_file": "src/components/ApplicantDataCharts.jsx", "to_symbol": "ThemeChart", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantEditorial.jsx", "from_symbol": "figures", "to_file": "src/components/ApplicantDataCharts.jsx", "to_symbol": "VolumeChart", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantEditorial.jsx", "from_symbol": "figures", "to_file": "src/components/ApplicantReel.jsx", "to_symbol": "GrowthPlot", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantEditorial.jsx", "from_symbol": "figures", "to_file": "src/components/ApplicantReel.jsx", "to_symbol": "ReachExplorer", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantEditorial.jsx", "from_symbol": "figures", "to_file": "src/components/ApplicantReelExtra.jsx", "to_symbol": "ExtraPlot", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReel.jsx", "from_symbol": "ApplicantReel", "to_file": "src/components/ApplicantReel.jsx", "to_symbol": "ReelFigure", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReel.jsx", "from_symbol": "ApplicantReel", "to_file": "src/components/ApplicantReel.jsx", "to_symbol": "fmt", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReel.jsx", "from_symbol": "ReachExplorer", "to_file": "src/components/ApplicantReel.jsx", "to_symbol": "pct", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReel.jsx", "from_symbol": "ReelFigure", "to_file": "src/components/ApplicantAffiliationSankey.jsx", "to_symbol": "ApplicantAffiliationSankey", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReel.jsx", "from_symbol": "ReelFigure", "to_file": "src/components/ApplicantReel.jsx", "to_symbol": "GrowthPlot", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReel.jsx", "from_symbol": "ReelFigure", "to_file": "src/components/ApplicantReel.jsx", "to_symbol": "pct", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReel.jsx", "from_symbol": "ReelFigure", "to_file": "src/components/ApplicantReelExtra.jsx", "to_symbol": "ExtraPlot", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReelExtra.jsx", "from_symbol": "ExtraPlot", "to_file": "src/components/ApplicantAffiliationPack.jsx", "to_symbol": "ApplicantAffiliationPack", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReelExtra.jsx", "from_symbol": "ExtraPlot", "to_file": "src/components/ApplicantReelExtra.jsx", "to_symbol": "EmploymentPlot", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReelExtra.jsx", "from_symbol": "ExtraPlot", "to_file": "src/components/ApplicantReelExtra.jsx", "to_symbol": "GoalsPlot", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplicantReelExtra.jsx", "from_symbol": "ExtraPlot", "to_file": "src/components/ApplicantReelExtra.jsx", "to_symbol": "WorldPlot", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Apps.jsx", "from_symbol": "Apps", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Apps.jsx", "from_symbol": "Apps", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Apps.jsx", "from_symbol": "Apps", "to_file": "src/components/carousel/ImpactCarousel.jsx", "to_symbol": "ImpactCarousel", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/CookieConsent.jsx", "from_symbol": "CookieConsent", "to_file": "src/consent/consent.js", "to_symbol": "defaultPreferences", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/CookieConsent.jsx", "from_symbol": "CookieConsent", "to_file": "src/consent/consent.js", "to_symbol": "hasGlobalPrivacyControl", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/CookieConsent.jsx", "from_symbol": "CookieConsent", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/CookieConsent.jsx", "from_symbol": "CookieConsent", "to_file": "src/consent/consent.js", "to_symbol": "saveConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "DataDiplomats", "to_file": "src/components/DataDiplomats.jsx", "to_symbol": "DiplomatCard", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "DataDiplomats", "to_file": "src/components/DataDiplomats.jsx", "to_symbol": "Duotone", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "DataDiplomats", "to_file": "src/components/DataDiplomats.jsx", "to_symbol": "HeroFeature", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "DataDiplomats", "to_file": "src/components/DataDiplomats.jsx", "to_symbol": "Marquee", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "DataDiplomats", "to_file": "src/components/DataDiplomats.jsx", "to_symbol": "RoleChip", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "DataDiplomats", "to_file": "src/components/LogoCloud.jsx", "to_symbol": "LogoCloud", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "DataDiplomats", "to_file": "src/components/SectionLink.jsx", "to_symbol": "SectionLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "DataDiplomats", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "DiplomatCard", "to_file": "src/components/DataDiplomats.jsx", "to_symbol": "Duotone", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "HeroFeature", "to_file": "src/components/DataDiplomats.jsx", "to_symbol": "Duotone", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DataDiplomats.jsx", "from_symbol": "HeroFeature", "to_file": "src/components/DataDiplomats.jsx", "to_symbol": "findMember", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/DonateBanner.jsx", "from_symbol": "DonateBanner", "to_file": "src/components/DonateBanner.jsx", "to_symbol": "CopyForAiButton", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Footer.jsx", "from_symbol": "Footer", "to_file": "src/components/SectionLink.jsx", "to_symbol": "SectionLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Give.jsx", "from_symbol": "EmployerResult", "to_file": "src/components/Give.jsx", "to_symbol": "PlatformStatus", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Give.jsx", "from_symbol": "EmployerResult", "to_file": "src/components/Give.jsx", "to_symbol": "SearchSteps", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Give.jsx", "from_symbol": "EmployerSearch", "to_file": "src/components/Give.jsx", "to_symbol": "EmployerResult", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Give.jsx", "from_symbol": "EmployerSearch", "to_file": "src/components/Give.jsx", "to_symbol": "Fallback", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Give.jsx", "from_symbol": "EmployerSearch", "to_file": "src/giving/employerMatch.js", "to_symbol": "searchEmployers", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Give.jsx", "from_symbol": "Give", "to_file": "src/components/Give.jsx", "to_symbol": "EmployerSearch", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Give.jsx", "from_symbol": "Give", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Give.jsx", "from_symbol": "Give", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GiveThankYou.jsx", "from_symbol": "GiveThankYou", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GiveThankYou.jsx", "from_symbol": "GiveThankYou", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GiveThankYou.jsx", "from_symbol": "GiveThankYou", "to_file": "src/consent/consent.js", "to_symbol": "subscribeConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GiveThankYou.jsx", "from_symbol": "GiveThankYou", "to_file": "src/tracking/donationConversion.js", "to_symbol": "reportDonation", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Header.jsx", "from_symbol": "Header", "to_file": "src/components/SectionLink.jsx", "to_symbol": "SectionLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ImpactArticle.jsx", "from_symbol": "ArticleActions", "to_file": "src/components/ImpactArticle.jsx", "to_symbol": "trackClick", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ImpactArticle.jsx", "from_symbol": "ImpactArticle", "to_file": "src/components/ApplicantEditorial.jsx", "to_symbol": "ApplicantEditorial", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ImpactArticle.jsx", "from_symbol": "ImpactArticle", "to_file": "src/components/ImpactArticle.jsx", "to_symbol": "ArticleActions", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ImpactArticle.jsx", "from_symbol": "ImpactArticle", "to_file": "src/components/ImpactArticle.jsx", "to_symbol": "impactArticleSchema", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ImpactArticle.jsx", "from_symbol": "ImpactArticle", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ImpactArticle.jsx", "from_symbol": "trackClick", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ImpactArticle.jsx", "from_symbol": "trackClick", "to_file": "src/tracking/impactStoryClick.js", "to_symbol": "recordImpactStoryClick", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ImpactStories.jsx", "from_symbol": "ImpactStories", "to_file": "src/components/ImpactStories.jsx", "to_symbol": "StoryCover", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ImpactStories.jsx", "from_symbol": "ImpactStories", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Partner.jsx", "from_symbol": "Partner", "to_file": "src/components/LogoCloud.jsx", "to_symbol": "LogoCloud", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Partner.jsx", "from_symbol": "Partner", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Partner.jsx", "from_symbol": "Partner", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Research.jsx", "from_symbol": "Research", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Research.jsx", "from_symbol": "Research", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Volunteer.jsx", "from_symbol": "Volunteer", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Volunteer.jsx", "from_symbol": "Volunteer", "to_file": "src/components/SectionLink.jsx", "to_symbol": "SectionLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Volunteer.jsx", "from_symbol": "Volunteer", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Volunteer.jsx", "from_symbol": "Volunteer", "to_file": "src/components/VolunteerForm.jsx", "to_symbol": "VolunteerForm", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/VolunteerForm.jsx", "from_symbol": "VolunteerForm", "to_file": "src/components/Recaptcha.jsx", "to_symbol": "Recaptcha", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/VolunteerForm.jsx", "from_symbol": "VolunteerForm", "to_file": "src/components/VolunteerForm.jsx", "to_symbol": "post", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/VolunteerForm.jsx", "from_symbol": "VolunteerForm", "to_file": "src/components/VolunteerForm.jsx", "to_symbol": "shown", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/VolunteerForm.jsx", "from_symbol": "VolunteerForm", "to_file": "src/components/volunteerFields.js", "to_symbol": "stepError", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/VolunteerForm.jsx", "from_symbol": "VolunteerForm", "to_file": "src/components/volunteerLead.js", "to_symbol": "isFormReady", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/VolunteerForm.jsx", "from_symbol": "VolunteerForm", "to_file": "src/components/volunteerLead.js", "to_symbol": "volunteerEntries", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/VolunteerOnboarding.jsx", "from_symbol": "VolunteerOnboarding", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Landing", "to_file": "src/components/Workshops.jsx", "to_symbol": "step", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Register", "to_file": "src/components/Workshops.jsx", "to_symbol": "embedUrl", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Register", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Register", "to_file": "src/tracking/lumaPurchase.js", "to_symbol": "recordLumaPurchase", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Workshops", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Workshops", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Workshops", "to_file": "src/components/Workshops.jsx", "to_symbol": "Landing", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Workshops", "to_file": "src/components/Workshops.jsx", "to_symbol": "Register", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Workshops", "to_file": "src/components/Workshops.jsx", "to_symbol": "embedsAllowed", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Workshops", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "Workshops", "to_file": "src/consent/consent.js", "to_symbol": "subscribeConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Workshops.jsx", "from_symbol": "embedsAllowed", "to_file": "src/consent/consent.js", "to_symbol": "defaultPreferences", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/Workshops.jsx", "to_symbol": "step", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/carousel/CarouselSlide.jsx", "to_symbol": "CarouselSlide", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/carousel/ImpactCarousel.jsx", "to_symbol": "ringOffset", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_symbol": "useCarouselAutoplay", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_symbol": "usePrefersReducedMotion", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/carousel/useInViewReveal.js", "to_symbol": "useInViewReveal", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/legal/AiPolicy.jsx", "from_symbol": "AiPolicy", "to_file": "src/components/legal/LegalPage.jsx", "to_symbol": "LegalPage", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/legal/CookiePolicy.jsx", "from_symbol": "CookiePolicy", "to_file": "src/components/legal/LegalPage.jsx", "to_symbol": "LegalPage", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/legal/LegalPage.jsx", "from_symbol": "LegalPage", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/legal/LegalPage.jsx", "from_symbol": "LegalPage", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/legal/PrivacyPolicy.jsx", "from_symbol": "PrivacyPolicy", "to_file": "src/components/legal/LegalPage.jsx", "to_symbol": "LegalPage", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/volunteerFields.js", "from_symbol": "stepError", "to_file": "src/components/volunteerFields.js", "to_symbol": "empty", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/volunteerFields.js", "from_symbol": "stepError", "to_file": "src/components/volunteerFields.js", "to_symbol": "normalizeLinkedIn", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/volunteerLead.js", "from_symbol": "volunteerEntries", "to_file": "src/components/volunteerFields.js", "to_symbol": "normalizeLinkedIn", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "applyConsentMode", "to_file": "src/consent/consent.js", "to_symbol": "loadGoogleTag", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "applyConsentMode", "to_file": "src/consent/consent.js", "to_symbol": "pushDataLayer", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "applyConsentMode", "to_file": "src/consent/consent.js", "to_symbol": "toConsentMode", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "applyGpc", "to_file": "src/consent/consent.js", "to_symbol": "defaultPreferences", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "applyGpc", "to_file": "src/consent/consent.js", "to_symbol": "hasGlobalPrivacyControl", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "initConsent", "to_file": "src/consent/consent.js", "to_symbol": "applyConsentMode", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "initConsent", "to_file": "src/consent/consent.js", "to_symbol": "deniedPreferences", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "initConsent", "to_file": "src/consent/consent.js", "to_symbol": "pushDataLayer", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "initConsent", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "initConsent", "to_file": "src/consent/consent.js", "to_symbol": "toConsentMode", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "loadGoogleTag", "to_file": "src/consent/consent.js", "to_symbol": "pushDataLayer", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "readConsent", "to_file": "src/consent/consent.js", "to_symbol": "applyGpc", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "saveConsent", "to_file": "src/consent/consent.js", "to_symbol": "applyConsentMode", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "saveConsent", "to_file": "src/consent/consent.js", "to_symbol": "applyGpc", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "saveConsent", "to_file": "src/consent/consent.js", "to_symbol": "defaultPreferences", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "saveConsent", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "subscribeConsent", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/giving/employerMatch.js", "from_symbol": "searchEmployers", "to_file": "src/giving/employerMatch.js", "to_symbol": "names", "resolution": "exact"}
+{"type": "call", "from_file": "src/giving/employerMatch.js", "from_symbol": "searchEmployers", "to_file": "src/giving/employerMatch.js", "to_symbol": "normalize", "resolution": "exact"}
+{"type": "call", "from_file": "src/main.jsx", "from_symbol": null, "to_file": "src/consent/consent.js", "to_symbol": "hasGlobalPrivacyControl", "resolution": "exact"}
+{"type": "call", "from_file": "src/main.jsx", "from_symbol": null, "to_file": "src/consent/consent.js", "to_symbol": "initConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/main.jsx", "from_symbol": null, "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/main.jsx", "from_symbol": "app", "to_file": "src/App.jsx", "to_symbol": "App", "resolution": "exact"}
+{"type": "call", "from_file": "src/tracking/donationConversion.js", "from_symbol": "reportDonation", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "tests/applicantPoolStory.test.js", "from_symbol": null, "to_file": "tests/applicantPoolStory.test.js", "to_symbol": "read", "resolution": "exact"}
+{"type": "call", "from_file": "tests/applicantPoolStory.test.js", "from_symbol": "data", "to_file": "tests/applicantPoolStory.test.js", "to_symbol": "read", "resolution": "exact"}
+{"type": "call", "from_file": "tests/employerMatch.test.js", "from_symbol": null, "to_file": "src/giving/employerMatch.js", "to_symbol": "normalize", "resolution": "exact"}
+{"type": "call", "from_file": "tests/employerMatch.test.js", "from_symbol": null, "to_file": "src/giving/employerMatch.js", "to_symbol": "searchEmployers", "resolution": "exact"}
+{"type": "call", "from_file": "tests/impactStories.test.js", "from_symbol": null, "to_file": "src/tracking/impactStoryClick.js", "to_symbol": "recordImpactStoryClick", "resolution": "exact"}
+{"type": "call", "from_file": "tests/impactStories.test.js", "from_symbol": null, "to_file": "tests/impactStories.test.js", "to_symbol": "read", "resolution": "exact"}
+{"type": "call", "from_file": "tests/lumaPurchase.test.js", "from_symbol": null, "to_file": "src/tracking/lumaPurchase.js", "to_symbol": "recordLumaPurchase", "resolution": "exact"}
+{"type": "call", "from_file": "tests/lumaPurchase.test.js", "from_symbol": null, "to_file": "tests/lumaPurchase.test.js", "to_symbol": "fixture", "resolution": "exact"}
+{"type": "call", "from_file": "tests/volunteerLead.test.js", "from_symbol": null, "to_file": "src/components/volunteerFields.js", "to_symbol": "stepError", "resolution": "exact"}
+{"type": "call", "from_file": "tests/volunteerLead.test.js", "from_symbol": null, "to_file": "src/components/volunteerLead.js", "to_symbol": "isFormReady", "resolution": "exact"}
+{"type": "call", "from_file": "tests/volunteerLead.test.js", "from_symbol": null, "to_file": "src/components/volunteerLead.js", "to_symbol": "volunteerEntries", "resolution": "exact"}
+{"type": "import", "from_file": "scripts/render-impact-pages.jsx", "to_file": null, "to_package": "react-dom"}
+{"type": "import", "from_file": "scripts/render-impact-pages.jsx", "to_file": null, "to_package": "react-helmet-async"}
+{"type": "import", "from_file": "scripts/render-impact-pages.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "scripts/render-impact-pages.jsx", "to_file": "src/App.jsx", "to_package": null}
+{"type": "import", "from_file": "scripts/write-route-pages.mjs", "to_file": null, "to_package": "vite"}
+{"type": "import", "from_file": "scripts/write-route-pages.mjs", "to_file": "src/data/impactRoutes.js", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/App.css", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Apps.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/CookieConsent.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/DataDiplomats.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/DonateBanner.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Footer.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Give.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/GiveThankYou.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Header.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/ImpactArticle.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/ImpactStories.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Partner.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Research.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/ScrollToTop.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Volunteer.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/VolunteerOnboarding.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Workshops.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/legal/AiPolicy.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/legal/CookiePolicy.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/legal/PrivacyPolicy.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/useScrollReveal.js", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantAffiliationPack.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/ApplicantAffiliationPack.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ApplicantAffiliationPack.jsx", "to_file": "src/data/applicantAffiliationLogos.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantAffiliationPack.jsx", "to_file": "src/data/applicantAffiliations.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantAffiliationSankey.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ApplicantAffiliationSankey.jsx", "to_file": "src/data/applicantAffiliationMotivations.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantDataCharts.jsx", "to_file": "src/components/ApplicantPoolStory.css", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantDataCharts.jsx", "to_file": "src/data/applicantPool2026.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/components/ApplicantAffiliationSankey.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/components/ApplicantDataCharts.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/components/ApplicantPreviewArticle.css", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/components/ApplicantReel.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/components/ApplicantReelExtra.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/data/applicantPool2026.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/data/impactRoutes.js", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantReel.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/ApplicantReel.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ApplicantReel.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/ApplicantReel.jsx", "to_file": "src/components/ApplicantAffiliationSankey.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantReel.jsx", "to_file": "src/components/ApplicantReel.css", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantReel.jsx", "to_file": "src/components/ApplicantReelExtra.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantReel.jsx", "to_file": "src/data/applicantPool2026.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantReel.jsx", "to_file": "src/data/applicantVoices.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantReelExtra.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/ApplicantReelExtra.jsx", "to_file": "src/components/ApplicantAffiliationPack.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantReelExtra.jsx", "to_file": "src/data/applicantMapShape.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplicantReelExtra.jsx", "to_file": "src/data/applicantPool2026.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Apps.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/Apps.jsx", "to_file": "src/components/Apps.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Apps.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Apps.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Apps.jsx", "to_file": "src/components/carousel/ImpactCarousel.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Apps.jsx", "to_file": "src/data/impactstories.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Apps.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/CookieConsent.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/CookieConsent.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/CookieConsent.jsx", "to_file": "src/components/CookieConsent.css", "to_package": null}
+{"type": "import", "from_file": "src/components/CookieConsent.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/DataDiplomats.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/DataDiplomats.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/DataDiplomats.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/DataDiplomats.jsx", "to_file": "src/components/DataDiplomats.css", "to_package": null}
+{"type": "import", "from_file": "src/components/DataDiplomats.jsx", "to_file": "src/components/LogoCloud.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/DataDiplomats.jsx", "to_file": "src/components/SectionLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/DataDiplomats.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/DataDiplomats.jsx", "to_file": "src/data/diplomats.json", "to_package": null}
+{"type": "import", "from_file": "src/components/DataDiplomats.jsx", "to_file": "src/data/partnerlogos.json", "to_package": null}
+{"type": "import", "from_file": "src/components/DataDiplomats.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/DonateBanner.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/DonateBanner.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/DonateBanner.jsx", "to_file": "src/components/DonateBanner.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/components/Footer.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/components/SectionLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/data/diplomats.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/data/socialicons.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Give.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/Give.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/Give.jsx", "to_file": "src/components/Give.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Give.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Give.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Give.jsx", "to_file": "src/data/employermatch.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Give.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Give.jsx", "to_file": "src/giving/employerMatch.js", "to_package": null}
+{"type": "import", "from_file": "src/components/GiveThankYou.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/GiveThankYou.jsx", "to_file": null, "to_package": "react-helmet-async"}
+{"type": "import", "from_file": "src/components/GiveThankYou.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/GiveThankYou.jsx", "to_file": "src/components/Give.css", "to_package": null}
+{"type": "import", "from_file": "src/components/GiveThankYou.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GiveThankYou.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GiveThankYou.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/GiveThankYou.jsx", "to_file": "src/tracking/donationConversion.js", "to_package": null}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": "src/components/Header.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": "src/components/SectionLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": "src/data/diplomats.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": null, "to_package": "react-helmet-async"}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": "src/components/ApplicantEditorial.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": "src/components/ImpactStories.css", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": "src/data/applicantStory.js", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": "src/data/impactRoutes.js", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": "src/data/impactnarratives.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactArticle.jsx", "to_file": "src/tracking/impactStoryClick.js", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactStories.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/ImpactStories.jsx", "to_file": null, "to_package": "react-helmet-async"}
+{"type": "import", "from_file": "src/components/ImpactStories.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/ImpactStories.jsx", "to_file": "src/components/ImpactStories.css", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactStories.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactStories.jsx", "to_file": "src/data/applicantStory.js", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactStories.jsx", "to_file": "src/data/impactRoutes.js", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactStories.jsx", "to_file": "src/data/impactnarratives.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactStories.jsx", "to_file": "src/data/impactstories.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ImpactStories.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/LogoCloud.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/LogoCloud.jsx", "to_file": "src/components/LogoCloud.css", "to_package": null}
+{"type": "import", "from_file": "src/components/PageIntro.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/Partner.jsx", "to_file": "src/components/LogoCloud.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Partner.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Partner.jsx", "to_file": "src/components/Partner.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Partner.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Partner.jsx", "to_file": "src/data/partnerlogos.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Partner.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Recaptcha.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/Recaptcha.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/Research.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/Research.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Research.jsx", "to_file": "src/components/Research.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Research.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Research.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/ScrollToTop.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ScrollToTop.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/SectionLink.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/SectionLink.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/Seo.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/Seo.jsx", "to_file": null, "to_package": "react-helmet-async"}
+{"type": "import", "from_file": "src/components/Seo.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/Volunteer.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Volunteer.jsx", "to_file": "src/components/SectionLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Volunteer.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Volunteer.jsx", "to_file": "src/components/Volunteer.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Volunteer.jsx", "to_file": "src/components/VolunteerForm.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Volunteer.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/VolunteerForm.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/VolunteerForm.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/VolunteerForm.jsx", "to_file": "src/components/Recaptcha.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/VolunteerForm.jsx", "to_file": "src/components/VolunteerForm.css", "to_package": null}
+{"type": "import", "from_file": "src/components/VolunteerForm.jsx", "to_file": "src/components/volunteerFields.js", "to_package": null}
+{"type": "import", "from_file": "src/components/VolunteerForm.jsx", "to_file": "src/components/volunteerLead.js", "to_package": null}
+{"type": "import", "from_file": "src/components/VolunteerForm.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/VolunteerForm.jsx", "to_file": "src/data/volunteerForm.json", "to_package": null}
+{"type": "import", "from_file": "src/components/VolunteerOnboarding.jsx", "to_file": null, "to_package": "react-helmet-async"}
+{"type": "import", "from_file": "src/components/VolunteerOnboarding.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/VolunteerOnboarding.jsx", "to_file": "src/components/VolunteerOnboarding.css", "to_package": null}
+{"type": "import", "from_file": "src/components/VolunteerOnboarding.jsx", "to_file": "src/data/onboarding.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Workshops.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/Workshops.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/Workshops.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Workshops.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Workshops.jsx", "to_file": "src/components/Workshops.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Workshops.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/Workshops.jsx", "to_file": "src/data/workshops.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Workshops.jsx", "to_file": "src/tracking/lumaPurchase.js", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": "src/components/carousel/CarouselSlide.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": "src/components/carousel/carousel.css", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": "src/components/carousel/useInViewReveal.js", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": "src/data/impactstories.json", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/useCarouselAutoplay.js", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/carousel/useInViewReveal.js", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/legal/AiPolicy.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/legal/AiPolicy.jsx", "to_file": "src/components/legal/LegalPage.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/AiPolicy.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/CookiePolicy.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/legal/CookiePolicy.jsx", "to_file": "src/components/legal/LegalPage.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/CookiePolicy.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/LegalPage.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/legal/LegalPage.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/LegalPage.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/LegalPage.jsx", "to_file": "src/components/legal/LegalPage.css", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/PrivacyPolicy.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/legal/PrivacyPolicy.jsx", "to_file": "src/components/legal/LegalPage.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/PrivacyPolicy.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/PrivacyPolicy.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/useScrollReveal.js", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/useScrollReveal.js", "to_file": "src/components/useScrollReveal.css", "to_package": null}
+{"type": "import", "from_file": "src/components/volunteerLead.js", "to_file": "src/components/volunteerFields.js", "to_package": null}
+{"type": "import", "from_file": "src/main.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/main.jsx", "to_file": null, "to_package": "react-dom"}
+{"type": "import", "from_file": "src/main.jsx", "to_file": null, "to_package": "react-helmet-async"}
+{"type": "import", "from_file": "src/main.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/main.jsx", "to_file": "src/App.jsx", "to_package": null}
+{"type": "import", "from_file": "src/main.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/main.jsx", "to_file": "src/main.css", "to_package": null}
+{"type": "import", "from_file": "src/tracking/donationConversion.js", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "tests/applicantPoolStory.test.js", "to_file": "src/data/impactRoutes.js", "to_package": null}
+{"type": "import", "from_file": "tests/employerMatch.test.js", "to_file": "src/giving/employerMatch.js", "to_package": null}
+{"type": "import", "from_file": "tests/impactStories.test.js", "to_file": "src/data/impactRoutes.js", "to_package": null}
+{"type": "import", "from_file": "tests/impactStories.test.js", "to_file": "src/tracking/impactStoryClick.js", "to_package": null}
+{"type": "import", "from_file": "tests/lumaPurchase.test.js", "to_file": "src/tracking/lumaPurchase.js", "to_package": null}
+{"type": "import", "from_file": "tests/volunteerLead.test.js", "to_file": "src/components/volunteerFields.js", "to_package": null}
+{"type": "import", "from_file": "tests/volunteerLead.test.js", "to_file": "src/components/volunteerLead.js", "to_package": null}
+{"type": "import", "from_file": "vite.config.js", "to_file": null, "to_package": "@vitejs/plugin-react"}
+{"type": "import", "from_file": "vite.config.js", "to_file": null, "to_package": "vite"}
