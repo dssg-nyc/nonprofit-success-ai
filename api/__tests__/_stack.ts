@@ -90,6 +90,35 @@ export async function staffSession(s: Stack): Promise<{ userId: string; token: s
 }
 
 /**
+ * A partner account: a confirmed email+password user who is a plain `member` of
+ * `organizationId`, signed in. `is_admin()` is false for it, and RLS shows it only the
+ * businesses and engagements it owns (0001_core `*_select_own`). The caller registers the
+ * user with `cleanup.user()`; the organization is the staff session's.
+ */
+export async function partnerSession(s: Stack, organizationId: string): Promise<{ userId: string; token: string }> {
+  const email = `partner-${crypto.randomUUID()}@example.test`;
+  const password = crypto.randomUUID();
+  const { data: created, error: createErr } = await s.service.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  if (createErr || !created.user) throw new Error(`integration: createUser failed: ${createErr?.message}`);
+  const userId = created.user.id;
+  const { error: memberErr } = await s.service
+    .from('organization_members')
+    .insert({ organization_id: organizationId, user_id: userId, role: 'member' });
+  if (memberErr) throw new Error(`integration: membership insert failed: ${memberErr.message}`);
+
+  const client = createClient<Database>(s.url, s.anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error || !data.session) throw new Error(`integration: sign-in failed: ${error?.message}`);
+  return { userId, token: data.session.access_token };
+}
+
+/**
  * A pending intake, filed the way `/api/route-intake` files it: the service role calling
  * `submit_scout_intake()` (0007; service-role only since 0018, so a session cannot). Returns
  * an anonymous session too, so a test can act as the submitter. The routing result is the

@@ -296,7 +296,7 @@ person with a deployment URL.
 |---|---|---|---|---|
 | **Unit** — `api/__tests__/*.test.ts`, `src/**/__tests__/` | handler logic, zod schemas, HTTP mapping, log lines (`addLogSink`) | Supabase client, model gateway | `npm test` (in `make gate`) | `ci` job |
 | **Database** — `supabase/tests/*.test.sql` (pgTAP) | schema, RLS, triggers, every RPC, `agent_run_metrics` | nothing (runs as each role inside a rolled-back transaction) | `make db-test` | `db-test` job |
-| **Integration** — `api/__tests__/*.int.test.ts` | handlers in-process against the **running local stack**: Auth sessions, RLS, RPCs, the rows filed, `x-request-id` | the model only (`agents/scout/model`) | `make api-test` (after `make db-start`) | `api-test` job |
+| **Integration** — `api/__tests__/*.int.test.ts` | handlers in-process against the **running local stack**: Auth sessions, RLS, RPCs, the rows filed, `x-request-id` | the model only (`agents/scout/model`; the Envoy, Chronicle and Architect model paths in `cross-tenant.int.test.ts`, which asserts a refused request never reaches them) | `make api-test` (after `make db-start`) | `api-test` job |
 
 ### Unit
 

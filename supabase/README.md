@@ -288,6 +288,7 @@ squashed files may still be edited in place; after it, take the next free number
 | `idempotency.test.sql` | `claim_idempotency_key()` / `release_idempotency_key()` (one holder per key, release only by the holder, 60 s expiry), `submit_scout_intake_keyed()` and `scout_intake_by_key()` (replay, service-role-only) |
 | `salesforce.test.sql` | The stand-in's boundary: no direct table reads, `upsert_applicant()` idempotency and name/title split, `get_contacts()` admin-only. Needs `migrations/reference/salesforce/schema.sql` loaded (every `db reset` / `db start` does) |
 | `cross_tenant.test.sql` | Two nonprofits, a third-org owner and a staff user against `journey_quests`, `journey_status`, `lesson_progress`, `learning_profiles`, `learning_memberships`: no cross-tenant read, update, delete or re-homing of a row; staff write limits; the service role as the only membership writer (#99) |
+| `cross_tenant_volunteer.test.sql` | Two volunteer teams, an organization admin who is not staff, staff and the anonymous session against `volunteer_teams`, `volunteer_team_members`, `volunteer_missions` and `feedback_responses`: no direct table access for any API role, another team's mission cannot be read or started, only `users.role = 'admin'` assigns, feedback answers are own-row and final (#99) |
 
 It documents what the schema does today, including the org model (see above), not what
 C1 will make it. Every row count is scoped to fixture ids, so rows left in the local
