@@ -130,7 +130,7 @@ UI → `model/`/`observability/`/agent `model.ts`, and `lib/` → agents/UI.)*
 - `docs/` — tracked, shared documentation: the PRD (pdf + html), the generated system-design
   record (html), `architect-design.md` (the superseded Architect source spec), the client-journey
   docs (`client-journey-vision.md`, `client-success-journey.md`), `learning-hub-open-questions.md`,
-  `salesforce-lead-fields.md`, `code-map-design.md` (the design of the code map of the organization's repositories; Phases 1–3 built, #141), `pii-inventory.md` (where personal data goes, and the three known gaps, #99) and `operations.md` (restore drill, proven once on 2026-12-30; the agent alert; pausing the agents; incident steps, #137). Build contracts live in `.claude/specs/`, not here.
+  `salesforce-lead-fields.md`, `code-map-design.md` (the design of the code map of the organization's repositories; Phases 1–4 built, #141), `pii-inventory.md` (where personal data goes, and the three known gaps, #99) and `operations.md` (restore drill, proven once on 2026-12-30; the agent alert; pausing the agents; incident steps, #137). Build contracts live in `.claude/specs/`, not here.
 - `.claude/docs/` — plans, research, archive. **Git-ignored**, so nothing here is visible
   to collaborators; anything that must be shared belongs under `docs/`.
 - `tools/code-map/` and `code-map/` — the code map of the organization's repositories (#141). The tool is
@@ -145,8 +145,15 @@ UI → `model/`/`observability/`/agent `model.ts`, and `lib/` → agents/UI.)*
   never edit it by hand. The `code-map` CI job runs the tool's tests and `code-map check`, which fails on an
   email address or key pattern anywhere under `code-map/`, on a repository whose three files are missing or
   stale, and when the output for four real files differs from the hand-made answers in `tools/code-map/golden/`, and when more than 15% of a repository's lines match no classification rule.
-  This repository's own entry is as of the commit `make code-map` last ran at, so it trails `main`. Profiles
-  (Phase 4) are not built.
+  This repository's own entry is as of the commit `make code-map` last ran at, so it trails `main`.
+  Phase 4 (profiles) is built: `code-map/repos/<name>/profile.md` is the one file under `code-map/` a model
+  writes, drafted in a maintainer's session with the `repo-profile` skill (`.claude/skills/repo-profile/`) and
+  approved by a person in a pull request. The skill reads source only through `code-map show <repo> <path>`
+  (files the map read, notebook outputs stripped), at most 25 files per repository. In a profile, backticks are
+  for repository paths only; `code-map check` fails on a backticked name `files.jsonl` does not list, a missing
+  section, or a `Profiled:` line that disagrees with the inventory. `make code-map-profiles` links profiles from
+  the inventory and `INDEX.md`. Ten are drafted (four hackathon, six public active); the three private
+  repositories are not profiled until @jyr-ai settles decision 6 of `docs/code-map-design.md`.
 
 ### Tests colocate
 

@@ -12,6 +12,7 @@ from code_map.classify import SET_ASIDE, UNCLASSIFIED, UNCLASSIFIED_LIMIT, WORK,
 from code_map.index import FILE_NAMES, code_line_shares, dumps_jsonl, loads_jsonl
 from code_map.inventory import dumps
 from code_map.leak import scan_dir
+from code_map.profile import PROFILE, check_profile
 from code_map.render import render
 from code_map.status import KINDS, STATUSES
 
@@ -77,6 +78,11 @@ def _check_repo(repo: dict[str, Any], directory: Path) -> list[str]:
             f"{name}: {repo['work'][UNCLASSIFIED]:.0%} of its lines are unclassified (limit "
             f"{UNCLASSIFIED_LIMIT:.0%}); add a rule to tools/code-map/rules/classify.yaml"
         )
+    profile = directory / PROFILE
+    if profile.exists():
+        problems.extend(check_profile(repo, profile.read_text(encoding="utf-8"), files))
+    if repo.get("profile") != (f"repos/{name}/{PROFILE}" if profile.exists() else None):
+        problems.append(f"{name}: inventory.json and {PROFILE} disagree on whether there is a profile; run `make code-map-profiles`")
     return problems
 
 
@@ -159,6 +165,8 @@ def check(out_dir: Path, golden_dir: Path | None = None) -> list[str]:
     for repo in inventory.get("repos", []):
         if repo.get("name") not in wanted and "languages_code_lines" in repo:
             problems.append(f"{repo['name']}: carries code-line shares but has no code map")
+        if repo.get("name") not in wanted and "profile" in repo:
+            problems.append(f"{repo['name']}: carries a profile but has no code map")
     if golden_dir is not None:
         problems.extend(_check_golden(out_dir, golden_dir))
 

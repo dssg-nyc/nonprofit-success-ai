@@ -511,6 +511,23 @@ Rules for the skill, taken from librarian's repo audit:
 - **Written once per commit.** A profile is redone only when asked, or when the repository
   has changed since its `Profiled` line. A hackathon repository is normally profiled once.
 
+**As built (2026-12-30).** Four things differ from the text above, or were left open by it:
+
+- The skill does not read the checkout directly. It reads source through
+  `code-map show <repository> <path>`, which prints only a file `files.jsonl` lists as read,
+  strips notebook outputs and refuses a link or a path outside the checkout. The skip list
+  and the notebook rule are therefore enforced by the tool and not by the skill's wording.
+- In a profile, backticks are for repository paths and nothing else. The check takes every
+  backticked string as a path and fails when `files.jsonl` does not list it, so a function
+  name or a command is written in plain text.
+- The inventory's `profile` key is absent until the file exists, not `null` as in the
+  example in section 4. `code-map profiles` sets it and the link in `INDEX.md`, offline.
+- A profile is linked from `INDEX.md` as soon as its file is on the branch. "Only a merged
+  profile is linked" holds because the link and the profile arrive in the same pull request.
+
+Ten profiles are drafted: the four hackathon repositories and the six public active ones.
+The three private repositories wait on decision 6.
+
 **Done when:** every active and hackathon repository has a reviewed profile, and the eight
 questions in section 1 have been answered from the files by someone who did not build the
 indexer.

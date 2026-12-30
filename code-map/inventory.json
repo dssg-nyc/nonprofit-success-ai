@@ -117,7 +117,8 @@
       "work": {
         "frontend": 0.982,
         "infra": 0.018
-      }
+      },
+      "profile": "repos/datadiplomats-website/profile.md"
     },
     {
       "name": "DSSG-nyc-zaptracker",
@@ -162,7 +163,8 @@
         "ai": 0.082,
         "infra": 0.034,
         "unclassified": 0.011
-      }
+      },
+      "profile": "repos/DSSG-nyc-zaptracker/profile.md"
     },
     {
       "name": "dssg-nyc.github.io",
@@ -201,7 +203,8 @@
       "work": {
         "frontend": 0.987,
         "infra": 0.013
-      }
+      },
+      "profile": "repos/dssg-nyc.github.io/profile.md"
     },
     {
       "name": "dssg-volunteer-dash",
@@ -239,7 +242,8 @@
         "infra": 0.033,
         "backend": 0.004,
         "unclassified": 0.001
-      }
+      },
+      "profile": "repos/dssg-volunteer-dash/profile.md"
     },
     {
       "name": "email-template",
@@ -309,7 +313,8 @@
         "ai": 0.056,
         "data_prep": 0.029,
         "infra": 0.001
-      }
+      },
+      "profile": "repos/FOIA-Fluent/profile.md"
     },
     {
       "name": "fss-superspeeder-policy-tracker",
@@ -456,7 +461,8 @@
         "infra": 0.069,
         "data_prep": 0.034,
         "unclassified": 0.004
-      }
+      },
+      "profile": "repos/grantpilot-ai/profile.md"
     },
     {
       "name": "KAVI-datathon",
@@ -503,7 +509,8 @@
         "backend": 0.108,
         "infra": 0.017,
         "unclassified": 0.008
-      }
+      },
+      "profile": "repos/KAVI-datathon/profile.md"
     },
     {
       "name": "leadership-onboarding",
@@ -572,7 +579,8 @@
         "frontend": 0.582,
         "data_prep": 0.345,
         "infra": 0.073
-      }
+      },
+      "profile": "repos/lescc-hackathon/profile.md"
     },
     {
       "name": "nonprofit-success-ai",
@@ -618,7 +626,8 @@
         "ai": 0.295,
         "infra": 0.028,
         "unclassified": 0.003
-      }
+      },
+      "profile": "repos/nonprofit-success-ai/profile.md"
     },
     {
       "name": "nonprofit-success-portal",
@@ -710,7 +719,8 @@
       "work": {
         "data_prep": 0.93,
         "infra": 0.07
-      }
+      },
+      "profile": "repos/stop-super-speeders-hackathon/profile.md"
     },
     {
       "name": "task-tracker",

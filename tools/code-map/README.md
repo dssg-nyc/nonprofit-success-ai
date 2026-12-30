@@ -6,13 +6,16 @@ imports and calls. The output is committed in [`code-map/`](../../code-map/);
 start at [`code-map/INDEX.md`](../../code-map/INDEX.md). Issue #141.
 
 Phase 1 (the inventory), Phase 2 (files, symbols and edges per repository) and Phase 3 (the
-kind of work each file is) are built. Per-repository profiles come later.
+kind of work each file is) are built. Phase 4 (a written profile per repository) is built
+and in progress: the public active and hackathon repositories have a draft, the private ones
+wait on a decision (see [Profiles](#profiles)).
 
 ## Run it
 
 ```sh
 make code-map         # rebuild code-map/ from GitHub: the inventory, then each repository's map
 make code-map-check   # the tool's tests, then an offline check of code-map/ (what CI runs)
+make code-map-profiles  # link every profile.md from the inventory and INDEX.md, offline
 ```
 
 `make code-map` needs `uv` and GitHub access that can see the organization's private
@@ -105,6 +108,45 @@ repository's shares by lines, with `unclassified` for code no rule matched. Abov
 unclassified, `code-map check` fails and the fix is a new rule.
 
 To see what a rule labelled, search `files.jsonl` across `code-map/repos/` for its id.
+
+## Profiles
+
+`code-map/repos/<name>/profile.md` is the one file under `code-map/` written by a model and
+not by the tool. A maintainer drafts it in a Claude Code session with the `repo-profile`
+skill ([`.claude/skills/repo-profile/SKILL.md`](../../.claude/skills/repo-profile/SKILL.md)),
+one repository at a time, and a person approves it in a pull request. Nothing runs
+unattended and no API key is involved.
+
+The skill reads source only through one command, which is where the reading rules are kept:
+
+```sh
+cd tools/code-map && uv run --locked code-map show <name> <path>
+```
+
+It prints a file from the checkout only if `files.jsonl` lists it as read (so never a data
+file, a secret file or a generated one), prints a notebook's cells without their outputs,
+and refuses a link or a path outside the checkout. The skill shows at most 25 files per
+repository.
+
+After adding or removing a profile, run `make code-map-profiles`. It sets the `profile` key
+on that repository's inventory entry and the link in `INDEX.md`. The key is present only
+when the file exists.
+
+`code-map check` fails a profile when:
+
+- its first two lines are not the title and the `Profiled:` line for the commit, status and
+  kind (or event) the inventory records;
+- a section is missing, out of order or empty. Active: What it does, Stack, What you can
+  borrow, State. Hackathon: The problem, The data, How it was solved, What was delivered,
+  What you can borrow, What it does not show;
+- a section other than "What it does not show" cites no path, or "What you can borrow" has
+  fewer than one or more than seven items, or an item cites no path;
+- anything in backticks is not a path `files.jsonl` lists (a directory ends with `/`). In a
+  profile, backticks are for paths only: a function name or a command goes in plain text;
+- the inventory's `profile` key and the file disagree.
+
+The check proves a cited file exists. It cannot prove the sentence about it is true; that is
+what the reviewer is for.
 
 ## Answer files
 

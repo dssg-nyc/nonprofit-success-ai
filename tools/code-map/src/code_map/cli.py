@@ -1,5 +1,7 @@
 """`code-map inventory` lists the repositories, `code-map index` maps the code of each active
-and hackathon one (both need GitHub access), and `code-map check` verifies the result offline."""
+and hackathon one (both need GitHub access), and `code-map check` verifies the result offline.
+`code-map show` prints one mapped file for the profile skill, and `code-map profiles` links the
+profiles that exist from the index; both are offline."""
 
 from __future__ import annotations
 
@@ -20,6 +22,7 @@ from code_map.checkout import CheckoutError, checkout
 from code_map.github import GitHub, GitHubError
 from code_map.index import index_repo, write
 from code_map.inventory import build, dumps
+from code_map.profile import ShowError, link_profiles, show
 from code_map.render import render
 from code_map.skip import SkipRules
 
@@ -74,6 +77,7 @@ def _inventory(args: argparse.Namespace) -> int:
             repo["languages_code_lines"] = old["languages_code_lines"]
             if "work" in old:
                 repo["work"] = old["work"]
+    link_profiles(inventory, args.out)
     (args.out / "inventory.json").write_text(dumps(inventory), encoding="utf-8")
     (args.out / "INDEX.md").write_text(render(inventory), encoding="utf-8")
     print(f"wrote {len(inventory['repos'])} repositories to {args.out}")
@@ -121,6 +125,7 @@ def _index(args: argparse.Namespace) -> int:
         for note in result.notes:
             print(f"  note: {note}")
 
+    link_profiles(inventory, args.out)
     inventory_path.write_text(dumps(inventory), encoding="utf-8")
     (args.out / "INDEX.md").write_text(render(inventory), encoding="utf-8")
     for line in flagged:
@@ -135,10 +140,32 @@ def _check(args: argparse.Namespace) -> int:
     return _report(problems)
 
 
+def _profiles(args: argparse.Namespace) -> int:
+    """Offline: record which repositories have a profile.md, and link them from INDEX.md."""
+    inventory_path = args.out / "inventory.json"
+    inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+    link_profiles(inventory, args.out)
+    inventory_path.write_text(dumps(inventory), encoding="utf-8")
+    (args.out / "INDEX.md").write_text(render(inventory), encoding="utf-8")
+    print(f"{sum(1 for repo in inventory['repos'] if 'profile' in repo)} profiles linked")
+    return 0
+
+
+def _show(args: argparse.Namespace) -> int:
+    """Offline: print one file of a mapped repository, for the repo-profile skill."""
+    try:
+        sys.stdout.write(show(args.out, args.cache, args.repo, args.path))
+    except ShowError as err:
+        print(f"not shown: {err}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="code-map", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name, func in (("inventory", _inventory), ("index", _index), ("check", _check)):
+    commands = (("inventory", _inventory), ("index", _index), ("check", _check), ("profiles", _profiles), ("show", _show))
+    for name, func in commands:
         command = sub.add_parser(name)
         command.add_argument("--out", type=Path, default=DEFAULT_OUT)
         command.set_defaults(func=func)
@@ -146,6 +173,10 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--org", default="dssg-nyc")
         if name == "index":
             command.add_argument("--only", nargs="*", help="index only these repositories")
+        if name == "show":
+            command.add_argument("repo")
+            command.add_argument("path")
+        if name in ("index", "show"):
             command.add_argument("--cache", type=Path, default=Path.home() / ".cache" / "code-map" / "checkouts")
     args = parser.parse_args(argv)
     return args.func(args)

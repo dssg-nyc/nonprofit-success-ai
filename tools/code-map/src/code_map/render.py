@@ -51,6 +51,8 @@ def _what(repo: dict[str, Any]) -> str:
         parts.append(f"Receives its code from `{repo['pushed_from']}`; see that entry.")
     if "languages_code_lines" in repo:
         parts.append(f"[Code map](repos/{repo['name']}/)")
+    if repo.get("profile"):
+        parts.append(f"[Profile]({repo['profile']})")
     if repo.get("homepage"):
         parts.append(f"[Live]({repo['homepage']})")
     if not repo.get("status_confirmed", True):
@@ -114,6 +116,10 @@ def render(inventory: dict[str, Any]) -> str:
         "and lines. Signatures carry no default values.",
         "- `edges.jsonl`: `import` edges to a file in the repository (`to_file`) or an outside "
         "package (`to_package`), and `call` edges from one symbol to another.",
+        "",
+        "A repository with a `Profile` link also has `profile.md`: what it does, its stack and what "
+        "can be borrowed from it, each claim with the file that shows it. A profile is drafted by a "
+        "model from the code and approved by a person before it is linked here.",
         "",
         "To find which repositories use a package, search `edges.jsonl` across `repos/` for its "
         "`to_package`. To see how a route or function is built, find it in `symbols.jsonl` and "
