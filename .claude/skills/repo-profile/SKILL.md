@@ -104,6 +104,27 @@ An **active** repository has exactly these sections, in this order:
 | `## What you can borrow` | Three to seven items: `- <the reusable thing>: <path>. <what you would need to change>` |
 | `## State` | Does it run, is it deployed, has it tests, when was it last pushed |
 
+An active repository whose kind is **service** has a fifth section, last. It is the review
+part of the profile, and `code-map/MAINTENANCE.md` copies it for the service's maintainer:
+
+| Section | What goes in it |
+|---|---|
+| `## What to improve` | One to five items, most important first: `- <the change>. <path> <what the code does now, and why that costs something>` |
+
+Rules for `What to improve`:
+
+- Each item is a change a maintainer could make in one pull request, and names the file it
+  is about. "Add tests" is not an item; "test the deadline arithmetic in <path>, which has
+  none and sets a legal date" is.
+- Only from code you showed in step 3. Say what the code does now before saying what to
+  change; if you read the route and not the service behind it, say which.
+- Prefer what fails silently, costs money, loses data or exposes personal data over style.
+  No item about formatting, naming or taste.
+- Where another DSSG repository already solved it, name that repository in plain text.
+- It is a reading, not an audit: never write that something is secure, correct or complete.
+- If you find a way to get into a running service or to read other people's data, do not
+  write the steps. Write the change that closes it, and tell the maintainer at hand-off.
+
 A **hackathon** repository is profiled for how the problem was solved:
 
 | Section | What goes in it |

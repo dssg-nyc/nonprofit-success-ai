@@ -17,8 +17,13 @@ from code_map.index import loads_jsonl
 
 PROFILE = "profile.md"
 MAX_BORROW = 7
+MAX_IMPROVE = 5
+IMPROVE = "What to improve"
 SECTIONS = {
     "active": ("What it does", "Stack", "What you can borrow", "State"),
+    # A service is something someone runs, so its profile is also a review: what a
+    # maintainer should change next. MAINTENANCE.md lists these beside the fixed checks.
+    "service": ("What it does", "Stack", "What you can borrow", "State", IMPROVE),
     "hackathon": (
         "The problem", "The data", "How it was solved", "What was delivered", "What you can borrow",
         "What it does not show",
@@ -54,6 +59,24 @@ def header(repo: dict[str, Any], date: str, commit: str) -> str:
     return line
 
 
+def sections_for(repo: dict[str, Any]) -> tuple[str, ...]:
+    if repo.get("status") == "active" and repo.get("kind") == "service":
+        return SECTIONS["service"]
+    return SECTIONS.get(repo.get("status"), ())
+
+
+def improvements(text: str) -> list[str]:
+    """The items under `What to improve`, without their `- `. Empty when there is no such section."""
+    items: list[str] = []
+    inside = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            inside = line[3:].strip() == IMPROVE
+        elif inside and line.startswith("- "):
+            items.append(line[2:].strip())
+    return items
+
+
 def _cites(text: str, paths: set[str], directories: set[str]) -> tuple[list[str], list[str]]:
     """(spans that name a listed file or directory, spans that name neither)."""
     good, bad = [], []
@@ -82,7 +105,7 @@ def check_profile(repo: dict[str, Any], text: str, files: list[dict[str, Any]]) 
         if lines[1] != header(repo, match.group(1), match.group(2)):
             problems.append(f"{name}: profile.md, status, kind or event on line 2 differs from inventory.json")
 
-    wanted = SECTIONS.get(repo["status"], ())
+    wanted = sections_for(repo)
     sections: dict[str, list[str]] = {}
     order = []
     current: list[str] | None = None
@@ -120,6 +143,12 @@ def check_profile(repo: dict[str, Any], text: str, files: list[dict[str, Any]]) 
         problems.append(f"{name}: profile.md, 'What you can borrow' needs one to {MAX_BORROW} items, each starting `- `")
     if any(not _cites(bullet, paths, directories)[0] for bullet in bullets):
         problems.append(f"{name}: profile.md, an item under 'What you can borrow' names no file")
+    if IMPROVE in wanted:
+        items = [line for line in sections[IMPROVE] if line.startswith("- ")]
+        if not 1 <= len(items) <= MAX_IMPROVE:
+            problems.append(f"{name}: profile.md, '{IMPROVE}' needs one to {MAX_IMPROVE} items, each starting `- `")
+        if any(not _cites(item, paths, directories)[0] for item in items):
+            problems.append(f"{name}: profile.md, an item under '{IMPROVE}' names no file")
     return problems
 
 

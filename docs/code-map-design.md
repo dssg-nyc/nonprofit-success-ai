@@ -587,7 +587,7 @@ anyone else and what waits on a decision. Nothing here changes the format of `fi
 | 6 | Manifest and the reader for it | Built | Nobody |
 | 6 | The template repository itself | Contents written in `tools/code-map/template/`; the repository does not exist | An organization owner creates it and chooses a license |
 | 7 | Weekly run that opens a pull request | Built, not yet run on GitHub (a scheduled workflow runs only from the default branch) | A repository admin allows Actions to open pull requests; decision 3 for private repositories |
-| 7 | Maintenance proposals | Built as a list, `code-map/MAINTENANCE.md`; nothing is filed | @jyr-ai: which checks, who approves, whether anything is ever filed |
+| 7 | Maintenance proposals | Built as a list for services only, `code-map/MAINTENANCE.md`: reviewed improvements from each service's profile and six fixed checks; nothing is filed | @jyr-ai: which checks, who approves, whether anything is ever filed |
 | 7 | Retrospective for an inactive repository | Flagged in the weekly pull request; none written by the tool | @jyr-ai |
 
 How each built part works, command by command, is in `tools/code-map/README.md`. Where the
@@ -748,9 +748,15 @@ request. It files nothing in any other repository.
   a deployed service with no push in six months.
 - **As built:** also "no description", and the list is a committed page,
   `code-map/MAINTENANCE.md`, as well as a section of the pull request, so it can be read
-  between runs. Hackathon repositories are asked only for a README, a description and a
-  license: they are frozen, and those three are what a borrower needs. First run,
-  2026-12-30: 21 proposals across 9 of 12 mapped repositories, 8 of them a missing license.
+  between runs. Only an active repository of kind `service` gets proposals; hackathon
+  repositories and websites get none, as the issue says.
+- **Suggestions from the profile, as built:** a service's profile ends with
+  `## What to improve`, one to five changes that each name a file, written in the profile
+  session from code read through `code-map show` and approved with the profile. The check
+  enforces the section for services; the page copies the items under "From the review".
+  It is one reading of part of the code (at most 25 files), not an audit. As of 2026-12-30:
+  20 improvements across the four public services and 17 fixed-check proposals across all
+  six services. The two private services have none until decision 6.
 - Not in the first version: failing CI on the default branch and dependencies with known
   vulnerabilities. Both need endpoints the indexer does not call, and the second needs
   wider access than read-only contents.

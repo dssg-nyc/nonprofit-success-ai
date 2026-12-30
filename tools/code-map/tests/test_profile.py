@@ -7,7 +7,7 @@ import pytest
 from code_map.check import check
 from code_map.index import dumps_jsonl
 from code_map.inventory import dumps
-from code_map.profile import ShowError, check_profile, header, link_profiles, show
+from code_map.profile import ShowError, check_profile, header, improvements, link_profiles, show
 from code_map.render import render
 
 FILES = [
@@ -18,6 +18,7 @@ FILES = [
 ]
 HACKATHON = {"name": "demo", "status": "hackathon", "kind": None, "event": None, "indexed_commit": "a" * 40}
 ACTIVE = {"name": "demo", "status": "active", "kind": "service", "event": None, "indexed_commit": "a" * 40}
+WEBSITE = {**ACTIVE, "kind": "website"}
 
 GOOD_ACTIVE = """# demo
 Profiled: 2026-12-30 at commit aaaaaaaaaaaa. Status: active. Kind: service.
@@ -33,6 +34,9 @@ Python, run from `app/`.
 
 ## State
 No tests. Setup is in `README.md`.
+
+## What to improve
+- Rows with no id are dropped without a count: `app/main.py`. Log how many, so a bad file is noticed.
 """
 
 GOOD_HACKATHON = """# demo
@@ -61,6 +65,25 @@ Whether the result was checked.
 def test_a_well_formed_profile_passes():
     assert check_profile(ACTIVE, GOOD_ACTIVE, FILES) == []
     assert check_profile(HACKATHON, GOOD_HACKATHON, FILES) == []
+
+
+def test_only_a_service_is_reviewed():
+    without = GOOD_ACTIVE.split("## What to improve")[0]
+    site = without.replace("Kind: service.", "Kind: website.")
+    assert check_profile(WEBSITE, site, FILES) == []
+    assert any("What to improve" in p for p in check_profile(ACTIVE, without, FILES))
+    assert improvements(GOOD_ACTIVE) == [
+        "Rows with no id are dropped without a count: `app/main.py`. Log how many, so a bad file is noticed."
+    ]
+    assert improvements(without) == []
+
+
+def test_improvements_are_counted_and_each_names_a_file():
+    item = "- Rows with no id are dropped without a count: `app/main.py`. Log how many, so a bad file is noticed.\n"
+    many = GOOD_ACTIVE.replace(item, "".join(f"- Item {n}: `app/main.py`.\n" for n in range(6)))
+    assert any("'What to improve' needs one to 5 items" in p for p in check_profile(ACTIVE, many, FILES))
+    bare = GOOD_ACTIVE.replace(item, "- Log more.\n")
+    assert any("under 'What to improve' names no file" in p for p in check_profile(ACTIVE, bare, FILES))
 
 
 def test_the_event_is_on_the_profiled_line_when_the_inventory_has_one():

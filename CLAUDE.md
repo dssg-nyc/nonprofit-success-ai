@@ -161,9 +161,11 @@ UI → `model/`/`observability/`/agent `model.ts`, and `lib/` → agents/UI.)*
   An import is counted, not a call. The parts of Phases 5–7 that need no decision are built too.
   A repository can carry a manifest, `.dssg/project.yaml` (kind, partner, event, planned stack; no people),
   which sets its status when `repos.yaml` has no line for it; `repos.yaml` wins, and a manifest that fails any
-  test is ignored whole. `code-map/MAINTENANCE.md` (`make code-map-maintain`) lists what each mapped repository
-  lacks (README, description, license, CI, tests, six months without a push) with the text an issue would
-  carry; nothing is filed anywhere. `tools/code-map/references.yaml` is the hand-written list of outside
+  test is ignored whole. `code-map/MAINTENANCE.md` (`make code-map-maintain`) lists what each service (active, kind `service`;
+  hackathon repositories and websites get none) could improve: the items of its profile's `## What to improve`
+  section, which a service profile must have (one to five, each naming a file, written in the profile session
+  and reviewed with it), and six fixed checks (README, description, license, CI, tests, six months without a
+  push); nothing is filed anywhere. `tools/code-map/references.yaml` is the hand-written list of outside
   projects (`make code-map-references`); it is empty, so there is no `REFERENCES.md`. `tools/code-map/template/`
   holds the contents of the organization's project template until an organization owner creates that
   repository. `.github/workflows/code-map.yml` is the weekly run (Mondays, or by hand): it refreshes the public

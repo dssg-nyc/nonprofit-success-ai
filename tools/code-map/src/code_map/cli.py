@@ -78,7 +78,7 @@ def _write_derived(inventory: dict, out: Path) -> None:
     (out / "inventory.json").write_text(dumps(inventory), encoding="utf-8")
     (out / "INDEX.md").write_text(render(inventory), encoding="utf-8")
     (out / TECH_FILE).write_text(render_tech(inventory), encoding="utf-8")
-    (out / MAINTENANCE_FILE).write_text(render_maintenance(inventory), encoding="utf-8")
+    (out / MAINTENANCE_FILE).write_text(render_maintenance(inventory, out), encoding="utf-8")
 
 
 def _carried(path: Path | None) -> set[str]:

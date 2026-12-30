@@ -12,7 +12,7 @@ from code_map.classify import SET_ASIDE, UNCLASSIFIED, UNCLASSIFIED_LIMIT, WORK,
 from code_map.index import FILE_NAMES, code_line_shares, dumps_jsonl, loads_jsonl
 from code_map.inventory import dumps
 from code_map.leak import scan_dir
-from code_map.maintain import MAINTENANCE_FILE, as_of, proposals, render_maintenance
+from code_map.maintain import MAINTENANCE_FILE, as_of, is_service, proposals, render_maintenance
 from code_map.profile import PROFILE, check_profile
 from code_map.references import REFERENCES_FILE, load as load_references, render_references
 from code_map.render import render
@@ -85,7 +85,7 @@ def _check_repo(
         )
     if tech is not None and repo.get("technologies") != tech.used(files, records["edges.jsonl"]):
         problems.append(f"{name}: technologies do not match edges.jsonl and tech.yaml; run `make code-map-tech`")
-    if maintenance and repo.get("maintenance") != proposals(repo, files, today):
+    if maintenance and repo.get("maintenance") != (proposals(repo, files, today) if is_service(repo) else None):
         problems.append(f"{name}: maintenance proposals do not match the code map; run `make code-map-maintain`")
     profile = directory / PROFILE
     if profile.exists():
@@ -186,8 +186,8 @@ def check(
             problems.append(f"{repo['name']}: carries code-line shares but has no code map")
         if repo.get("name") not in wanted and "technologies" in repo:
             problems.append(f"{repo['name']}: carries technologies but has no code map")
-        if repo.get("name") not in wanted and "maintenance" in repo:
-            problems.append(f"{repo['name']}: carries maintenance proposals but has no code map")
+        if "maintenance" in repo and (repo.get("name") not in wanted or not is_service(repo)):
+            problems.append(f"{repo['name']}: carries maintenance proposals but is not a mapped service")
         if repo.get("name") not in wanted and "profile" in repo:
             problems.append(f"{repo['name']}: carries a profile but has no code map")
     if golden_dir is not None:
@@ -212,7 +212,7 @@ def check(
         page = out_dir / MAINTENANCE_FILE
         if not page.exists():
             problems.append(f"{MAINTENANCE_FILE} does not exist; run `make code-map-maintain`")
-        elif page.read_text(encoding="utf-8") != render_maintenance(inventory):
+        elif page.read_text(encoding="utf-8") != render_maintenance(inventory, out_dir):
             problems.append(f"{MAINTENANCE_FILE} does not match inventory.json; run `make code-map-maintain`")
 
     if references is not None and tech is not None:

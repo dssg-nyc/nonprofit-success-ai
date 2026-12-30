@@ -20,7 +20,7 @@ make code-map         # rebuild code-map/ from GitHub: the inventory, then each 
 make code-map-check   # the tool's tests, then an offline check of code-map/ (what CI runs)
 make code-map-profiles  # link every profile.md from the inventory and INDEX.md, offline
 make code-map-tech    # rewrite TECH.md (which repository uses which technology), offline
-make code-map-maintain  # rewrite MAINTENANCE.md (what each repository lacks), offline
+make code-map-maintain  # rewrite MAINTENANCE.md (what each service should improve), offline
 make code-map-references  # check references.yaml and rewrite REFERENCES.md, offline
 ```
 
@@ -211,19 +211,32 @@ here until an organization owner creates that repository;
 
 ## Maintenance proposals
 
-`code-map/MAINTENANCE.md` lists what each mapped repository lacks, with the title and text
-an issue for it would carry. **Nothing is filed anywhere**: the page is the list a person
+`code-map/MAINTENANCE.md` lists what the maintainer of each **service** could improve: an
+active repository whose kind is `service`. A hackathon repository is frozen and gets none,
+and neither does a website. **Nothing is filed anywhere**: the page is the list a person
 approves from, and whether anything is ever filed in another repository is not decided
 (design doc, decision 10).
 
-| Id | Found when | Asked of |
-|---|---|---|
-| `readme` | no README at the top level | every mapped repository |
-| `description` | GitHub's description is empty | every mapped repository |
-| `license` | GitHub names no license and no license file is listed | every mapped repository |
-| `ci` | no file under `.github/workflows/` | active repositories |
-| `tests` | no file the classification labels `tests` | services |
-| `quiet` | no push in six months | services and websites |
+There are two kinds of proposal.
+
+**From the review.** A service's profile ends with `## What to improve`: one to five
+changes, most important first, each naming the file it is about. They are written in the
+same maintainer's session as the rest of the profile, from code read through
+`code-map show`, and approved with it in a pull request. `code-map check` fails a service
+profile without the section, with more than five items, or with an item that names no file
+the map lists. The tool never writes these; `make code-map-maintain` only copies them onto
+the page. A service with no profile shows as "no profile yet" (today the private ones).
+
+**From the fixed checks.** Six, the same for every service:
+
+| Id | Found when |
+|---|---|
+| `readme` | no README at the top level |
+| `description` | GitHub's description is empty |
+| `license` | GitHub names no license and no license file is listed |
+| `ci` | no file under `.github/workflows/` |
+| `tests` | no file the classification labels `tests` |
+| `quiet` | no push in six months |
 
 "Six months" counts back from the newest push anywhere in the organization, not from
 today, so the output stays the same until something is pushed. Each entry carries

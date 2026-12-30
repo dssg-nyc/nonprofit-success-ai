@@ -47,13 +47,11 @@ def test_quiet_counts_from_the_newest_push_in_the_organization():
     assert proposals(_repo(pushed_at="2026-01-03"), COMPLETE, "2026-07-04") == []
 
 
-def test_a_hackathon_repository_is_only_asked_for_what_a_borrower_needs():
-    repo = _repo(status="hackathon", kind=None, description="", pushed_at="2020-01-01")
-    assert proposals(repo, [_file("src/a.py")], "2026-12-30") == ["readme", "description", "license"]
-
-
-def test_a_website_is_not_asked_for_tests():
-    assert "tests" not in proposals(_repo(kind="website"), [_file("index.html")], None)
+def test_only_a_service_gets_proposals():
+    bare = [_file("src/a.py")]
+    assert proposals(_repo(status="hackathon", kind=None, description="", pushed_at="2020-01-01"), bare, "2026-12-30") == []
+    assert proposals(_repo(kind="website"), bare, None) == []
+    assert proposals(_repo(status="inactive"), bare, None) == []
 
 
 def test_the_page_names_the_issue_text_and_files_nothing(tmp_path):
@@ -64,17 +62,33 @@ def test_the_page_names_the_issue_text_and_files_nothing(tmp_path):
         "repos": [
             _repo(languages_code_lines={}, status_confirmed=False),
             _repo(name="old", status="inactive", kind=None, maintenance=["readme"]),
+            _repo(name="site", kind="website", languages_code_lines={}, maintenance=["license"]),
         ],
     }
+    (tmp_path / "repos" / "site").mkdir()
+    (tmp_path / "repos" / "site" / "files.jsonl").write_text('{"path": "index.html", "work": "frontend"}\n', encoding="utf-8")
     link_maintenance(inventory, tmp_path)
     assert inventory["repos"][0]["maintenance"] == ["readme", "license", "ci", "tests"]
     assert "maintenance" not in inventory["repos"][1]
-    page = render_maintenance(inventory)
+    assert "maintenance" not in inventory["repos"][2]
+    page = render_maintenance(inventory, tmp_path)
     assert "**Nothing here is filed anywhere.**" in page
-    assert "| [app](https://github.com/example-org/app) | active, service | Add a README; Choose a license; Add a CI check; Add a first test |" in page
+    assert "| [app](https://github.com/example-org/app) | no profile yet | Add a README; Choose a license; Add a CI check; Add a first test |" in page
+    assert "[site]" not in page.split("## Upkeep")[0]
     assert "### Add a first test" in page and "### Confirm it still runs" not in page
     assert "- Status proposed and not confirmed by anyone: [app]" in page
-    assert "4 proposals across 1 of 1 mapped repositories." in page
+    assert "0 improvements from reviews and 4 from fixed checks, across 1 services (1 fail at least one check)." in page
+    assert "## From the review" not in page
+
+    (tmp_path / "repos" / "app" / "profile.md").write_text(
+        "# app\n\n## State\n- not this one\n\n## What to improve\n- Retry the upload: `src/a.py`. It gives up on the first error.\n",
+        encoding="utf-8",
+    )
+    page = render_maintenance(inventory, tmp_path)
+    assert "| [app](https://github.com/example-org/app) | 1 below |" in page
+    assert "- Retry the upload: `src/a.py`. It gives up on the first error." in page
+    assert "not this one" not in page
+    assert "1 improvements from reviews" in page
 
 
 def test_check_catches_stale_proposals_and_a_stale_page(tmp_path, source, repos_yaml, rules):
@@ -90,7 +104,7 @@ def test_check_catches_stale_proposals_and_a_stale_page(tmp_path, source, repos_
     link_maintenance(inventory, tmp_path)
     (tmp_path / "inventory.json").write_text(dumps(inventory), encoding="utf-8")
     (tmp_path / "INDEX.md").write_text(render(inventory), encoding="utf-8")
-    (tmp_path / MAINTENANCE_FILE).write_text(render_maintenance(inventory), encoding="utf-8")
+    (tmp_path / MAINTENANCE_FILE).write_text(render_maintenance(inventory, tmp_path), encoding="utf-8")
     assert check(tmp_path, maintenance=True) == []
 
     (tmp_path / MAINTENANCE_FILE).write_text("# edited by hand\n", encoding="utf-8")
@@ -98,7 +112,7 @@ def test_check_catches_stale_proposals_and_a_stale_page(tmp_path, source, repos_
 
     next(repo for repo in inventory["repos"] if repo["name"] == "zeta-app")["maintenance"] = []
     (tmp_path / "inventory.json").write_text(dumps(inventory), encoding="utf-8")
-    (tmp_path / MAINTENANCE_FILE).write_text(render_maintenance(inventory), encoding="utf-8")
+    (tmp_path / MAINTENANCE_FILE).write_text(render_maintenance(inventory, tmp_path), encoding="utf-8")
     assert check(tmp_path, maintenance=True)[0] == (
         "zeta-app: maintenance proposals do not match the code map; run `make code-map-maintain`"
     )

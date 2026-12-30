@@ -171,8 +171,7 @@
           "group": "Hosting and CI",
           "files": 1
         }
-      ],
-      "maintenance": []
+      ]
     },
     {
       "name": "DSSG-nyc-zaptracker",
@@ -255,9 +254,6 @@
           "group": "Hosting and CI",
           "files": 1
         }
-      ],
-      "maintenance": [
-        "license"
       ]
     },
     {
@@ -335,9 +331,6 @@
           "group": "Hosting and CI",
           "files": 1
         }
-      ],
-      "maintenance": [
-        "description"
       ]
     },
     {
@@ -921,8 +914,7 @@
           "group": "Hosting and CI",
           "files": 1
         }
-      ],
-      "maintenance": []
+      ]
     },
     {
       "name": "leadership-onboarding",
@@ -1064,10 +1056,6 @@
           "group": "Testing and validation",
           "files": 1
         }
-      ],
-      "maintenance": [
-        "description",
-        "license"
       ]
     },
     {
@@ -1275,8 +1263,7 @@
           "group": "Data preparation",
           "files": 1
         }
-      ],
-      "maintenance": []
+      ]
     },
     {
       "name": "task-tracker",
