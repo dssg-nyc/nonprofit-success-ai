@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, ExternalLink, Play, PlayCircle } from 'lucide-react';
-import { HOMEWORK, handbookLink, manualLink, type Homework as Assignment } from '../../lib/trainingHomework';
+import { EXTRA_COURSE_URL, EXTRA_LECTURES, HOMEWORK, handbookLink, manualLink, type Homework as Assignment } from '../../lib/trainingHomework';
 import { PageHead, Panel, PRIMARY } from './ui';
 
 const LINK = 'inline-flex items-center gap-2 min-h-11 text-sm font-bold underline';
@@ -83,6 +83,15 @@ export default function Homework() {
           )}
         </Panel>
       ))}
+      <Panel icon={<PlayCircle size={18} aria-hidden="true" />} title="Extra resources · optional">
+        <p className="m-0 text-sm text-slate-700 leading-relaxed">Want more? Dr. Ganz's full Harvard course, "Organizing: People, Power, Change" (2014), {EXTRA_LECTURES.length} long lectures. You do not need these for any workshop.</p>
+        <p className="m-0"><a href={EXTRA_COURSE_URL} target="_blank" rel="noreferrer" className={LINK}>Open the full playlist <ExternalLink size={14} aria-hidden="true" /></a></p>
+        <ul className="grid sm:grid-cols-2 gap-x-5 m-0 p-0 list-none">
+          {EXTRA_LECTURES.map((v) => (
+            <li key={v.id}><a href={`https://youtu.be/${v.id}`} target="_blank" rel="noreferrer" className={LINK}>{v.title} <ExternalLink size={13} aria-hidden="true" /></a></li>
+          ))}
+        </ul>
+      </Panel>
     </>
   );
 }
