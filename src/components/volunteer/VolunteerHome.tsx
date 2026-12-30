@@ -57,7 +57,7 @@ export default function VolunteerHome() {
       </section>
       </Rise>
 
-      <StageWire label="Your sprint, start to finish" stops={SPRINT_STAGES.map((s) => ({ id: s.name, label: s.name, state: 'ahead' }))} />
+      <StageWire named label="Your sprint, start to finish" stops={SPRINT_STAGES.map((s) => ({ id: s.name, label: s.name, state: 'ahead' }))} />
 
       <TeamPanel onJoined={onJoined} />
 
