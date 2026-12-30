@@ -92,7 +92,7 @@ export function weekSteps(state: TrainingState, week: number): WeekStep[] {
         : !state.squad ? 'Opens when staff seat your squad.'
         : r.workshop !== 'present' ? 'Opens when staff confirm you came on Sunday.' : null,
     };
-    quiz.locked = quiz.done || taught ? null : 'Opens after you teach this week.';
+    quiz.locked = quiz.done || taught ? null : 'Opens after you teach this lesson.';
     return [read, watch, teach, make, quiz];
   }
   const session: WeekStep = {
@@ -137,11 +137,11 @@ export function newsSince(state: TrainingState, seen: Seen | null): { text: stri
   const news: ReturnType<typeof newsSince> = [];
   if (state.cohort.open_week > seen.openWeek) {
     const week = state.cohort.open_week;
-    news.push({ text: `Week ${week} is open: ${TRAINING_WEEKS[week - 1].title}`, section: 'readings', week });
+    news.push({ text: `Lesson ${week} is open: ${TRAINING_WEEKS[week - 1].title}`, section: 'readings', week });
   }
   for (const w of state.weeks) {
     if (w.work?.reviewed_at && w.work.reviewed_at > seen.at) {
-      news.push({ text: w.work.status === 'accepted' ? `Your week ${w.week} work was accepted` : `You have feedback on week ${w.week}`, section: 'submission', week: w.week });
+      news.push({ text: w.work.status === 'accepted' ? `Your lesson ${w.week} work was accepted` : `You have feedback on lesson ${w.week}`, section: 'submission', week: w.week });
     }
   }
   const waiting = state.squad?.members?.flatMap((m) => m.weeks.filter((w) => w.work?.status === 'submitted').map((w) => w.week)) ?? [];
@@ -214,12 +214,12 @@ export function applyInMemory(state: TrainingState, action: TrainingAction, now:
 
 const MESSAGES: Record<string, string> = {
   no_training_access: 'Your training access has ended. Contact staff if that is a surprise.',
-  week_not_open: 'That week is not open yet.',
+  week_not_open: 'That lesson is not open yet.',
   workshop_not_confirmed: 'Staff have not confirmed your Sunday attendance yet.',
   quiz_locked: 'The quiz opens after your session and your submission.',
   quiz_not_ready: 'This quiz is not ready yet. Staff still have to add it.',
   quiz_done: 'You already got all three. Nothing left to do here.',
-  no_attempts_left: 'You have used every attempt for this week.',
+  no_attempts_left: 'You have used every attempt for this lesson.',
   already_accepted: 'This work is already accepted.',
   no_squad: 'Staff have not given you a squad yet.',
   not_your_squad: 'That person is not in your squad now.',

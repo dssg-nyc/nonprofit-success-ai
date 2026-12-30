@@ -1803,6 +1803,7 @@ export type Database = {
       submit_training_work: { Args: { p_week: number; p_body: string }; Returns: undefined };
       ask_training_help: { Args: { p_topic: string; p_note?: string }; Returns: undefined };
       submit_training_quiz: { Args: { p_week: number; p_answers: Json }; Returns: Json };
+      training_squad_times: { Args: { p_week: number; p_monday: string }; Returns: Json };
       schedule_training_session: { Args: { p_week: number; p_starts_at: string }; Returns: undefined };
       record_training_session: { Args: { p_week: number; p_present: string[] }; Returns: undefined };
       mark_training_session: { Args: { p_enrollment: string; p_week: number; p_state: string }; Returns: undefined };

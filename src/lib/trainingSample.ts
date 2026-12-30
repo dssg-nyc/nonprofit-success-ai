@@ -79,3 +79,9 @@ export const SAMPLE_REGIONS: readonly SampleRegion[] = [
 ];
 /** The region the previewed person belongs to. */
 export const SAMPLE_HOME_REGION = 'northeast';
+
+/** SAMPLE suggestions for the preview: Thursday evening, Saturday morning and Tuesday evening, New York time. */
+export function sampleMeetingTimes(monday: string) {
+  const at = (days: number, hour: number) => new Date(Date.parse(`${monday}T00:00:00Z`) + (days * 24 + hour + 5) * 3_600_000).toISOString();
+  return { people: 6, marked: 5, fellow_marked: true, times: [{ starts_at: at(3, 19), fit: 5 }, { starts_at: at(5, 10), fit: 4 }, { starts_at: at(1, 18), fit: 3 }] };
+}

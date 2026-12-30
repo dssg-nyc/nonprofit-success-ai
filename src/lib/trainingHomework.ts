@@ -39,7 +39,6 @@ const lectures = (from: number, to: number): Lecture[] =>
 
 export interface Homework {
   workshop: number;
-  date: string;
   pages: { from: number; to: number; note: string };
   handbook: readonly { title: string; heading: string }[];
   watch: string | null;
@@ -49,7 +48,6 @@ export interface Homework {
 export const HOMEWORK: readonly Homework[] = [
   {
     workshop: 1,
-    date: '2/14',
     pages: { from: 1, to: 14, note: 'Introduction to Organizing and Telling Stories' },
     handbook: [
       { title: 'Introduction to Organizing', heading: 'h.aj0yvxvas40l' },
@@ -61,7 +59,6 @@ export const HOMEWORK: readonly Homework[] = [
   },
   {
     workshop: 2,
-    date: '2/21',
     pages: { from: 15, to: 29, note: 'Building Relationships, Coaching and Structuring Teams' },
     handbook: [
       { title: 'Building Relationships', heading: 'h.mpdzc9l5oi3u' },
@@ -73,7 +70,6 @@ export const HOMEWORK: readonly Homework[] = [
   },
   {
     workshop: 3,
-    date: '2/28',
     pages: { from: 30, to: 41, note: 'The last chapter, on Strategy' },
     handbook: [
       { title: 'Strategizing', heading: 'h.4dvcrpu11xhl' },
