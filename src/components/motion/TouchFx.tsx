@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { playTouch } from '../client/sound';
 
 /**
- * The page answers the pointer (#124): the falling code from the page margins trails behind
+ * The page answers the pointer (#124, shared with the other journeys in #132): the falling code from the page margins trails behind
  * the mouse, a click bursts and rings, and hovering or pressing anything clickable plays a
  * soft note (the journey's sound button mutes it). Decorative: it never takes a click, and
  * "reduce motion" turns the drawing off.

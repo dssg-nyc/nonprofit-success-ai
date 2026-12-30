@@ -6,6 +6,9 @@ import { useJourneyQuests } from './useJourneyQuests';
 import ReadinessQuests from './ReadinessQuests';
 import StagePrompts from './StagePrompts';
 import { useCelebration } from './useCelebration';
+import Lively from '../motion/Lively';
+import StageWire from '../motion/StageWire';
+import SoundToggle from './SoundToggle';
 
 /**
  * /journey/:stepSlug — one journey step, as its own page.
@@ -42,14 +45,23 @@ export default function ClientJourneyStepPage({ userId }: { userId: string }) {
     step.status === 'completed' ? 'Completed' : step.status === 'current' ? 'Current step' : 'Upcoming';
 
   return (
+    <Lively>
     <div className="bg-bg-base min-h-screen">
       <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/journey"
           className="inline-flex items-center gap-2 text-slate-400 hover:text-dssg-blue transition-all font-bold text-[10px] uppercase tracking-[0.2em]"
         >
           <ChevronLeft size={14} /> Back to your journey
         </Link>
+        <SoundToggle />
+        </div>
+
+        <StageWire
+          label="Where this step sits"
+          stops={steps.map((s) => ({ id: s.id, label: s.title, state: s.id === step.id ? 'current' : s.status === 'completed' ? 'done' : 'ahead', to: clientStepPagePath(s) }))}
+        />
 
         <header>
           <div className="flex flex-wrap items-center gap-3">
@@ -75,15 +87,15 @@ export default function ClientJourneyStepPage({ userId }: { userId: string }) {
         )}
 
         <div className="grid gap-3">
-          <section className="bg-white border border-slate-200 rounded-2xl p-5">
+          <section className="t-card bg-white border border-slate-200 rounded-2xl p-5">
             <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">What you do</h2>
             <p className="text-sm text-slate-700 leading-relaxed">{step.clientAction}</p>
           </section>
-          <section className="bg-white border border-slate-200 rounded-2xl p-5">
+          <section className="t-card bg-white border border-slate-200 rounded-2xl p-5">
             <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">What DSSG does</h2>
             <p className="text-sm text-slate-700 leading-relaxed">{step.dssgAction}</p>
           </section>
-          <section className="bg-white border border-slate-200 rounded-2xl p-5">
+          <section className="t-card bg-white border border-slate-200 rounded-2xl p-5">
             <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">This step is complete when</h2>
             <p className="text-sm text-slate-700 leading-relaxed flex items-start gap-2">
               <CheckCircle size={16} className="text-emerald-500 shrink-0 mt-0.5" /> {step.exitCriteria}
@@ -96,7 +108,7 @@ export default function ClientJourneyStepPage({ userId }: { userId: string }) {
         {step.status !== 'completed' && <StagePrompts stepId={step.id} />}
 
         {/* Live state for this stage, from the client's own engagement rows. */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-5" aria-label="Your status for this step">
+        <section className="t-card bg-white border border-slate-200 rounded-2xl p-5" aria-label="Your status for this step">
           <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-3">Your status</h2>
           {!engagement && (
             <p className="text-sm text-slate-600 leading-relaxed">
@@ -164,5 +176,6 @@ export default function ClientJourneyStepPage({ userId }: { userId: string }) {
       </div>
       {celebration}
     </div>
+    </Lively>
   );
 }

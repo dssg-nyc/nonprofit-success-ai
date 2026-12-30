@@ -35,7 +35,7 @@ export default function StagePrompts({ stepId }: { stepId: ClientJourneyStepId }
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ delay: i * 0.08 }}
-            className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col"
+            className="t-card bg-white border border-slate-200 rounded-2xl p-4 flex flex-col"
           >
             <h3 className="font-bold text-sm text-slate-900">{p.title}</h3>
             <p className="text-xs text-slate-500 mt-1 flex-1">{p.useWhen}</p>

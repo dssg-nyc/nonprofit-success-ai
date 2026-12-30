@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Link, useLocation } from 'react-router-dom';
+import { trainingPath } from '../../lib/training';
 import { BookOpen, Check, CheckSquare, Clock, Eye, FileText, Lightbulb, MessageCircle, Pause, Play, Users, X } from 'lucide-react';
 import { SESSION_PARTS, type TrainingWeek } from '../../lib/trainingContent';
+import { READING_HEADINGS, handbookLink } from '../../lib/trainingHomework';
 import { videoItem, weekSteps, type QuizResult, type TrainingState, type WeekRecord } from '../../lib/trainingState';
 import { Badge } from '../architect/ui';
 import ReadinessQuests from '../client/ReadinessQuests';
@@ -42,12 +45,14 @@ export function Readings({ week, record, number, preview, run, celebrate }: Week
               className="t-card rounded-xl border border-slate-200 p-4"
             >
               <p className="m-0 text-[10px] uppercase tracking-widest font-bold text-dssg-orange">Reading {i + 1}</p>
-              <h3 className="m-0 font-display font-bold text-dssg-blue mt-1 text-base">{r.title}</h3>
+              <h3 className="m-0 font-display font-bold text-dssg-blue mt-1 text-base">
+                <a href={handbookLink(READING_HEADINGS[r.title])} target="_blank" rel="noreferrer" className="underline">{r.title}</a>
+              </h3>
               <p className="m-0 text-xs text-slate-600 mt-2 leading-relaxed">{r.about}</p>
             </motion.li>
           ))}
         </ol>
-        <Note>Links open here once staff publish the readings.</Note>
+        <Note>Each reading opens in the Fellowship Handbook. The workshop reading and lectures are under Homework.</Note>
       </Panel>
       <ReadinessQuests
         step={{ title: week.title, quests: week.prep }}
@@ -71,6 +76,7 @@ export function Videos({ week, record, number, run, celebrate }: WeekProps) {
   const { go, busy, error } = useRun(run);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const { search } = useLocation();
   const last = week.demo.length - 1;
   const watched = record.done.includes(videoItem(number));
 
@@ -121,6 +127,7 @@ export function Videos({ week, record, number, run, celebrate }: WeekProps) {
           <span className="text-sm">A recording is on its way. This walkthrough stands in until then.</span>
         </div>
       </section>
+      <p className="m-0 text-sm text-slate-700">Looking for Dr. Marshall Ganz's lectures? <Link to={trainingPath('homework', search)} className="font-bold underline">They are under Homework.</Link></p>
       <Panel icon={<Eye size={18} aria-hidden="true" />} title="What good looks like">
         <p className="m-0 text-sm text-slate-700 leading-relaxed">{week.evidence}</p>
       </Panel>

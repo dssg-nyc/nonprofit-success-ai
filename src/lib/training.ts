@@ -6,7 +6,7 @@ import { TRAINING_WEEKS } from './trainingContent';
 import type { TrainingRole } from './trainingGate';
 
 export type TrainingSectionId =
-  | 'home' | 'readings' | 'videos' | 'teach' | 'quiz' | 'checkins' | 'tasks' | 'squad'
+  | 'home' | 'homework' | 'readings' | 'videos' | 'teach' | 'quiz' | 'checkins' | 'tasks' | 'squad'
   | 'session' | 'submission' | 'help' | 'network' | 'profile';
 
 interface TrainingSection {
@@ -15,11 +15,12 @@ interface TrainingSection {
 }
 
 const HOME: TrainingSection = { id: 'home', label: 'My journey' };
+const HOMEWORK: TrainingSection = { id: 'homework', label: 'Homework' };
 
 const FELLOW: { heading: string; items: TrainingSection[] }[] = [
   {
     heading: 'Learn',
-    items: [HOME, { id: 'readings', label: 'Readings' }, { id: 'videos', label: 'Videos' }, { id: 'submission', label: 'My submission' }],
+    items: [HOME, HOMEWORK, { id: 'readings', label: 'Readings' }, { id: 'videos', label: 'Videos' }, { id: 'submission', label: 'My submission' }],
   },
   {
     heading: 'Lead my squad',
@@ -36,7 +37,7 @@ const FELLOW: { heading: string; items: TrainingSection[] }[] = [
 const ASSOCIATE: typeof FELLOW = [
   {
     heading: 'Learn',
-    items: [HOME, { id: 'readings', label: 'Readings' }, { id: 'videos', label: 'Videos' }, { id: 'session', label: 'Squad session' }],
+    items: [HOME, HOMEWORK, { id: 'readings', label: 'Readings' }, { id: 'videos', label: 'Videos' }, { id: 'session', label: 'Squad session' }],
   },
   {
     heading: 'Show my work',
