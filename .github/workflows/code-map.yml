@@ -1,0 +1,87 @@
+name: code-map
+
+# The weekly refresh of code-map/ (docs/code-map-design.md, section 9, Phase 7).
+#
+# Lists the organization's repositories, maps the public active and hackathon ones again,
+# and when code-map/ changed opens one pull request from the branch `code-map/weekly`,
+# replacing last week's if nobody merged it. A person merges it. Nothing is filed in any
+# other repository and no profile is written.
+#
+# The workflow's token sees public repositories only. A private repository's entry is
+# carried over as the last maintainer's run left it (`--carry-over`); the pull request
+# names them. A maintainer's `make code-map` refreshes those.
+#
+# One setting is needed once, by a repository admin: Settings > Actions > General >
+# "Allow GitHub Actions to create and approve pull requests". Without it the last step fails.
+# A pull request opened with this token does not start ci.yml, so the tool's tests and
+# `code-map check` run here.
+
+on:
+  schedule:
+    - cron: "0 11 * * 1" # Mondays 11:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: code-map-weekly
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BRANCH: code-map/weekly
+      GITHUB_TOKEN: ${{ github.token }}
+      BASE: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Test the tool
+        working-directory: tools/code-map
+        run: uv run --locked pytest -q
+
+      - name: Refresh the map
+        working-directory: tools/code-map
+        run: |
+          cp ../../code-map/inventory.json "$RUNNER_TEMP/before.json"
+          uv run --locked code-map inventory --carry-over --carried-out "$RUNNER_TEMP/carried.txt"
+          uv run --locked code-map index --carried "$RUNNER_TEMP/carried.txt"
+
+      - name: Check the result and write the pull request's text
+        id: check
+        working-directory: tools/code-map
+        run: |
+          uv run --locked code-map report --base "$RUNNER_TEMP/before.json" \
+            --carried "$RUNNER_TEMP/carried.txt" --with-check > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          if uv run --locked code-map check; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Open or update the pull request
+        run: |
+          if [ -z "$(git status --porcelain -- code-map)" ]; then
+            echo "code-map/ is unchanged: no pull request." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add code-map
+          git commit -q -m "chore(code-map): weekly refresh"
+          git push --force origin "$BRANCH"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base "$BASE" --head "$BRANCH" \
+              --title "chore(code-map): weekly refresh" --body-file "$RUNNER_TEMP/body.md"
+          fi
+
+      # The pull request is opened even when the check fails, because the fix (a profile that
+      # cites a file its repository no longer has) is made on that branch. The run still fails.
+      - name: Fail when the check failed
+        if: steps.check.outputs.ok != 'true'
+        run: exit 1

@@ -1,0 +1,22 @@
+# Outside open-source projects a team could learn from. Rendered to code-map/REFERENCES.md
+# by `make code-map-references`; while the list is empty there is no page.
+#
+# Which projects belong here, and who approves an addition, is @jyr-ai's to decide
+# (docs/code-map-design.md, decision 10). Until then the list stays empty.
+#
+# An entry is written by a person and reviewed in a pull request. At most ten. The tool
+# never opens the project: every word here is yours.
+#
+#   - name: Example Project                 # one line, at most 60 characters
+#     url: https://github.com/example/project
+#     what: One sentence on what it is.     # at most 200 characters
+#     technologies: [Supabase, Streamlit]   # names from rules/tech.yaml only
+#     work: [data_prep, frontend]           # ai, data_prep, backend, frontend, infra
+#     similar_to:                           # at least one of similar_to / borrow
+#       - repo: KAVI-datathon               # a repository in the inventory
+#         why: One sentence on what the two have in common.
+#     borrow:
+#       - repo: FOIA-Fluent
+#         why: One sentence on what that repository could take from it.
+
+references: []

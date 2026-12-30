@@ -1,0 +1,65 @@
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": null, "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "render_dashboard", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "build_executive_insights", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "format_int", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "build_executive_insights", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "format_percent", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "compute_background_views", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_nonprofit_interest_distribution", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "compute_background_views", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "single_value_counts", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "compute_background_views", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "split_multiselect_counts", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "compute_hackathon_impact", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_event_participants", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "compute_nonprofit_interest_distribution", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "split_multiselect_counts", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "compute_overview_metrics", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_activation_metrics", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "compute_overview_metrics", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_participation_concentration", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "compute_overview_metrics", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_repeat_attendance_metrics", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "compute_participation_concentration", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_event_participants", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_csvs", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "resolve_first_existing_path", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_google_input_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "load_google_sheet_tab_with_fallback", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_google_sheet_tab", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "build_tab_a1_range", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_google_sheet_tab", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "parse_sheet_values_to_dataframe", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_google_sheet_tab", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "read_config", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_google_sheet_tab", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "read_secret_mapping", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_google_sheet_tab_with_fallback", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "load_google_sheet_tab", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_input_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "format_cache_ttl", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_input_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "load_csvs", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_input_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "load_google_input_data", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_input_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "load_local_env_files", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_input_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "read_bool_env", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_input_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "read_config", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_input_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "summarize_fallback_reason", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "load_local_env_files", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "parse_env_line", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "parse_sheet_values_to_dataframe", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "build_unique_headers", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "prepare_event_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "find_column", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "prepare_event_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "normalize_email", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "prepare_event_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "parse_mixed_datetime", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "prepare_volunteer_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "find_column", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "prepare_volunteer_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "normalize_email", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "prepare_volunteer_data", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "parse_mixed_datetime", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "read_bool_env", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "read_config", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "build_chart_theme", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "build_executive_insights", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_background_views", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_data_quality_metrics", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_event_participants", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_hackathon_impact", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_monthly_first_vs_repeat", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_monthly_participant_trends", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_monthly_registration_trends", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_overview_metrics", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_participation_concentration", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_registered_base_mom_snapshot", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_section_one_context", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "compute_type_breakdown", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "format_currency", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "format_event_label", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "format_int", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "format_percent", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "hide_colorbar_legend", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "load_input_data", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "load_local_env_files", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "prepare_event_data", "resolution": "exact"}
+{"type": "call", "from_file": "src/dssg_dashboard/dashboard.py", "from_symbol": "render_dashboard", "to_file": "src/dssg_dashboard/dashboard.py", "to_symbol": "prepare_volunteer_data", "resolution": "exact"}
+{"type": "import", "from_file": "app.py", "to_file": "src/dssg_dashboard/__init__.py", "to_package": null}
+{"type": "import", "from_file": "src/dssg_dashboard/__init__.py", "to_file": "src/dssg_dashboard/dashboard.py", "to_package": null}
+{"type": "import", "from_file": "src/dssg_dashboard/dashboard.py", "to_file": null, "to_package": "google"}
+{"type": "import", "from_file": "src/dssg_dashboard/dashboard.py", "to_file": null, "to_package": "googleapiclient"}
+{"type": "import", "from_file": "src/dssg_dashboard/dashboard.py", "to_file": null, "to_package": "pandas"}
+{"type": "import", "from_file": "src/dssg_dashboard/dashboard.py", "to_file": null, "to_package": "plotly"}
+{"type": "import", "from_file": "src/dssg_dashboard/dashboard.py", "to_file": null, "to_package": "streamlit"}

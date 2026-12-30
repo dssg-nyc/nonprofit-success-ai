@@ -1,0 +1,17 @@
+{"path": ".claude/commands/analyze-donor.md", "language": "markdown", "loc": 60, "role": null, "work": "ai", "rule": "path:agent-instructions", "also": []}
+{"path": ".claude/commands/draft-grant.md", "language": "markdown", "loc": 72, "role": null, "work": "ai", "rule": "path:agent-instructions", "also": []}
+{"path": ".claude/commands/edit-narrative.md", "language": "markdown", "loc": 45, "role": null, "work": "ai", "rule": "path:agent-instructions", "also": []}
+{"path": ".claude/commands/find-grants.md", "language": "markdown", "loc": 39, "role": null, "work": "ai", "rule": "path:agent-instructions", "also": []}
+{"path": ".claude/commands/index-documents.md", "language": "markdown", "loc": 56, "role": null, "work": "ai", "rule": "path:agent-instructions", "also": []}
+{"path": ".claude/commands/manage-grant-pipeline.md", "language": "markdown", "loc": 34, "role": null, "work": "ai", "rule": "path:agent-instructions", "also": []}
+{"path": ".claude/commands/qa-proposal.md", "language": "markdown", "loc": 60, "role": null, "work": "ai", "rule": "path:agent-instructions", "also": []}
+{"path": ".claude/commands/research-funder.md", "language": "markdown", "loc": 53, "role": null, "work": "ai", "rule": "path:agent-instructions", "also": []}
+{"path": ".claude/commands/review-proposal.md", "language": "markdown", "loc": 80, "role": null, "work": "ai", "rule": "path:agent-instructions", "also": []}
+{"path": ".claude/commands/write-budget.md", "language": "markdown", "loc": 76, "role": null, "work": "ai", "rule": "path:agent-instructions", "also": []}
+{"path": ".gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "CLAUDE.md", "language": "markdown", "loc": 267, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "README.md", "language": "markdown", "loc": 23, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "context/funder-profiles/.gitkeep", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "context/funder-profiles/knight-foundation.md", "language": "markdown", "loc": 55, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "context/past-grants/.gitkeep", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "scripts/run-grant-search.sh", "language": "shell", "loc": 127, "role": null, "work": "infra", "rule": "path:ci", "also": []}

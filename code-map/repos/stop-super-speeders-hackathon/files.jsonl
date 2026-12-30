@@ -1,0 +1,10 @@
+{"path": ".gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "LICENSE", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "README.md", "language": "markdown", "loc": 123, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "notebooks/Hackathon.ipynb", "language": "notebook", "loc": 303, "role": null, "kernel": "python", "work": "data_prep", "rule": "import:duckdb", "also": []}
+{"path": "notebooks/README.md", "language": "markdown", "loc": 65, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "notebooks/sql/.gitkeep", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/sql/test.sql", "language": "sql", "loc": 1, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "notebooks/sql/who.sql", "language": "sql", "loc": 1, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "pyproject.toml", "language": "toml", "loc": 23, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "seeds/point_values.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}

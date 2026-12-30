@@ -130,9 +130,51 @@ UI → `model/`/`observability/`/agent `model.ts`, and `lib/` → agents/UI.)*
 - `docs/` — tracked, shared documentation: the PRD (pdf + html), the generated system-design
   record (html), `architect-design.md` (the superseded Architect source spec), the client-journey
   docs (`client-journey-vision.md`, `client-success-journey.md`), `learning-hub-open-questions.md`,
-  `salesforce-lead-fields.md`, `pii-inventory.md` (where personal data goes, and the three known gaps, #99) and `operations.md` (restore drill, proven once on 2026-12-30; the agent alert; pausing the agents; incident steps, #137). Build contracts live in `.claude/specs/`, not here.
+  `salesforce-lead-fields.md`, `code-map-design.md` (the design of the code map of the organization's repositories; Phases 1–4 built, and of Phases 5–7 everything that needs no decision; its section 9 lists what waits on one, #141), `pii-inventory.md` (where personal data goes, and the three known gaps, #99) and `operations.md` (restore drill, proven once on 2026-12-30; the agent alert; pausing the agents; incident steps, #137). Build contracts live in `.claude/specs/`, not here.
 - `.claude/docs/` — plans, research, archive. **Git-ignored**, so nothing here is visible
   to collaborators; anything that must be shared belongs under `docs/`.
+- `tools/code-map/` and `code-map/` — the code map of the organization's repositories (#141). The tool is
+  Python + uv, outside the node toolchain and outside `gate`; it is not a Vercel function. Phases 1–3 are built:
+  `make code-map` asks GitHub for the repository list, languages and file listing (no
+  author, issue or pull request is read) and writes `code-map/inventory.json` and `code-map/INDEX.md` for all
+  23 repositories, private ones included; then it checks out each active and hackathon repository at the
+  recorded commit, without history, into `~/.cache/code-map/` and writes `code-map/repos/<name>/files.jsonl`,
+  `symbols.jsonl` and `edges.jsonl` (files, functions/classes/types/routes/tables, imports and calls; data
+  files are listed and never opened, secret files are neither listed nor opened, notebook outputs are never read). Each file gets a kind of work (`ai`, `data_prep`, `backend`, `frontend`, `infra`, or `tests`/`docs`, which are left out of the shares; a file whose imports make it two kinds has its lines split) from `tools/code-map/rules/classify.yaml`, and `files.jsonl` names the rule that set it; a wrong label is fixed in that file, not in the output. Status (`active` / `hackathon` / `inactive`) and kind are set by hand
+  in `tools/code-map/repos.yaml`; a repository with no code is marked inactive by rule. `code-map/` is generated:
+  never edit it by hand. The `code-map` CI job runs the tool's tests and `code-map check`, which fails on an
+  email address or key pattern anywhere under `code-map/`, on a repository whose three files are missing or
+  stale, and when the output for four real files differs from the hand-made answers in `tools/code-map/golden/`, and when more than 15% of a repository's lines match no classification rule.
+  This repository's own entry is as of the commit `make code-map` last ran at, so it trails `main`.
+  Phase 4 (profiles) is built: `code-map/repos/<name>/profile.md` is the one file under `code-map/` a model
+  writes, drafted in a maintainer's session with the `repo-profile` skill (`.claude/skills/repo-profile/`) and
+  approved by a person in a pull request. The skill reads source only through `code-map show <repo> <path>`
+  (files the map read, notebook outputs stripped), at most 25 files per repository. In a profile, backticks are
+  for repository paths only; `code-map check` fails on a backticked name `files.jsonl` does not list, a missing
+  section, or a `Profiled:` line that disagrees with the inventory. `make code-map-profiles` links profiles from
+  the inventory and `INDEX.md`. Ten are drafted (four hackathon, six public active); the three private
+  repositories are not profiled until @jyr-ai settles decision 6 of `docs/code-map-design.md`.
+  Phase 5's technology table is built: `tools/code-map/rules/tech.yaml` names each technology and the packages
+  or file paths that show it, each mapped repository's inventory entry carries `technologies`, and
+  `code-map/TECH.md` lists which repository uses what. It is derived from the committed `files.jsonl` and
+  `edges.jsonl`, so `make code-map-tech` is offline; `code-map check` fails when the list or the page is stale.
+  An import is counted, not a call. The parts of Phases 5–7 that need no decision are built too.
+  A repository can carry a manifest, `.dssg/project.yaml` (kind, partner, event, planned stack; no people),
+  which sets its status when `repos.yaml` has no line for it; `repos.yaml` wins, and a manifest that fails any
+  test is ignored whole. `code-map/MAINTENANCE.md` (`make code-map-maintain`) lists what each service (active, kind `service`;
+  hackathon repositories and websites get none) could improve: the items of its profile's `## What to improve`
+  section, which a service profile must have (one to five, each naming a file, written in the profile session
+  and reviewed with it), and six fixed checks (README, description, license, CI, tests, six months without a
+  push); nothing is filed anywhere. `tools/code-map/references.yaml` is the hand-written list of outside
+  projects (`make code-map-references`); it is empty, so there is no `REFERENCES.md`. `tools/code-map/template/`
+  holds the contents of the organization's project template until an organization owner creates that
+  repository. `.github/workflows/code-map.yml` is the weekly run (Mondays, or by hand): it refreshes the public
+  repositories, carries private entries over unchanged, and opens one pull request from the branch
+  `code-map/weekly` whose text (`code-map report`) is the list of what a person has to do. It is not part of
+  `gate` or `ci.yml`, has not run on GitHub yet, and needs the repository setting "Allow GitHub Actions to
+  create and approve pull requests". Still open, none of it code: the hackathon events, four unconfirmed
+  statuses, the private profiles, the GitHub App for private repositories, the template repository, the
+  reference list, and whether a maintenance proposal is ever filed (section 9 of the design doc).
 
 ### Tests colocate
 

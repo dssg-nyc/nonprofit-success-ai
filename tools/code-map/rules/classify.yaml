@@ -1,0 +1,186 @@
+# What kind of work each file is.
+#
+# A file is checked in this order and the first stage that matches decides:
+#   1. first      decided before anything else, first rule wins: tests, agent instructions,
+#                 docs. Tests and docs are labelled and left out of the shares
+#   2. imports    an outside package the file imports; the rule id is `import:<package>`
+#   3. paths      a regular expression searched in the file's path
+#   4. types      the file's language
+#   5. used by    code that nothing above matched takes the label most of the files that
+#                 import it have; the rule id is `used-by:<label>`. No entry here
+# When a file's imports match two labels the file is both: `work` is the first in `order`,
+# `also` lists the rest (never `infra`), and the file's lines are split evenly between them
+# in the shares. When its path or type matches two, the first in `order` stands alone.
+# A wrong label is fixed here: files.jsonl names the rule that set each one.
+# Package patterns may end in `*`. Python packages are the top-level module name.
+
+order: [ai, data_prep, backend, frontend, infra]
+
+first:
+  - id: import:test-framework
+    label: tests
+    packages: [vitest, jest, "@jest/*", "@testing-library/*", "@playwright/test", playwright, pytest, unittest, mocha, chai, cypress]
+  - id: path:tests
+    label: tests
+    match:
+      - '(^|/)(__tests__|tests?|e2e|__mocks__|testing)/'
+      - '\.(test|spec|int\.test)\.[a-z]+$'
+      - '(^|/)(test_[^/]+|[^/]+_test|conftest)\.py$'
+  # Written instructions an agent runs on are the product's AI work, not documentation.
+  - id: path:agent-instructions
+    label: ai
+    match:
+      - '^\.claude/(commands|agents|skills)/'
+      - '(^|/)prompts?/[^/]+\.(md|mdx|txt)$'
+  - id: path:docs
+    label: docs
+    match:
+      - '\.(md|mdx|rst)$'
+      - '(^|/)docs?/'
+      - '(^|/)(LICENSE|NOTICE|CHANGELOG|AUTHORS)[^/]*$'
+
+imports:
+  ai:
+    - anthropic
+    - "@anthropic-ai/*"
+    - openai
+    - ai
+    - "@ai-sdk/*"
+    - "@google/genai"
+    - "@google/generative-ai"
+    - "langchain*"
+    - "@langchain/*"
+    - llama_index
+    - litellm
+    - transformers
+    - torch
+    - tensorflow
+    - sklearn
+    - sentence_transformers
+    - tiktoken
+    - voyageai
+    - tavily
+    - "@tavily/*"
+  data_prep:
+    - pandas
+    - numpy
+    - polars
+    - duckdb
+    - "@duckdb/*"
+    - geopandas
+    - shapely
+    - pyarrow
+    - scipy
+    - matplotlib
+    - seaborn
+    - plotly
+    - pymupdf
+    - fitz
+    - pdfplumber
+    - pdfjs-dist
+    - docx
+    - openpyxl
+    - bs4
+    - feedparser
+    - rss-parser
+    - "@mendable/firecrawl-js"
+    - spopt
+    - geojsonio
+    - tidyverse
+    - dplyr
+    - tidyr
+    - readr
+    - sf
+    - ggplot2
+    - gt
+    - jsonlite
+    - socratadata
+    - mapgl
+  backend:
+    - fastapi
+    - flask
+    - django
+    - starlette
+    - express
+    - hono
+    - inngest
+    - stripe
+    - resend
+    - "@upstash/*"
+    - "@supabase/ssr"
+    - supabase
+    - sqlalchemy
+    - psycopg
+    - psycopg2
+    - jwt
+    - "@vercel/node"
+  frontend:
+    - react
+    - react-dom
+    - "react-*"
+    - "@react-three/*"
+    - "@react-email/*"
+    - "@tanstack/react-*"
+    - "@radix-ui/*"
+    - "@hello-pangea/*"
+    - "@formspree/react"
+    - lucide-react
+    - prop-types
+    - motion
+    - framer-motion
+    - gsap
+    - three
+    - recharts
+    - "d3*"
+    - zustand
+    - streamlit
+    - "@vercel/analytics"
+  infra:
+    - vite
+    - "@vitejs/*"
+    - "@tailwindcss/vite"
+    - eslint
+    - "eslint-*"
+    - "@eslint/*"
+    - typescript-eslint
+    - globals
+    - "@sentry/*"
+    - lighthouse
+    - chrome-launcher
+
+paths:
+  - id: path:agents
+    label: ai
+    match: ['(^|/)(agents?|prompts?|evals?|llm|guardrails|model|anthropic|openai|gemini|voyage|embeddings?)/']
+  - id: path:data-pipeline
+    label: data_prep
+    # `pipeline` under a web app's routes, pages or components is a product screen (a grant
+    # or sales pipeline), not data preparation, so it is not matched there.
+    match:
+      - '(^|/)(etl|ingest|scrapers?|analysis|notebooks?|supplement|data-prep|data_prep)/'
+      - '^(?!(src/)?(app|pages|components)/)(.*/)?pipelines?/'
+  - id: path:server
+    label: backend
+    match:
+      - '(^|/)(api|server|backend|routes?|routers?|services?|migrations|supabase|functions|inngest|db|database|schemas?|middleware)/'
+      - '(^|/)(server|middleware|main|app)\.(ts|js|mjs|py)$'
+      - '(^|/)database\.types\.ts$'
+  - id: path:ui
+    label: frontend
+    match:
+      - '(^|/)(components?|pages|app|views|screens|hooks|styles|public|assets|ui|layouts?|contexts?|emails?|frontend|client|web)/'
+  - id: path:ci
+    label: infra
+    match:
+      - '^\.(github|devcontainer|husky|vscode|streamlit|claude)/'
+      - '(^|/)(infra|deploy|deployment|terraform|scripts|bin|tools|observability)/'
+      - '(^|/)(Dockerfile[^/]*|docker-compose[^/]*|Makefile|Procfile|vercel\.json|netlify\.toml)$'
+      - '(^|/)(package\.json|tsconfig[^/]*\.json|pyproject\.toml|requirements[^/]*\.txt|\.pre-commit-config\.yaml)$'
+      - '(^|/)[^/]+\.config\.(ts|js|mjs|cjs)$'
+      - '(^|/)\.[^/]+rc(\.(js|cjs|mjs|json|ya?ml))?$'
+
+types:
+  - {id: type:notebook, label: data_prep, languages: [notebook, r]}
+  - {id: type:sql, label: backend, languages: [sql]}
+  - {id: type:markup, label: frontend, languages: [css, html], match: ['\.(tsx|jsx|vue|svelte)$']}
+  - {id: type:config, label: infra, languages: [shell, yaml, toml, docker, make]}

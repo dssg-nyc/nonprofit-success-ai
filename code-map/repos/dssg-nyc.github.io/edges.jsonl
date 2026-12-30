@@ -1,0 +1,318 @@
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Blog.jsx", "to_symbol": "Blog", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/BlogPost.jsx", "to_symbol": "BlogPost", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Book.jsx", "to_symbol": "Book", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/CookieConsent.jsx", "to_symbol": "CookieConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Events.jsx", "to_symbol": "Events", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/ExternalRedirect.jsx", "to_symbol": "ExternalRedirect", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Footer.jsx", "to_symbol": "Footer", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/GrantApplication.jsx", "to_symbol": "GrantApplication", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/GrantHome.jsx", "to_symbol": "GrantHome", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Header.jsx", "to_symbol": "Header", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/MarginRain.jsx", "to_symbol": "MarginRain", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Portfolio.jsx", "to_symbol": "Portfolio", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Projects.jsx", "to_symbol": "Projects", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/ScrollToTop.jsx", "to_symbol": "ScrollToTop", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/Writing.jsx", "to_symbol": "Writing", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/legal/AiPolicy.jsx", "to_symbol": "AiPolicy", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/legal/CookiePolicy.jsx", "to_symbol": "CookiePolicy", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/components/legal/PrivacyPolicy.jsx", "to_symbol": "PrivacyPolicy", "resolution": "exact"}
+{"type": "call", "from_file": "src/App.jsx", "from_symbol": "App", "to_file": "src/hooks/useSectionReveal.js", "to_symbol": "useSectionReveal", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/ApplyDeadline.jsx", "from_symbol": "ApplyDeadline", "to_file": "src/components/grantDeadline.js", "to_symbol": "grantDeadline", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Blog.jsx", "from_symbol": "Blog", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/BlogPost.jsx", "from_symbol": "BlogPost", "to_file": "src/components/DangerousElement.jsx", "to_symbol": "DangerousElement", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/BlogPost.jsx", "from_symbol": "BlogPost", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/CookieConsent.jsx", "from_symbol": "CookieConsent", "to_file": "src/consent/consent.js", "to_symbol": "defaultPreferences", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/CookieConsent.jsx", "from_symbol": "CookieConsent", "to_file": "src/consent/consent.js", "to_symbol": "hasGlobalPrivacyControl", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/CookieConsent.jsx", "from_symbol": "CookieConsent", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/CookieConsent.jsx", "from_symbol": "CookieConsent", "to_file": "src/consent/consent.js", "to_symbol": "saveConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Events.jsx", "from_symbol": "Events", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Events.jsx", "from_symbol": "Events", "to_file": "src/components/SectionLink.jsx", "to_symbol": "SectionLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Events.jsx", "from_symbol": "Events", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Footer.jsx", "from_symbol": "Footer", "to_file": "src/components/SectionLink.jsx", "to_symbol": "SectionLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantApplication.jsx", "from_symbol": "GrantApplication", "to_file": "src/components/GrantHomeMotion.jsx", "to_symbol": "NeonScene", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantApplication.jsx", "from_symbol": "GrantApplication", "to_file": "src/components/Recaptcha.jsx", "to_symbol": "Recaptcha", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantApplication.jsx", "from_symbol": "GrantApplication", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantApplication.jsx", "from_symbol": "GrantApplication", "to_file": "src/components/grantApplicationFields.js", "to_symbol": "validateApplication", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantApplication.jsx", "from_symbol": "GrantApplication", "to_file": "src/components/grantApplicationSteps.js", "to_symbol": "applicationFormData", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantApplication.jsx", "from_symbol": "GrantApplication", "to_file": "src/components/grantApplicationSteps.js", "to_symbol": "applicationSteps", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantApplication.jsx", "from_symbol": "GrantApplication", "to_file": "src/components/webToLead.js", "to_symbol": "postWebToLead", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantApplication.jsx", "from_symbol": "GrantApplication", "to_file": "src/components/webToLead.js", "to_symbol": "webToLeadEntries", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantApplication.jsx", "from_symbol": "GrantApplication", "to_file": "src/consent/consent.js", "to_symbol": "markGrantSubmitPending", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantApplication.jsx", "from_symbol": "GrantApplication", "to_file": "src/consent/consent.js", "to_symbol": "reportGrantConversion", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantHome.jsx", "from_symbol": "GrantHome", "to_file": "src/components/ApplyDeadline.jsx", "to_symbol": "ApplyDeadline", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantHome.jsx", "from_symbol": "GrantHome", "to_file": "src/components/ApplyLink.jsx", "to_symbol": "ApplyLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantHome.jsx", "from_symbol": "GrantHome", "to_file": "src/components/GrantHomeMotion.jsx", "to_symbol": "GrantBlueprintRoute", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantHome.jsx", "from_symbol": "GrantHome", "to_file": "src/components/GrantHomeMotion.jsx", "to_symbol": "NeonScene", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantHome.jsx", "from_symbol": "GrantHome", "to_file": "src/components/GrantServices.jsx", "to_symbol": "GrantServices", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantHome.jsx", "from_symbol": "GrantHome", "to_file": "src/components/RotatingWord.jsx", "to_symbol": "RotatingWord", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantHome.jsx", "from_symbol": "GrantHome", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/GrantServices.jsx", "from_symbol": "GrantServices", "to_file": "src/components/GrantServices.jsx", "to_symbol": "Icon", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Header.jsx", "from_symbol": "Header", "to_file": "src/components/ApplyLink.jsx", "to_symbol": "ApplyLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Home.jsx", "from_symbol": "Home", "to_file": "src/components/SectionLink.jsx", "to_symbol": "SectionLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/MarginRain.jsx", "from_symbol": "MarginRain", "to_file": "src/components/MarginRain.jsx", "to_symbol": "glyph", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Portfolio.jsx", "from_symbol": "Portfolio", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Portfolio.jsx", "from_symbol": "Portfolio", "to_file": "src/components/SectionLink.jsx", "to_symbol": "SectionLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Portfolio.jsx", "from_symbol": "Portfolio", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Portfolio.jsx", "from_symbol": "Portfolio", "to_file": "src/components/carousel/ImpactCarousel.jsx", "to_symbol": "ImpactCarousel", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Projects.jsx", "from_symbol": "Projects", "to_file": "src/components/ApplyLink.jsx", "to_symbol": "ApplyLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Projects.jsx", "from_symbol": "Projects", "to_file": "src/components/SectionLink.jsx", "to_symbol": "SectionLink", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Projects.jsx", "from_symbol": "Projects", "to_file": "src/components/StatCounter.jsx", "to_symbol": "StatCounter", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/Projects.jsx", "from_symbol": "Projects", "to_file": "src/components/carousel/useInViewReveal.js", "to_symbol": "useInViewReveal", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/StatCounter.jsx", "from_symbol": "StatCounter", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_symbol": "usePrefersReducedMotion", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/StatCounter.jsx", "from_symbol": "StatCounter", "to_file": "src/hooks/useCountUp.js", "to_symbol": "parseStatValue", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/StatCounter.jsx", "from_symbol": "StatCounter", "to_file": "src/hooks/useCountUp.js", "to_symbol": "useCountUp", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/DiplomatsCarousel.jsx", "from_symbol": "DiplomatsCarousel", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_symbol": "useCarouselAutoplay", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/DiplomatsCarousel.jsx", "from_symbol": "DiplomatsCarousel", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_symbol": "usePrefersReducedMotion", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/carousel/CarouselSlide.jsx", "to_symbol": "CarouselSlide", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/carousel/ImpactCarousel.jsx", "to_symbol": "ringOffset", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_symbol": "useCarouselAutoplay", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_symbol": "usePrefersReducedMotion", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/carousel/ImpactCarousel.jsx", "from_symbol": "ImpactCarousel", "to_file": "src/components/carousel/useInViewReveal.js", "to_symbol": "useInViewReveal", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/Experience.jsx", "from_symbol": "Experience", "to_file": "src/components/experience/ExperienceScene.jsx", "to_symbol": "ExperienceScene", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/Experience.jsx", "from_symbol": "Experience", "to_file": "src/components/experience/keyframes.js", "to_symbol": "phases", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/ExperienceScene.jsx", "from_symbol": "ExperienceScene", "to_file": "src/components/experience/keyframes.js", "to_symbol": "lerp", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/ExperienceScene.jsx", "from_symbol": "ExperienceScene", "to_file": "src/components/experience/keyframes.js", "to_symbol": "phases", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/ExperienceScene.jsx", "from_symbol": "ExperienceScene", "to_file": "src/components/experience/keyframes.js", "to_symbol": "sample", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/keyframes.js", "from_symbol": "phases", "to_file": "src/components/experience/keyframes.js", "to_symbol": "clamp01", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/keyframes.js", "from_symbol": "phases", "to_file": "src/components/experience/keyframes.js", "to_symbol": "windowRamp", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/keyframes.js", "from_symbol": "sample", "to_file": "src/components/experience/keyframes.js", "to_symbol": "clamp01", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/keyframes.js", "from_symbol": "sample", "to_file": "src/components/experience/keyframes.js", "to_symbol": "lerp", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/keyframes.js", "from_symbol": "sample", "to_file": "src/components/experience/keyframes.js", "to_symbol": "smoothstep", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/experience/keyframes.js", "from_symbol": "windowRamp", "to_file": "src/components/experience/keyframes.js", "to_symbol": "smoothstep", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/grantApplicationFields.js", "from_symbol": "validateApplication", "to_file": "src/components/grantApplicationFields.js", "to_symbol": "normalizeWebsite", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/legal/AiPolicy.jsx", "from_symbol": "AiPolicy", "to_file": "src/components/legal/LegalPage.jsx", "to_symbol": "LegalPage", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/legal/CookiePolicy.jsx", "from_symbol": "CookiePolicy", "to_file": "src/components/legal/LegalPage.jsx", "to_symbol": "LegalPage", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/legal/LegalPage.jsx", "from_symbol": "LegalPage", "to_file": "src/components/PageIntro.jsx", "to_symbol": "PageIntro", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/legal/LegalPage.jsx", "from_symbol": "LegalPage", "to_file": "src/components/Seo.jsx", "to_symbol": "Seo", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/legal/PrivacyPolicy.jsx", "from_symbol": "PrivacyPolicy", "to_file": "src/components/legal/LegalPage.jsx", "to_symbol": "LegalPage", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/webToLead.js", "from_symbol": "webToLeadEntries", "to_file": "src/components/grantLead.js", "to_symbol": "grantLead", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/workmap/WorkMap.jsx", "from_symbol": "WorkMap", "to_file": "src/components/workmap/WorkMap.jsx", "to_symbol": "EvidencePanel", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/workmap/WorkMap.jsx", "from_symbol": "WorkMap", "to_file": "src/components/workmap/WorkMap.jsx", "to_symbol": "WorkMapLegend", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/workmap/WorkMap.jsx", "from_symbol": "WorkMap", "to_file": "src/components/workmap/layout.js", "to_symbol": "buildLayout", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/workmap/WorkMap.jsx", "from_symbol": "WorkMap", "to_file": "src/components/workmap/layout.js", "to_symbol": "ringDash", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/workmap/layout.js", "from_symbol": "buildLayout", "to_file": "src/components/workmap/layout.js", "to_symbol": "clamp01", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/workmap/layout.js", "from_symbol": "buildLayout", "to_file": "src/components/workmap/layout.js", "to_symbol": "hashStr", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/workmap/layout.js", "from_symbol": "buildLayout", "to_file": "src/components/workmap/layout.js", "to_symbol": "polar", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/workmap/layout.js", "from_symbol": "buildLayout", "to_file": "src/components/workmap/layout.js", "to_symbol": "rng", "resolution": "exact"}
+{"type": "call", "from_file": "src/components/workmap/layout.js", "from_symbol": "ringDash", "to_file": "src/components/workmap/layout.js", "to_symbol": "clamp01", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "applyConsentMode", "to_file": "src/consent/consent.js", "to_symbol": "loadGoogleTag", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "applyConsentMode", "to_file": "src/consent/consent.js", "to_symbol": "pushDataLayer", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "applyConsentMode", "to_file": "src/consent/consent.js", "to_symbol": "toConsentMode", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "applyGpc", "to_file": "src/consent/consent.js", "to_symbol": "defaultPreferences", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "applyGpc", "to_file": "src/consent/consent.js", "to_symbol": "hasGlobalPrivacyControl", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "initConsent", "to_file": "src/consent/consent.js", "to_symbol": "applyConsentMode", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "initConsent", "to_file": "src/consent/consent.js", "to_symbol": "deniedPreferences", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "initConsent", "to_file": "src/consent/consent.js", "to_symbol": "pushDataLayer", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "initConsent", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "initConsent", "to_file": "src/consent/consent.js", "to_symbol": "toConsentMode", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "loadGoogleTag", "to_file": "src/consent/consent.js", "to_symbol": "pushDataLayer", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "readConsent", "to_file": "src/consent/consent.js", "to_symbol": "applyGpc", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "reportGrantConversion", "to_file": "src/consent/consent.js", "to_symbol": "pushDataLayer", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "reportGrantConversion", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "saveConsent", "to_file": "src/consent/consent.js", "to_symbol": "applyConsentMode", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "saveConsent", "to_file": "src/consent/consent.js", "to_symbol": "applyGpc", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "saveConsent", "to_file": "src/consent/consent.js", "to_symbol": "defaultPreferences", "resolution": "exact"}
+{"type": "call", "from_file": "src/consent/consent.js", "from_symbol": "subscribeConsent", "to_file": "src/consent/consent.js", "to_symbol": "readConsent", "resolution": "exact"}
+{"type": "call", "from_file": "src/hooks/useCountUp.js", "from_symbol": "useCountUp", "to_file": "src/hooks/useCountUp.js", "to_symbol": "easeOutCubic", "resolution": "exact"}
+{"type": "call", "from_file": "src/main.jsx", "from_symbol": null, "to_file": "src/App.jsx", "to_symbol": "App", "resolution": "exact"}
+{"type": "call", "from_file": "src/main.jsx", "from_symbol": null, "to_file": "src/consent/consent.js", "to_symbol": "initConsent", "resolution": "exact"}
+{"type": "call", "from_file": "tests/grant-application.test.mjs", "from_symbol": null, "to_file": "src/components/grantApplicationFields.js", "to_symbol": "normalizeWebsite", "resolution": "exact"}
+{"type": "call", "from_file": "tests/grant-application.test.mjs", "from_symbol": null, "to_file": "src/components/grantApplicationFields.js", "to_symbol": "validateApplication", "resolution": "exact"}
+{"type": "call", "from_file": "tests/grant-application.test.mjs", "from_symbol": null, "to_file": "src/components/grantApplicationSteps.js", "to_symbol": "applicationFormData", "resolution": "exact"}
+{"type": "call", "from_file": "tests/grant-application.test.mjs", "from_symbol": null, "to_file": "src/components/grantApplicationSteps.js", "to_symbol": "applicationSteps", "resolution": "exact"}
+{"type": "call", "from_file": "tests/grant-application.test.mjs", "from_symbol": null, "to_file": "tests/grant-application.test.mjs", "to_symbol": "example", "resolution": "exact"}
+{"type": "call", "from_file": "tests/grant-lead.test.mjs", "from_symbol": null, "to_file": "src/components/grantLead.js", "to_symbol": "grantLead", "resolution": "exact"}
+{"type": "call", "from_file": "tests/web-to-lead.test.mjs", "from_symbol": null, "to_file": "src/components/webToLead.js", "to_symbol": "webToLeadEntries", "resolution": "exact"}
+{"type": "import", "from_file": "src/App.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/App.css", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Blog.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/BlogPost.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Book.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/CookieConsent.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Events.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/ExternalRedirect.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Footer.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/GrantApplication.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/GrantHome.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/GrantNeon.css", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/GrantNeonLower.css", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/GrantNeonPages.css", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Header.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/MarginRain.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Portfolio.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Projects.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/ScrollToTop.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/Writing.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/grantPath.js", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/legal/AiPolicy.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/legal/CookiePolicy.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/components/legal/PrivacyPolicy.jsx", "to_package": null}
+{"type": "import", "from_file": "src/App.jsx", "to_file": "src/hooks/useSectionReveal.js", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplyDeadline.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ApplyDeadline.jsx", "to_file": "src/components/grantDeadline.js", "to_package": null}
+{"type": "import", "from_file": "src/components/ApplyLink.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/ApplyLink.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/ApplyLink.jsx", "to_file": "src/components/grantPath.js", "to_package": null}
+{"type": "import", "from_file": "src/components/Blog.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/Blog.jsx", "to_file": "src/components/Blog.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Blog.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Blog.jsx", "to_file": "src/data/blogs.json", "to_package": null}
+{"type": "import", "from_file": "src/components/BlogPost.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/BlogPost.jsx", "to_file": "src/components/Blog.css", "to_package": null}
+{"type": "import", "from_file": "src/components/BlogPost.jsx", "to_file": "src/components/BlogPost.css", "to_package": null}
+{"type": "import", "from_file": "src/components/BlogPost.jsx", "to_file": "src/components/DangerousElement.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/BlogPost.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/BlogPost.jsx", "to_file": "src/data/blogs.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Book.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/Book.jsx", "to_file": null, "to_package": "react-calendly"}
+{"type": "import", "from_file": "src/components/Book.jsx", "to_file": "src/components/Book.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Book.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Card.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/Card.jsx", "to_file": "src/components/Card.css", "to_package": null}
+{"type": "import", "from_file": "src/components/ContactForm.jsx", "to_file": null, "to_package": "@formspree/react"}
+{"type": "import", "from_file": "src/components/ContactForm.jsx", "to_file": "src/components/ContactForm.css", "to_package": null}
+{"type": "import", "from_file": "src/components/ContactForm.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/CookieConsent.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/CookieConsent.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/CookieConsent.jsx", "to_file": "src/components/CookieConsent.css", "to_package": null}
+{"type": "import", "from_file": "src/components/CookieConsent.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/DangerousElement.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/DangerousElement.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/DonateModal.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/DonateModal.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/DonateModal.jsx", "to_file": "src/components/DonateModal.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Events.jsx", "to_file": "src/components/Events.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Events.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Events.jsx", "to_file": "src/components/SectionLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Events.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/ExternalRedirect.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/ExternalRedirect.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/components/Footer.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/components/SectionLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Footer.jsx", "to_file": "src/data/socialicons.json", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": "src/components/GrantApplication.css", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": "src/components/GrantHomeMotion.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": "src/components/Recaptcha.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": "src/components/grantApplicationFields.js", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": "src/components/grantApplicationSteps.js", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": "src/components/grantPath.js", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": "src/components/webToLead.js", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantApplication.jsx", "to_file": "src/data/webToLead.json", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantHome.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/GrantHome.jsx", "to_file": null, "to_package": "react-helmet-async"}
+{"type": "import", "from_file": "src/components/GrantHome.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/GrantHome.jsx", "to_file": "src/components/ApplyDeadline.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantHome.jsx", "to_file": "src/components/ApplyLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantHome.jsx", "to_file": "src/components/GrantHomeMotion.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantHome.jsx", "to_file": "src/components/GrantServices.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantHome.jsx", "to_file": "src/components/RotatingWord.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantHome.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantHome.jsx", "to_file": "src/components/grantPath.js", "to_package": null}
+{"type": "import", "from_file": "src/components/GrantHomeMotion.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/GrantServices.jsx", "to_file": "src/components/GrantServices.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": "src/components/ApplyLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": "src/components/GrantNavigation.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": "src/components/Header.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Header.jsx", "to_file": "src/components/grantPath.js", "to_package": null}
+{"type": "import", "from_file": "src/components/Home.jsx", "to_file": "src/components/Home.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Home.jsx", "to_file": "src/components/SectionLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Home.jsx", "to_file": "src/data/heroimages.json", "to_package": null}
+{"type": "import", "from_file": "src/components/MarginRain.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/PageIntro.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/Portfolio.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Portfolio.jsx", "to_file": "src/components/Portfolio.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Portfolio.jsx", "to_file": "src/components/SectionLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Portfolio.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Portfolio.jsx", "to_file": "src/components/carousel/ImpactCarousel.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Portfolio.jsx", "to_file": "src/data/impactstories.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Projects.jsx", "to_file": "src/components/ApplyLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Projects.jsx", "to_file": "src/components/Projects.css", "to_package": null}
+{"type": "import", "from_file": "src/components/Projects.jsx", "to_file": "src/components/SectionLink.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Projects.jsx", "to_file": "src/components/StatCounter.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/Projects.jsx", "to_file": "src/components/carousel/useInViewReveal.js", "to_package": null}
+{"type": "import", "from_file": "src/components/Recaptcha.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/Recaptcha.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/RotatingWord.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ScrollToTop.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/ScrollToTop.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/SectionLink.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/SectionLink.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/SectionLink.jsx", "to_file": "src/components/grantPath.js", "to_package": null}
+{"type": "import", "from_file": "src/components/Seo.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/Seo.jsx", "to_file": null, "to_package": "react-helmet-async"}
+{"type": "import", "from_file": "src/components/StatCounter.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/StatCounter.jsx", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_package": null}
+{"type": "import", "from_file": "src/components/StatCounter.jsx", "to_file": "src/hooks/useCountUp.js", "to_package": null}
+{"type": "import", "from_file": "src/components/SubscribeForm.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/SubscribeForm.jsx", "to_file": "src/components/SubscribeForm.css", "to_package": null}
+{"type": "import", "from_file": "src/components/SubscribeForm.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/Writing.jsx", "to_file": "src/components/Writing.css", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/DiplomatsCarousel.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/carousel/DiplomatsCarousel.jsx", "to_file": "src/components/carousel/diplomats-carousel.css", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/DiplomatsCarousel.jsx", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": "src/components/carousel/CarouselSlide.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": "src/components/carousel/carousel.css", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": "src/components/carousel/useCarouselAutoplay.js", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": "src/components/carousel/useInViewReveal.js", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/ImpactCarousel.jsx", "to_file": "src/data/impactstories.json", "to_package": null}
+{"type": "import", "from_file": "src/components/carousel/useCarouselAutoplay.js", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/carousel/useInViewReveal.js", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/experience/Experience.jsx", "to_file": null, "to_package": "@react-three/fiber"}
+{"type": "import", "from_file": "src/components/experience/Experience.jsx", "to_file": null, "to_package": "gsap"}
+{"type": "import", "from_file": "src/components/experience/Experience.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/experience/Experience.jsx", "to_file": "src/components/experience/ExperienceScene.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/experience/Experience.jsx", "to_file": "src/components/experience/experience.css", "to_package": null}
+{"type": "import", "from_file": "src/components/experience/Experience.jsx", "to_file": "src/components/experience/keyframes.js", "to_package": null}
+{"type": "import", "from_file": "src/components/experience/ExperienceScene.jsx", "to_file": null, "to_package": "@react-three/drei"}
+{"type": "import", "from_file": "src/components/experience/ExperienceScene.jsx", "to_file": null, "to_package": "@react-three/fiber"}
+{"type": "import", "from_file": "src/components/experience/ExperienceScene.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/experience/ExperienceScene.jsx", "to_file": null, "to_package": "three"}
+{"type": "import", "from_file": "src/components/experience/ExperienceScene.jsx", "to_file": "src/components/experience/keyframes.js", "to_package": null}
+{"type": "import", "from_file": "src/components/grantLead.js", "to_file": "src/components/grantApplicationFields.js", "to_package": null}
+{"type": "import", "from_file": "src/components/grantPath.js", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/grantPath.js", "to_file": "src/data/webToLead.json", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/AiPolicy.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/legal/AiPolicy.jsx", "to_file": "src/components/legal/LegalPage.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/AiPolicy.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/CookiePolicy.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/legal/CookiePolicy.jsx", "to_file": "src/components/legal/LegalPage.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/CookiePolicy.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/LegalPage.jsx", "to_file": null, "to_package": "prop-types"}
+{"type": "import", "from_file": "src/components/legal/LegalPage.jsx", "to_file": "src/components/PageIntro.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/LegalPage.jsx", "to_file": "src/components/Seo.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/LegalPage.jsx", "to_file": "src/components/legal/LegalPage.css", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/PrivacyPolicy.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/components/legal/PrivacyPolicy.jsx", "to_file": "src/components/legal/LegalPage.jsx", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/PrivacyPolicy.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/components/legal/PrivacyPolicy.jsx", "to_file": "src/data/siteproperties.json", "to_package": null}
+{"type": "import", "from_file": "src/components/webToLead.js", "to_file": "src/components/grantLead.js", "to_package": null}
+{"type": "import", "from_file": "src/components/workmap/WorkMap.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/components/workmap/WorkMap.jsx", "to_file": "src/components/workmap/layout.js", "to_package": null}
+{"type": "import", "from_file": "src/components/workmap/WorkMap.jsx", "to_file": "src/components/workmap/workmap.css", "to_package": null}
+{"type": "import", "from_file": "src/components/workmap/WorkMap.jsx", "to_file": "src/data/workmap.json", "to_package": null}
+{"type": "import", "from_file": "src/hooks/useCountUp.js", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/hooks/useSectionReveal.js", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/main.jsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "src/main.jsx", "to_file": null, "to_package": "react-dom"}
+{"type": "import", "from_file": "src/main.jsx", "to_file": null, "to_package": "react-helmet-async"}
+{"type": "import", "from_file": "src/main.jsx", "to_file": null, "to_package": "react-router-dom"}
+{"type": "import", "from_file": "src/main.jsx", "to_file": "src/App.jsx", "to_package": null}
+{"type": "import", "from_file": "src/main.jsx", "to_file": "src/consent/consent.js", "to_package": null}
+{"type": "import", "from_file": "src/main.jsx", "to_file": "src/main.css", "to_package": null}
+{"type": "import", "from_file": "tests/grant-application.test.mjs", "to_file": "src/components/grantApplicationFields.js", "to_package": null}
+{"type": "import", "from_file": "tests/grant-application.test.mjs", "to_file": "src/components/grantApplicationSteps.js", "to_package": null}
+{"type": "import", "from_file": "tests/grant-lead.test.mjs", "to_file": "src/components/grantLead.js", "to_package": null}
+{"type": "import", "from_file": "tests/web-to-lead.test.mjs", "to_file": "src/components/webToLead.js", "to_package": null}
+{"type": "import", "from_file": "vite.config.js", "to_file": null, "to_package": "@vitejs/plugin-react"}
+{"type": "import", "from_file": "vite.config.js", "to_file": null, "to_package": "vite"}

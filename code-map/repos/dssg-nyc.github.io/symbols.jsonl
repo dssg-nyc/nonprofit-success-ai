@@ -1,0 +1,111 @@
+{"file": "src/App.jsx", "name": "App", "kind": "function", "exported": true, "signature": "App()", "doc": null, "start_line": 27, "end_line": 65}
+{"file": "src/components/ApplyDeadline.jsx", "name": "ApplyDeadline", "kind": "function", "exported": true, "signature": "ApplyDeadline()", "doc": null, "start_line": 4, "end_line": 12}
+{"file": "src/components/ApplyLink.jsx", "name": "ApplyLink", "kind": "function", "exported": true, "signature": "ApplyLink({ children, ...rest })", "doc": null, "start_line": 5, "end_line": 7}
+{"file": "src/components/Blog.jsx", "name": "Blog", "kind": "function", "exported": true, "signature": "Blog()", "doc": null, "start_line": 6, "end_line": 29}
+{"file": "src/components/BlogPost.jsx", "name": "BlogPost", "kind": "function", "exported": true, "signature": "BlogPost()", "doc": null, "start_line": 8, "end_line": 36}
+{"file": "src/components/Book.jsx", "name": "Book", "kind": "function", "exported": true, "signature": "Book()", "doc": null, "start_line": 52, "end_line": 135}
+{"file": "src/components/Card.jsx", "name": "Card", "kind": "function", "exported": true, "signature": "Card({ project })", "doc": null, "start_line": 4, "end_line": 28}
+{"file": "src/components/ContactForm.jsx", "name": "ContactForm", "kind": "function", "exported": true, "signature": "ContactForm()", "doc": null, "start_line": 5, "end_line": 48}
+{"file": "src/components/CookieConsent.jsx", "name": "CookieConsent", "kind": "function", "exported": true, "signature": "CookieConsent()", "doc": null, "start_line": 30, "end_line": 141}
+{"file": "src/components/DangerousElement.jsx", "name": "DangerousElement", "kind": "function", "exported": true, "signature": "DangerousElement({ markup, script })", "doc": null, "start_line": 4, "end_line": 32}
+{"file": "src/components/DonateModal.jsx", "name": "DonateModal", "kind": "function", "exported": true, "signature": "DonateModal({ isOpen, onClose })", "doc": null, "start_line": 7, "end_line": 48}
+{"file": "src/components/Events.jsx", "name": "Events", "kind": "function", "exported": true, "signature": "Events()", "doc": null, "start_line": 17, "end_line": 74}
+{"file": "src/components/ExternalRedirect.jsx", "name": "ExternalRedirect", "kind": "function", "exported": true, "signature": "ExternalRedirect({ to })", "doc": null, "start_line": 5, "end_line": 10}
+{"file": "src/components/Footer.jsx", "name": "Footer", "kind": "function", "exported": true, "signature": "Footer({ grantPage })", "doc": null, "start_line": 30, "end_line": 137}
+{"file": "src/components/GrantApplication.jsx", "name": "GrantApplication", "kind": "function", "exported": true, "signature": "GrantApplication()", "doc": null, "start_line": 16, "end_line": 238}
+{"file": "src/components/GrantHome.jsx", "name": "GrantHome", "kind": "function", "exported": true, "signature": "GrantHome()", "doc": null, "start_line": 27, "end_line": 98}
+{"file": "src/components/GrantHomeMotion.jsx", "name": "NeonScene", "kind": "function", "exported": true, "signature": "NeonScene({ compact })", "doc": null, "start_line": 3, "end_line": 15}
+{"file": "src/components/GrantHomeMotion.jsx", "name": "GrantBlueprintRoute", "kind": "function", "exported": true, "signature": "GrantBlueprintRoute()", "doc": null, "start_line": 22, "end_line": 32}
+{"file": "src/components/GrantServices.jsx", "name": "Icon", "kind": "function", "exported": false, "signature": "Icon({ children })", "doc": null, "start_line": 4, "end_line": 8}
+{"file": "src/components/GrantServices.jsx", "name": "GrantServices", "kind": "function", "exported": true, "signature": "GrantServices()", "doc": null, "start_line": 81, "end_line": 96}
+{"file": "src/components/Header.jsx", "name": "Header", "kind": "function", "exported": true, "signature": "Header()", "doc": null, "start_line": 12, "end_line": 149}
+{"file": "src/components/Home.jsx", "name": "Home", "kind": "function", "exported": true, "signature": "Home()", "doc": null, "start_line": 13, "end_line": 62}
+{"file": "src/components/MarginRain.jsx", "name": "glyph", "kind": "function", "exported": false, "signature": "glyph()", "doc": null, "start_line": 11, "end_line": 11}
+{"file": "src/components/MarginRain.jsx", "name": "MarginRain", "kind": "function", "exported": true, "signature": "MarginRain()", "doc": null, "start_line": 13, "end_line": 91}
+{"file": "src/components/PageIntro.jsx", "name": "PageIntro", "kind": "function", "exported": true, "signature": "PageIntro({ eyebrow, title, children })", "doc": "Eyebrow, display heading and one-line lede that open a secondary page.", "start_line": 4, "end_line": 12}
+{"file": "src/components/Portfolio.jsx", "name": "Portfolio", "kind": "function", "exported": true, "signature": "Portfolio()", "doc": null, "start_line": 10, "end_line": 75}
+{"file": "src/components/Projects.jsx", "name": "Projects", "kind": "function", "exported": true, "signature": "Projects()", "doc": null, "start_line": 29, "end_line": 79}
+{"file": "src/components/Recaptcha.jsx", "name": "Recaptcha", "kind": "function", "exported": true, "signature": "Recaptcha({ siteKey, onChange, onReady })", "doc": null, "start_line": 7, "end_line": 42}
+{"file": "src/components/RotatingWord.jsx", "name": "RotatingWord", "kind": "function", "exported": true, "signature": "RotatingWord()", "doc": null, "start_line": 5, "end_line": 17}
+{"file": "src/components/ScrollToTop.jsx", "name": "ScrollToTop", "kind": "function", "exported": true, "signature": "ScrollToTop()", "doc": null, "start_line": 4, "end_line": 12}
+{"file": "src/components/SectionLink.jsx", "name": "SectionLink", "kind": "function", "exported": true, "signature": "SectionLink({ section, page, onClick, ...rest })", "doc": "Link to a section by id, optionally on another page.", "start_line": 12, "end_line": 23}
+{"file": "src/components/Seo.jsx", "name": "Seo", "kind": "function", "exported": true, "signature": "Seo({ title, description, type, name, image })", "doc": null, "start_line": 4, "end_line": 19}
+{"file": "src/components/StatCounter.jsx", "name": "StatCounter", "kind": "function", "exported": true, "signature": "StatCounter({ value, isActive })", "doc": "Renders a stat like \"$40k+\" and counts its numeric part up from zero the", "start_line": 9, "end_line": 31}
+{"file": "src/components/SubscribeForm.jsx", "name": "SubscribeForm", "kind": "function", "exported": true, "signature": "SubscribeForm()", "doc": null, "start_line": 5, "end_line": 53}
+{"file": "src/components/Writing.jsx", "name": "Writing", "kind": "function", "exported": true, "signature": "Writing()", "doc": null, "start_line": 36, "end_line": 89}
+{"file": "src/components/carousel/CarouselSlide.jsx", "name": "CarouselSlide", "kind": "function", "exported": true, "signature": "CarouselSlide({ story, offset, isActive, position, total, onSelect })", "doc": "One card on the coverflow ring: a browser-chrome mockup wrapping the live", "start_line": 31, "end_line": 76}
+{"file": "src/components/carousel/DiplomatsCarousel.jsx", "name": "DiplomatsCarousel", "kind": "function", "exported": true, "signature": "DiplomatsCarousel()", "doc": null, "start_line": 16, "end_line": 109}
+{"file": "src/components/carousel/ImpactCarousel.jsx", "name": "ringOffset", "kind": "function", "exported": false, "signature": "ringOffset(index, active)", "doc": "Signed distance from the active slide, wrapped so the ring always takes the", "start_line": 20, "end_line": 23}
+{"file": "src/components/carousel/ImpactCarousel.jsx", "name": "ImpactCarousel", "kind": "function", "exported": true, "signature": "ImpactCarousel()", "doc": null, "start_line": 25, "end_line": 204}
+{"file": "src/components/carousel/useCarouselAutoplay.js", "name": "usePrefersReducedMotion", "kind": "function", "exported": true, "signature": "usePrefersReducedMotion()", "doc": "True when the visitor has asked for reduced motion. Re-evaluated on change so", "start_line": 11, "end_line": 29}
+{"file": "src/components/carousel/useCarouselAutoplay.js", "name": "useCarouselAutoplay", "kind": "function", "exported": true, "signature": "useCarouselAutoplay({ isEnabled, intervalMs, onTick })", "doc": "Drives carousel auto-advance. The interval only runs while the carousel is", "start_line": 42, "end_line": 73}
+{"file": "src/components/carousel/useInViewReveal.js", "name": "useInViewReveal", "kind": "function", "exported": true, "signature": "useInViewReveal(threshold)", "doc": "One-shot reveal. Returns a ref to attach to the element and a boolean that", "start_line": 17, "end_line": 51}
+{"file": "src/components/experience/Experience.jsx", "name": "Experience", "kind": "function", "exported": true, "signature": "Experience({ title, description, primaryCta, secondaryCta })", "doc": "Scroll-driven 3D homepage narrative: Hero -> Problem A -> Problem B -> Solution.", "start_line": 17, "end_line": 144}
+{"file": "src/components/experience/ExperienceScene.jsx", "name": "radialTexture", "kind": "function", "exported": false, "signature": "radialTexture()", "doc": null, "start_line": 33, "end_line": 44}
+{"file": "src/components/experience/ExperienceScene.jsx", "name": "buildNodes", "kind": "function", "exported": false, "signature": "buildNodes()", "doc": null, "start_line": 46, "end_line": 65}
+{"file": "src/components/experience/ExperienceScene.jsx", "name": "ExperienceScene", "kind": "function", "exported": true, "signature": "ExperienceScene({ progress })", "doc": null, "start_line": 67, "end_line": 184}
+{"file": "src/components/experience/keyframes.js", "name": "KEYS", "kind": "const", "exported": true, "signature": "KEYS", "doc": null, "start_line": 6, "end_line": 16}
+{"file": "src/components/experience/keyframes.js", "name": "clamp01", "kind": "function", "exported": true, "signature": "clamp01(x)", "doc": null, "start_line": 20, "end_line": 20}
+{"file": "src/components/experience/keyframes.js", "name": "lerp", "kind": "function", "exported": true, "signature": "lerp(a, b, t)", "doc": null, "start_line": 21, "end_line": 21}
+{"file": "src/components/experience/keyframes.js", "name": "smoothstep", "kind": "function", "exported": false, "signature": "smoothstep(t)", "doc": null, "start_line": 22, "end_line": 22}
+{"file": "src/components/experience/keyframes.js", "name": "sample", "kind": "function", "exported": true, "signature": "sample(p)", "doc": "Interpolate all channels at scroll progress `p` with eased (smoothstep) blending.", "start_line": 25, "end_line": 41}
+{"file": "src/components/experience/keyframes.js", "name": "windowRamp", "kind": "function", "exported": true, "signature": "windowRamp(p, in0, in1, out0, out1)", "doc": "Ramp up over [in0,in1], hold, ramp down over [out0,out1]. Returns 0..1.", "start_line": 44, "end_line": 49}
+{"file": "src/components/experience/keyframes.js", "name": "phases", "kind": "function", "exported": true, "signature": "phases(p)", "doc": "Narrative phase factors (0..1) for procedural elements + DOM overlays.", "start_line": 52, "end_line": 59}
+{"file": "src/components/grantApplicationFields.js", "name": "deliverables", "kind": "const", "exported": true, "signature": "deliverables", "doc": null, "start_line": 1, "end_line": 5}
+{"file": "src/components/grantApplicationFields.js", "name": "organizationTypes", "kind": "const", "exported": true, "signature": "organizationTypes", "doc": null, "start_line": 7, "end_line": 7}
+{"file": "src/components/grantApplicationFields.js", "name": "sectorValues", "kind": "const", "exported": true, "signature": "sectorValues", "doc": null, "start_line": 10, "end_line": 20}
+{"file": "src/components/grantApplicationFields.js", "name": "sectors", "kind": "const", "exported": true, "signature": "sectors", "doc": null, "start_line": 21, "end_line": 21}
+{"file": "src/components/grantApplicationFields.js", "name": "normalizeWebsite", "kind": "function", "exported": true, "signature": "normalizeWebsite(value)", "doc": null, "start_line": 24, "end_line": 29}
+{"file": "src/components/grantApplicationFields.js", "name": "dataSources", "kind": "const", "exported": true, "signature": "dataSources", "doc": null, "start_line": 32, "end_line": 32}
+{"file": "src/components/grantApplicationFields.js", "name": "limits", "kind": "const", "exported": true, "signature": "limits", "doc": null, "start_line": 34, "end_line": 38}
+{"file": "src/components/grantApplicationFields.js", "name": "validateApplication", "kind": "function", "exported": true, "signature": "validateApplication(formData)", "doc": null, "start_line": 40, "end_line": 74}
+{"file": "src/components/grantApplicationSteps.js", "name": "baseSteps", "kind": "function", "exported": false, "signature": "baseSteps(step, index)", "doc": null, "start_line": 1, "end_line": 19}
+{"file": "src/components/grantApplicationSteps.js", "name": "questionCount", "kind": "const", "exported": true, "signature": "questionCount", "doc": null, "start_line": 23, "end_line": 23}
+{"file": "src/components/grantApplicationSteps.js", "name": "applicationSteps", "kind": "function", "exported": true, "signature": "applicationSteps(answers)", "doc": null, "start_line": 25, "end_line": 29}
+{"file": "src/components/grantApplicationSteps.js", "name": "applicationFormData", "kind": "function", "exported": true, "signature": "applicationFormData(answers)", "doc": null, "start_line": 31, "end_line": 38}
+{"file": "src/components/grantDeadline.js", "name": "grantDeadline", "kind": "function", "exported": true, "signature": "grantDeadline(now)", "doc": null, "start_line": 2, "end_line": 8}
+{"file": "src/components/grantLead.js", "name": "grantLead", "kind": "function", "exported": true, "signature": "grantLead(payload)", "doc": null, "start_line": 22, "end_line": 53}
+{"file": "src/components/grantPath.js", "name": "GRANT_PATH", "kind": "const", "exported": true, "signature": "GRANT_PATH", "doc": null, "start_line": 5, "end_line": 5}
+{"file": "src/components/grantPath.js", "name": "homePath", "kind": "const", "exported": true, "signature": "homePath", "doc": null, "start_line": 6, "end_line": 6}
+{"file": "src/components/grantPath.js", "name": "RECAPTCHA_SITE_KEY", "kind": "const", "exported": true, "signature": "RECAPTCHA_SITE_KEY", "doc": null, "start_line": 10, "end_line": 10}
+{"file": "src/components/grantPath.js", "name": "APPLICATION_OPEN", "kind": "const", "exported": true, "signature": "APPLICATION_OPEN", "doc": null, "start_line": 11, "end_line": 11}
+{"file": "src/components/grantPath.js", "name": "FALLBACK_APPLY_URL", "kind": "const", "exported": true, "signature": "FALLBACK_APPLY_URL", "doc": null, "start_line": 12, "end_line": 12}
+{"file": "src/components/legal/AiPolicy.jsx", "name": "AiPolicy", "kind": "function", "exported": true, "signature": "AiPolicy()", "doc": null, "start_line": 5, "end_line": 122}
+{"file": "src/components/legal/CookiePolicy.jsx", "name": "CookiePolicy", "kind": "function", "exported": true, "signature": "CookiePolicy()", "doc": null, "start_line": 5, "end_line": 128}
+{"file": "src/components/legal/LegalPage.jsx", "name": "LegalPage", "kind": "function", "exported": true, "signature": "LegalPage({ title, description, children })", "doc": null, "start_line": 8, "end_line": 25}
+{"file": "src/components/legal/PrivacyPolicy.jsx", "name": "PrivacyPolicy", "kind": "function", "exported": true, "signature": "PrivacyPolicy()", "doc": null, "start_line": 6, "end_line": 243}
+{"file": "src/components/webToLead.js", "name": "webToLeadEntries", "kind": "function", "exported": true, "signature": "webToLeadEntries(payload, config, { recaptchaResponse, timestamp })", "doc": null, "start_line": 10, "end_line": 26}
+{"file": "src/components/webToLead.js", "name": "postWebToLead", "kind": "function", "exported": true, "signature": "postWebToLead(action, entries)", "doc": null, "start_line": 28, "end_line": 42}
+{"file": "src/components/workmap/WorkMap.jsx", "name": "WorkMap", "kind": "function", "exported": true, "signature": "WorkMap({ data })", "doc": null, "start_line": 10, "end_line": 299}
+{"file": "src/components/workmap/WorkMap.jsx", "name": "WorkMapLegend", "kind": "function", "exported": false, "signature": "WorkMapLegend()", "doc": null, "start_line": 301, "end_line": 318}
+{"file": "src/components/workmap/WorkMap.jsx", "name": "EvidencePanel", "kind": "function", "exported": false, "signature": "EvidencePanel({ role, onClose })", "doc": null, "start_line": 320, "end_line": 366}
+{"file": "src/components/workmap/layout.js", "name": "VIEW", "kind": "const", "exported": true, "signature": "VIEW", "doc": null, "start_line": 5, "end_line": 5}
+{"file": "src/components/workmap/layout.js", "name": "hashStr", "kind": "function", "exported": false, "signature": "hashStr(str)", "doc": null, "start_line": 16, "end_line": 23}
+{"file": "src/components/workmap/layout.js", "name": "rng", "kind": "function", "exported": false, "signature": "rng(seed)", "doc": null, "start_line": 26, "end_line": 35}
+{"file": "src/components/workmap/layout.js", "name": "polar", "kind": "function", "exported": false, "signature": "polar(r, angle)", "doc": null, "start_line": 37, "end_line": 39}
+{"file": "src/components/workmap/layout.js", "name": "clamp01", "kind": "function", "exported": false, "signature": "clamp01(n)", "doc": null, "start_line": 41, "end_line": 41}
+{"file": "src/components/workmap/layout.js", "name": "buildLayout", "kind": "function", "exported": true, "signature": "buildLayout(data)", "doc": "Each node: { id, x, y, groupId, ... }. links: { id, x1, y1, x2, y2, groupId, tier }.", "start_line": 47, "end_line": 146}
+{"file": "src/components/workmap/layout.js", "name": "ringDash", "kind": "function", "exported": true, "signature": "ringDash(fraction, radius)", "doc": null, "start_line": 149, "end_line": 153}
+{"file": "src/consent/consent.js", "name": "CONSENT_KEY", "kind": "const", "exported": true, "signature": "CONSENT_KEY", "doc": null, "start_line": 1, "end_line": 1}
+{"file": "src/consent/consent.js", "name": "CONSENT_CHANGE_EVENT", "kind": "const", "exported": true, "signature": "CONSENT_CHANGE_EVENT", "doc": null, "start_line": 2, "end_line": 2}
+{"file": "src/consent/consent.js", "name": "OPEN_CONSENT_EVENT", "kind": "const", "exported": true, "signature": "OPEN_CONSENT_EVENT", "doc": null, "start_line": 3, "end_line": 3}
+{"file": "src/consent/consent.js", "name": "defaultPreferences", "kind": "function", "exported": true, "signature": "defaultPreferences()", "doc": null, "start_line": 11, "end_line": 15}
+{"file": "src/consent/consent.js", "name": "deniedPreferences", "kind": "function", "exported": false, "signature": "deniedPreferences()", "doc": null, "start_line": 17, "end_line": 21}
+{"file": "src/consent/consent.js", "name": "hasGlobalPrivacyControl", "kind": "function", "exported": true, "signature": "hasGlobalPrivacyControl()", "doc": null, "start_line": 23, "end_line": 25}
+{"file": "src/consent/consent.js", "name": "applyGpc", "kind": "function", "exported": false, "signature": "applyGpc(preferences)", "doc": null, "start_line": 27, "end_line": 31}
+{"file": "src/consent/consent.js", "name": "readConsent", "kind": "function", "exported": true, "signature": "readConsent()", "doc": null, "start_line": 33, "end_line": 43}
+{"file": "src/consent/consent.js", "name": "pushDataLayer", "kind": "function", "exported": false, "signature": "pushDataLayer()", "doc": null, "start_line": 46, "end_line": 49}
+{"file": "src/consent/consent.js", "name": "toConsentMode", "kind": "function", "exported": true, "signature": "toConsentMode(preferences)", "doc": null, "start_line": 51, "end_line": 62}
+{"file": "src/consent/consent.js", "name": "loadGoogleTag", "kind": "function", "exported": false, "signature": "loadGoogleTag()", "doc": null, "start_line": 64, "end_line": 76}
+{"file": "src/consent/consent.js", "name": "applyConsentMode", "kind": "function", "exported": false, "signature": "applyConsentMode(preferences)", "doc": null, "start_line": 78, "end_line": 83}
+{"file": "src/consent/consent.js", "name": "initConsent", "kind": "function", "exported": true, "signature": "initConsent()", "doc": null, "start_line": 85, "end_line": 94}
+{"file": "src/consent/consent.js", "name": "saveConsent", "kind": "function", "exported": true, "signature": "saveConsent(partial)", "doc": null, "start_line": 96, "end_line": 109}
+{"file": "src/consent/consent.js", "name": "subscribeConsent", "kind": "function", "exported": true, "signature": "subscribeConsent(listener)", "doc": null, "start_line": 111, "end_line": 115}
+{"file": "src/consent/consent.js", "name": "openCookieSettings", "kind": "function", "exported": true, "signature": "openCookieSettings()", "doc": null, "start_line": 117, "end_line": 119}
+{"file": "src/consent/consent.js", "name": "markGrantSubmitPending", "kind": "function", "exported": true, "signature": "markGrantSubmitPending()", "doc": null, "start_line": 122, "end_line": 128}
+{"file": "src/consent/consent.js", "name": "reportGrantConversion", "kind": "function", "exported": true, "signature": "reportGrantConversion()", "doc": null, "start_line": 132, "end_line": 141}
+{"file": "src/hooks/useCountUp.js", "name": "easeOutCubic", "kind": "function", "exported": false, "signature": "easeOutCubic(progress)", "doc": "easeOutCubic — fast off the mark, slow landing on the final value.", "start_line": 10, "end_line": 10}
+{"file": "src/hooks/useCountUp.js", "name": "parseStatValue", "kind": "function", "exported": true, "signature": "parseStatValue(value)", "doc": null, "start_line": 16, "end_line": 32}
+{"file": "src/hooks/useCountUp.js", "name": "useCountUp", "kind": "function", "exported": true, "signature": "useCountUp({ target, isActive, durationMs, decimals, isEnabled })", "doc": "Counts from zero up to `target` once `isActive` flips true, then holds.", "start_line": 41, "end_line": 78}
+{"file": "src/hooks/useSectionReveal.js", "name": "useSectionReveal", "kind": "function", "exported": true, "signature": "useSectionReveal(pathname)", "doc": null, "start_line": 16, "end_line": 47}
+{"file": "tests/grant-application.test.mjs", "name": "example", "kind": "function", "exported": false, "signature": "example()", "doc": null, "start_line": 5, "end_line": 15}

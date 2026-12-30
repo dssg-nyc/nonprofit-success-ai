@@ -1,0 +1,179 @@
+{"path": ".eslintrc.cjs", "language": "javascript", "loc": 15, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": ".github/workflows/static.yml", "language": "yaml", "loc": 62, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": ".gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "CNAME", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "LICENSE", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "README.md", "language": "markdown", "loc": 18, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/impact-stories.md", "language": "markdown", "loc": 6, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "index.html", "language": "html", "loc": 112, "role": null, "work": "frontend", "rule": "type:markup", "also": []}
+{"path": "package.json", "language": "json", "loc": 29, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "public/404.html", "language": "html", "loc": 25, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "public/fonts/Chomsky-OFL.txt", "language": "text", "loc": 75, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "public/fonts/Chomsky.woff2", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/fonts/UnifrakturMaguntia-Book.ttf", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/fonts/UnifrakturMaguntia-OFL.txt", "language": "text", "loc": 76, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "public/fonts/orbitron-OFL.txt", "language": "text", "loc": 75, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "public/fonts/orbitron.woff2", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/Python.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/aarya_headshot.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/aarya_headshot.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/apple-touch-icon.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/carina_pic.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/carina_pic.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/favicon-32.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/favicon.ico", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/franklin_headshot.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/franklin_headshot.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/hackathon-themes-2027.jpg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/holiday-campaign.jpg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/icon-192.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/german-social-services-cover.jpg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/lighter-nonprofit-websites-cover.jpg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/nourishai-event-photo.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/nourishai-hackathon-session.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/nourishai-notes.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/nourishai-team-a-workflow.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/nourishai-team-discussion.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/nourishai-volunteers.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/nourishai.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/speeders-hackathon-results.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/speeders-team-demo.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/speeders-team-photo.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/speeders-team-work.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/impact/stop-super-speeders.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/jianhead.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/jianhead.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/logo3.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/mia_headshot.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/nourishAI.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/nourishAI.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/nyc_landing.jpg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/betanyc.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/civic-data-lab.svg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/cyber-arts.svg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/dssg-berlin.svg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/families-for-safe-streets.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/give-inc.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/http-archive.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/kavi.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/les-cultural-center.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/san-joaquin-history-museum.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/partners/transportation-alternatives.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/showcase/city-ledger.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/showcase/foia-fluent.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/showcase/grantpilot.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/showcase/unredacted.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/showcase/zap-tracker.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/social/applicant-pool-2026.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/social/github.svg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/social/linkedin.svg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/social/substack.svg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/sun-apple-touch-icon.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/sun-favicon-32.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/sun-favicon.ico", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/sun-icon-192.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/tony_headshot.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/ursula_pic.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/ursula_pic.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/images/vitruvian-etch.svg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/impact-report/2026/data-diplomats-2026-impact-report.pdf", "language": null, "loc": null, "role": "data", "format": "pdf", "work": null, "rule": null, "also": []}
+{"path": "public/impact-report/2026/empower-resource-map.webp", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/impact-report/2026/index.html", "language": "html", "loc": 1999, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "public/robots.txt", "language": "text", "loc": 4, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "public/sitemap.xml", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "scripts/render-impact-pages.jsx", "language": "javascript", "loc": 15, "role": null, "work": "frontend", "rule": "import:react-dom", "also": []}
+{"path": "scripts/write-route-pages.mjs", "language": "javascript", "loc": 42, "role": null, "work": "infra", "rule": "import:vite", "also": []}
+{"path": "src/App.css", "language": "css", "loc": 534, "role": null, "work": "frontend", "rule": "type:markup", "also": []}
+{"path": "src/App.jsx", "language": "javascript", "loc": 62, "role": null, "work": "frontend", "rule": "import:react-router-dom", "also": []}
+{"path": "src/components/ApplicantAffiliationPack.jsx", "language": "javascript", "loc": 46, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/ApplicantAffiliationSankey.jsx", "language": "javascript", "loc": 50, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/ApplicantDataCharts.jsx", "language": "javascript", "loc": 48, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/ApplicantEditorial.jsx", "language": "javascript", "loc": 92, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/ApplicantPoolStory.css", "language": "css", "loc": 114, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/ApplicantPreviewArticle.css", "language": "css", "loc": 144, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/ApplicantReel.css", "language": "css", "loc": 142, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/ApplicantReel.jsx", "language": "javascript", "loc": 177, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/ApplicantReelExtra.jsx", "language": "javascript", "loc": 64, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/Apps.css", "language": "css", "loc": 169, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/Apps.jsx", "language": "javascript", "loc": 74, "role": null, "work": "frontend", "rule": "import:react-router-dom", "also": []}
+{"path": "src/components/CookieConsent.css", "language": "css", "loc": 128, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/CookieConsent.jsx", "language": "javascript", "loc": 152, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/DataDiplomats.css", "language": "css", "loc": 1215, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/DataDiplomats.jsx", "language": "javascript", "loc": 756, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/DonateBanner.css", "language": "css", "loc": 179, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/DonateBanner.jsx", "language": "javascript", "loc": 198, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/Footer.css", "language": "css", "loc": 183, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/Footer.jsx", "language": "javascript", "loc": 128, "role": null, "work": "frontend", "rule": "import:react-router-dom", "also": []}
+{"path": "src/components/Give.css", "language": "css", "loc": 32, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/Give.jsx", "language": "javascript", "loc": 210, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/GiveThankYou.jsx", "language": "javascript", "loc": 39, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/Header.css", "language": "css", "loc": 375, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/Header.jsx", "language": "javascript", "loc": 221, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/ImpactArticle.jsx", "language": "javascript", "loc": 139, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/ImpactStories.css", "language": "css", "loc": 200, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/ImpactStories.jsx", "language": "javascript", "loc": 164, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/LogoCloud.css", "language": "css", "loc": 87, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/LogoCloud.jsx", "language": "javascript", "loc": 53, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/PageIntro.jsx", "language": "javascript", "loc": 19, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/Partner.css", "language": "css", "loc": 18, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/Partner.jsx", "language": "javascript", "loc": 119, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/Recaptcha.jsx", "language": "javascript", "loc": 44, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/Research.css", "language": "css", "loc": 167, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/Research.jsx", "language": "javascript", "loc": 104, "role": null, "work": "frontend", "rule": "import:react-router-dom", "also": []}
+{"path": "src/components/ScrollToTop.jsx", "language": "javascript", "loc": 19, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/SectionLink.jsx", "language": "javascript", "loc": 25, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/Seo.jsx", "language": "javascript", "loc": 37, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/Volunteer.css", "language": "css", "loc": 44, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/Volunteer.jsx", "language": "javascript", "loc": 63, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/VolunteerForm.css", "language": "css", "loc": 30, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/VolunteerForm.jsx", "language": "javascript", "loc": 207, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/VolunteerOnboarding.css", "language": "css", "loc": 18, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/VolunteerOnboarding.jsx", "language": "javascript", "loc": 82, "role": null, "work": "frontend", "rule": "import:react-helmet-async", "also": []}
+{"path": "src/components/Workshops.css", "language": "css", "loc": 308, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/Workshops.jsx", "language": "javascript", "loc": 142, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/carousel/CarouselSlide.jsx", "language": "javascript", "loc": 75, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/carousel/ImpactCarousel.jsx", "language": "javascript", "loc": 185, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/carousel/carousel.css", "language": "css", "loc": 386, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/carousel/useCarouselAutoplay.js", "language": "javascript", "loc": 56, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/carousel/useInViewReveal.js", "language": "javascript", "loc": 42, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/legal/AiPolicy.jsx", "language": "javascript", "loc": 114, "role": null, "work": "frontend", "rule": "import:react-router-dom", "also": []}
+{"path": "src/components/legal/CookiePolicy.jsx", "language": "javascript", "loc": 125, "role": null, "work": "frontend", "rule": "import:react-router-dom", "also": []}
+{"path": "src/components/legal/LegalPage.css", "language": "css", "loc": 99, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/legal/LegalPage.jsx", "language": "javascript", "loc": 29, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/legal/PrivacyPolicy.jsx", "language": "javascript", "loc": 223, "role": null, "work": "frontend", "rule": "import:react-router-dom", "also": []}
+{"path": "src/components/useScrollReveal.css", "language": "css", "loc": 14, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/useScrollReveal.js", "language": "javascript", "loc": 53, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/components/volunteerFields.js", "language": "javascript", "loc": 57, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/volunteerLead.js", "language": "javascript", "loc": 37, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/consent/consent.js", "language": "javascript", "loc": 148, "role": null, "work": "frontend", "rule": "used-by:frontend", "also": []}
+{"path": "src/data/applicantAffiliationLogos.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/applicantAffiliationMotivations.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/applicantAffiliations.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/applicantMapShape.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/applicantPool2026.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/applicantStory.js", "language": null, "loc": null, "role": "data", "format": "js", "work": null, "rule": null, "also": []}
+{"path": "src/data/applicantVoices.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/diplomats.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/employermatch.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/impactRoutes.js", "language": null, "loc": null, "role": "data", "format": "js", "work": null, "rule": null, "also": []}
+{"path": "src/data/impactnarratives.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/impactstories.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/onboarding.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/partnerlogos.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/siteproperties.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/socialicons.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/volunteerForm.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/data/workshops.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "src/giving/employerMatch.js", "language": "javascript", "loc": 26, "role": null, "work": "frontend", "rule": "used-by:frontend", "also": []}
+{"path": "src/main.css", "language": "css", "loc": 0, "role": null, "work": "frontend", "rule": "type:markup", "also": []}
+{"path": "src/main.jsx", "language": "javascript", "loc": 26, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/tracking/donationConversion.js", "language": "javascript", "loc": 29, "role": null, "work": "frontend", "rule": "used-by:frontend", "also": []}
+{"path": "src/tracking/impactStoryClick.js", "language": "javascript", "loc": 12, "role": null, "work": "frontend", "rule": "used-by:frontend", "also": []}
+{"path": "src/tracking/lumaPurchase.js", "language": "javascript", "loc": 33, "role": null, "work": "frontend", "rule": "used-by:frontend", "also": []}
+{"path": "tests/applicantPoolStory.test.js", "language": "javascript", "loc": 92, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "tests/employerMatch.test.js", "language": "javascript", "loc": 23, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "tests/impactStories.test.js", "language": "javascript", "loc": 53, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "tests/lumaPurchase.test.js", "language": "javascript", "loc": 54, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "tests/volunteerLead.test.js", "language": "javascript", "loc": 31, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "vercel.json", "language": "json", "loc": 60, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "vite.config.js", "language": "javascript", "loc": 5, "role": null, "work": "infra", "rule": "import:@vitejs/plugin-react", "also": []}

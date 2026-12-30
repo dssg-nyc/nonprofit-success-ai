@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # cd.yml calls this file via workflow_call and gates the deploy on `needs: ci`, which waits
-# for every job below (ci, eval-heuristics, db-test, api-test), not just the one named `ci`.
+# for every job below (ci, eval-heuristics, db-test, api-test, code-map), not just the one named `ci`.
 jobs:
   ci:
     runs-on: ubuntu-latest
@@ -96,6 +96,21 @@ jobs:
       - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: supabase start
       - run: make api-test
+
+  # The code map of the organization's repositories (tools/code-map, docs in its README, #141).
+  # Offline: the tool's own tests, then a check of the committed code-map/ output, which
+  # includes the leak test (no email address or key in anything published). It never calls
+  # GitHub and holds no token; the inventory itself is rebuilt by hand with `make code-map`.
+  code-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --locked pytest -q
+        working-directory: tools/code-map
+      - run: uv run --locked code-map check
+        working-directory: tools/code-map
 
   # Secret scan over the commits this run adds. Runs the gitleaks binary (same version as
   # the pre-commit hook) instead of gitleaks-action, which needs a paid GITLEAKS_LICENSE on

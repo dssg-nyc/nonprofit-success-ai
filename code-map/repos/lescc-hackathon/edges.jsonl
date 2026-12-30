@@ -1,0 +1,363 @@
+{"type": "call", "from_file": "app/src/App.test.tsx", "from_symbol": null, "to_file": "app/src/App.test.tsx", "to_symbol": "serveRealData", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/App.test.tsx", "from_symbol": null, "to_file": "app/src/App.tsx", "to_symbol": "App", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/App.tsx", "from_symbol": "App", "to_file": "app/src/App.tsx", "to_symbol": "InstagramIcon", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/App.tsx", "from_symbol": "App", "to_file": "app/src/cards/CardBody.tsx", "to_symbol": "CardBody", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/App.tsx", "from_symbol": "App", "to_file": "app/src/components/Caveat.tsx", "to_symbol": "Caveat", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/App.tsx", "from_symbol": "App", "to_file": "app/src/components/SourceSheet.tsx", "to_symbol": "SourceSheet", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/App.tsx", "from_symbol": "App", "to_file": "app/src/components/StoryShell.tsx", "to_symbol": "StoryShell", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/App.tsx", "from_symbol": "App", "to_file": "app/src/hooks/useAutoplay.ts", "to_symbol": "useAutoplay", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/App.tsx", "from_symbol": "App", "to_file": "app/src/hooks/useVote.ts", "to_symbol": "useVote", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/App.tsx", "from_symbol": "App", "to_file": "app/src/story/motion.ts", "to_symbol": "autoplayDelay", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/App.tsx", "from_symbol": "App", "to_file": "app/src/story/useCardHash.ts", "to_symbol": "useCardHash", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/AddressCard.tsx", "from_symbol": "AddressCard", "to_file": "app/src/cards/AddressCard.tsx", "to_symbol": "near", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/AddressCard.tsx", "from_symbol": "AddressCard", "to_file": "app/src/cards/format.ts", "to_symbol": "fmtInt", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/AddressCard.tsx", "from_symbol": "AddressCard", "to_file": "app/src/components/ZipMap.tsx", "to_symbol": "ZipMap", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/AddressCard.tsx", "to_symbol": "AddressCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/CrowdCard.tsx", "to_symbol": "CrowdCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/DemographicsCard.tsx", "to_symbol": "DemographicsCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/HistoryCard.tsx", "to_symbol": "HistoryCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/IntroCard.tsx", "to_symbol": "IntroCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/MarketCard.tsx", "to_symbol": "MarketCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/QuizCard.tsx", "to_symbol": "QuizCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/ResidentsCard.tsx", "to_symbol": "ResidentsCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/SummaryCard.tsx", "to_symbol": "SummaryCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/Unavailable.tsx", "to_symbol": "Unavailable", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CardBody.tsx", "from_symbol": "CardBody", "to_file": "app/src/cards/ValueCard.tsx", "to_symbol": "ValueCard", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CrowdCard.tsx", "from_symbol": "CrowdCard", "to_file": "app/src/cards/format.ts", "to_symbol": "fmtInt", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/CrowdCard.tsx", "from_symbol": "CrowdCard", "to_file": "app/src/components/CountUp.tsx", "to_symbol": "CountUp", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/DemographicsCard.tsx", "from_symbol": "DemographicsCard", "to_file": "app/src/cards/format.ts", "to_symbol": "fmtInt", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/DemographicsCard.tsx", "from_symbol": "DemographicsCard", "to_file": "app/src/cards/format.ts", "to_symbol": "fmtUsd", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/DemographicsCard.tsx", "from_symbol": "DemographicsCard", "to_file": "app/src/components/TrendChart.tsx", "to_symbol": "TrendChart", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/DemographicsCard.tsx", "from_symbol": "DemographicsCard", "to_file": "app/src/components/ZipMap.tsx", "to_symbol": "ZipMap", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/QuizCard.tsx", "from_symbol": "QuizCard", "to_file": "app/src/components/CountUp.tsx", "to_symbol": "CountUp", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/QuizCard.tsx", "from_symbol": "QuizCard", "to_file": "app/src/components/GuessTiles.tsx", "to_symbol": "GuessTiles", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/ResidentsCard.tsx", "from_symbol": "ResidentsCard", "to_file": "app/src/cards/format.ts", "to_symbol": "fmtInt", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/ResidentsCard.tsx", "from_symbol": "ResidentsCard", "to_file": "app/src/cards/format.ts", "to_symbol": "fmtPct", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/ResidentsCard.tsx", "from_symbol": "ResidentsCard", "to_file": "app/src/cards/format.ts", "to_symbol": "fmtUsd", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/ResidentsCard.tsx", "from_symbol": "ResidentsCard", "to_file": "app/src/components/RankBars.tsx", "to_symbol": "RankBars", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/SummaryCard.tsx", "from_symbol": "SummaryCard", "to_file": "app/src/cards/SummaryCard.tsx", "to_symbol": "recap", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/SummaryCard.tsx", "from_symbol": "SummaryCard", "to_file": "app/src/components/GuessTiles.tsx", "to_symbol": "GuessTiles", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/SummaryCard.tsx", "from_symbol": "recap", "to_file": "app/src/cards/format.ts", "to_symbol": "fmtInt", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/SummaryCard.tsx", "from_symbol": "recap", "to_file": "app/src/cards/format.ts", "to_symbol": "fmtPct", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/ValueCard.tsx", "from_symbol": "ValueCard", "to_file": "app/src/cards/ValueCard.tsx", "to_symbol": "growth", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/ValueCard.tsx", "from_symbol": "ValueCard", "to_file": "app/src/cards/format.ts", "to_symbol": "fmtInt", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/ValueCard.tsx", "from_symbol": "ValueCard", "to_file": "app/src/components/RankBars.tsx", "to_symbol": "RankBars", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/cards.test.tsx", "from_symbol": null, "to_file": "app/src/cards/CardBody.tsx", "to_symbol": "CardBody", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/cards.test.tsx", "from_symbol": null, "to_file": "app/src/cards/cards.test.tsx", "to_symbol": "base", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/cards.test.tsx", "from_symbol": null, "to_file": "app/src/cards/cards.test.tsx", "to_symbol": "card", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/cards.test.tsx", "from_symbol": null, "to_file": "app/src/cards/cards.test.tsx", "to_symbol": "realStory", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/cards/cards.test.tsx", "from_symbol": "base", "to_file": "app/src/cards/cards.test.tsx", "to_symbol": "realStory", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/Caveat.test.tsx", "from_symbol": null, "to_file": "app/src/components/Caveat.tsx", "to_symbol": "Caveat", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/Caveat.test.tsx", "from_symbol": null, "to_file": "app/src/components/SourceSheet.tsx", "to_symbol": "SourceSheet", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/CountUp.test.tsx", "from_symbol": null, "to_file": "app/src/components/CountUp.test.tsx", "to_symbol": "mockReducedMotion", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/CountUp.test.tsx", "from_symbol": null, "to_file": "app/src/components/CountUp.tsx", "to_symbol": "CountUp", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/CountUp.tsx", "from_symbol": "CountUp", "to_file": "app/src/components/CountUp.tsx", "to_symbol": "ease", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/CountUp.tsx", "from_symbol": "CountUp", "to_file": "app/src/hooks/usePrefersReducedMotion.ts", "to_symbol": "usePrefersReducedMotion", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/GuessTiles.test.tsx", "from_symbol": null, "to_file": "app/src/components/GuessTiles.tsx", "to_symbol": "GuessTiles", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/GuessTiles.tsx", "from_symbol": "GuessTiles", "to_file": "app/src/components/GuessTiles.tsx", "to_symbol": "resultFor", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/RankBars.test.tsx", "from_symbol": null, "to_file": "app/src/components/RankBars.tsx", "to_symbol": "RankBars", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/RingMap.test.tsx", "from_symbol": null, "to_file": "app/src/components/RingMap.tsx", "to_symbol": "RingMap", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/StoryShell.test.tsx", "from_symbol": null, "to_file": "app/src/components/StoryShell.test.tsx", "to_symbol": "setup", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/StoryShell.test.tsx", "from_symbol": "setup", "to_file": "app/src/components/StoryShell.tsx", "to_symbol": "StoryShell", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/StoryShell.tsx", "from_symbol": "StoryShell", "to_file": "app/src/components/StoryShell.tsx", "to_symbol": "isTypingTarget", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/TrendChart.test.tsx", "from_symbol": null, "to_file": "app/src/components/TrendChart.tsx", "to_symbol": "TrendChart", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/ZipMap.test.tsx", "from_symbol": null, "to_file": "app/src/components/ZipMap.tsx", "to_symbol": "ZipMap", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/ZipMap.test.tsx", "from_symbol": null, "to_file": "app/src/lib/choropleth.ts", "to_symbol": "binFor", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/ZipMap.test.tsx", "from_symbol": "ZIPS", "to_file": "app/src/components/ZipMap.test.tsx", "to_symbol": "sq", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/ZipMap.tsx", "from_symbol": "ZipMap", "to_file": "app/src/components/ZipMap.tsx", "to_symbol": "projector", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/ZipMap.tsx", "from_symbol": "ZipMap", "to_file": "app/src/components/ZipMap.tsx", "to_symbol": "toPath", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/ZipMap.tsx", "from_symbol": "ZipMap", "to_file": "app/src/lib/choropleth.ts", "to_symbol": "binFor", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/components/ZipMap.tsx", "from_symbol": "ZipMap", "to_file": "app/src/lib/choropleth.ts", "to_symbol": "quantileBreaks", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/hooks/useAutoplay.test.ts", "from_symbol": null, "to_file": "app/src/hooks/useAutoplay.ts", "to_symbol": "useAutoplay", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/hooks/useVote.test.ts", "from_symbol": null, "to_file": "app/src/hooks/useVote.ts", "to_symbol": "useVote", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/main.tsx", "from_symbol": null, "to_file": "app/src/App.tsx", "to_symbol": "App", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/story/motion.test.ts", "from_symbol": null, "to_file": "app/src/story/motion.ts", "to_symbol": "autoplayDelay", "resolution": "exact"}
+{"type": "call", "from_file": "app/src/story/useCardHash.test.ts", "from_symbol": null, "to_file": "app/src/story/useCardHash.ts", "to_symbol": "useCardHash", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "from_symbol": null, "to_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_symbol": "did", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "from_symbol": null, "to_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_symbol": "find_project_root", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "from_symbol": null, "to_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_symbol": "haversine_mi", "resolution": "exact"}
+{"type": "call", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "from_symbol": "did", "to_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_symbol": "growth", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": null, "to_file": "scripts/build_data.py", "to_symbol": "main", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_foot", "to_file": "scripts/build_data.py", "to_symbol": "envelope", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_foot", "to_file": "scripts/build_data.py", "to_symbol": "src", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_foot", "to_file": "scripts/lescc_data/foot.py", "to_symbol": "nearest_station", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_points", "to_file": "scripts/build_data.py", "to_symbol": "envelope", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_points", "to_file": "scripts/build_data.py", "to_symbol": "src", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_points", "to_file": "scripts/lescc_data/geo.py", "to_symbol": "points_within", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_quiz_card", "to_file": "scripts/build_data.py", "to_symbol": "envelope", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_quiz_card", "to_file": "scripts/build_data.py", "to_symbol": "src", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_quiz_card", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "cultural_orgs_by_zip", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_quiz_card", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "cultural_orgs_manhattan", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_quiz_card", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "restaurants_by_zip", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_quiz_card", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "restaurants_manhattan", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_quiz_card", "to_file": "scripts/lescc_data/quiz.py", "to_symbol": "build_quiz", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_residents", "to_file": "scripts/build_data.py", "to_symbol": "envelope", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_residents", "to_file": "scripts/build_data.py", "to_symbol": "src", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_residents", "to_file": "scripts/lescc_data/acs.py", "to_symbol": "makeup", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_residents", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "acs_latest", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_rings", "to_file": "scripts/build_data.py", "to_symbol": "_census_api_tracts", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_rings", "to_file": "scripts/build_data.py", "to_symbol": "envelope", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_rings", "to_file": "scripts/build_data.py", "to_symbol": "src", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_rings", "to_file": "scripts/lescc_data/acs.py", "to_symbol": "ring_estimates", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_rings", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "acs_latest", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_rings", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "acs_tract_income", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_rings", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "datausa_income", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_rings", "to_file": "scripts/lescc_data/rings.py", "to_symbol": "tract_weights", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_rings", "to_file": "scripts/lescc_data/trend.py", "to_symbol": "project_range", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_site", "to_file": "scripts/build_data.py", "to_symbol": "envelope", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_site", "to_file": "scripts/build_data.py", "to_symbol": "pluto_site_history", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_site", "to_file": "scripts/build_data.py", "to_symbol": "src", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_value", "to_file": "scripts/build_data.py", "to_symbol": "envelope", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_value", "to_file": "scripts/build_data.py", "to_symbol": "points_in_rings", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_value", "to_file": "scripts/build_data.py", "to_symbol": "src", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_zips", "to_file": "scripts/build_data.py", "to_symbol": "envelope", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_zips", "to_file": "scripts/build_data.py", "to_symbol": "src", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_zips", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "cultural_orgs_by_zip", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_zips", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "restaurants_by_zip", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_zips", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "zip_boundaries", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_zips", "to_file": "scripts/lescc_data/zips.py", "to_symbol": "ratio_by_zip", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "build_zips", "to_file": "scripts/lescc_data/zips.py", "to_symbol": "simplify_features", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "lodes_rings", "to_file": "scripts/lescc_data/rings.py", "to_symbol": "ring_totals", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "build_foot", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "build_points", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "build_quiz_card", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "build_residents", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "build_rings", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "build_site", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "build_value", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "build_zips", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "lodes_rings", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "manhattan_blocks", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "main", "to_file": "scripts/build_data.py", "to_symbol": "write", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "manhattan_blocks", "to_file": "scripts/lescc_data/geo.py", "to_symbol": "miles_from_site", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "pluto_site_history", "to_file": "scripts/build_data.py", "to_symbol": "_num", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/build_data.py", "from_symbol": "points_in_rings", "to_file": "scripts/lescc_data/geo.py", "to_symbol": "miles_from_site", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/fetch.py", "from_symbol": "acs_latest", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "_snapshot", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/fetch.py", "from_symbol": "acs_tract_income", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "_snapshot", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/fetch.py", "from_symbol": "cultural_orgs_by_zip", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "_snapshot", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/fetch.py", "from_symbol": "cultural_orgs_manhattan", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "_snapshot", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/fetch.py", "from_symbol": "datausa_income", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "_snapshot", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/fetch.py", "from_symbol": "restaurants_by_zip", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "_snapshot", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/fetch.py", "from_symbol": "restaurants_manhattan", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "_snapshot", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/fetch.py", "from_symbol": "zip_boundaries", "to_file": "scripts/lescc_data/fetch.py", "to_symbol": "_snapshot", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/foot.py", "from_symbol": "nearest_station", "to_file": "scripts/lescc_data/foot.py", "to_symbol": "station_series", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/foot.py", "from_symbol": "nearest_station", "to_file": "scripts/lescc_data/geo.py", "to_symbol": "miles_from_site", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/foot.py", "from_symbol": "station_series", "to_file": "scripts/lescc_data/foot.py", "to_symbol": "parse_count", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/foot.py", "from_symbol": "station_series", "to_file": "scripts/lescc_data/foot.py", "to_symbol": "period_label", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/geo.py", "from_symbol": null, "to_file": "scripts/lescc_data/geo.py", "to_symbol": "Site", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/geo.py", "from_symbol": "points_within", "to_file": "scripts/lescc_data/geo.py", "to_symbol": "miles_from_site", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/trend.py", "from_symbol": "project_range", "to_file": "scripts/lescc_data/trend.py", "to_symbol": "cagr", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/lescc_data/zips.py", "from_symbol": "simplify_features", "to_file": "scripts/lescc_data/zips.py", "to_symbol": "_round", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_acs.py", "from_symbol": "test_makeup_sorts_groups_and_adds_other", "to_file": "scripts/lescc_data/acs.py", "to_symbol": "makeup", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_acs.py", "from_symbol": "test_ring_income_is_population_weighted_and_skips_missing_income", "to_file": "scripts/lescc_data/acs.py", "to_symbol": "ring_estimates", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_foot.py", "from_symbol": "test_parse_count_handles_commas_blanks_and_numbers", "to_file": "scripts/lescc_data/foot.py", "to_symbol": "parse_count", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_foot.py", "from_symbol": "test_period_label_reads_month_and_year", "to_file": "scripts/lescc_data/foot.py", "to_symbol": "period_label", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_foot.py", "from_symbol": "test_station_series_groups_am_md_pm_and_sorts_by_date", "to_file": "scripts/lescc_data/foot.py", "to_symbol": "station_series", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_foot.py", "from_symbol": "test_total_is_none_when_any_period_is_missing", "to_file": "scripts/lescc_data/foot.py", "to_symbol": "station_series", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_geo.py", "from_symbol": "test_assign_ring_uses_smallest_ring_that_contains_the_point", "to_file": "scripts/lescc_data/geo.py", "to_symbol": "assign_ring", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_geo.py", "from_symbol": "test_one_hundredth_degree_of_latitude_is_about_0_69_miles", "to_file": "scripts/lescc_data/geo.py", "to_symbol": "miles_from_site", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_geo.py", "from_symbol": "test_points_within_keeps_close_valid_points_rounded", "to_file": "scripts/lescc_data/geo.py", "to_symbol": "points_within", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_geo.py", "from_symbol": "test_site_is_zero_miles_from_itself", "to_file": "scripts/lescc_data/geo.py", "to_symbol": "miles_from_site", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_geo.py", "from_symbol": "test_vectorized_distances", "to_file": "scripts/lescc_data/geo.py", "to_symbol": "miles_from_site", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_quiz.py", "from_symbol": "test_answer_is_the_larger_count_and_ratio_is_rounded", "to_file": "scripts/lescc_data/quiz.py", "to_symbol": "build_quiz", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_quiz.py", "from_symbol": "test_no_answer_when_a_count_is_missing", "to_file": "scripts/lescc_data/quiz.py", "to_symbol": "build_quiz", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_rings.py", "from_symbol": "test_ring_totals_sum_jobs_by_block_within_each_cumulative_ring", "to_file": "scripts/lescc_data/rings.py", "to_symbol": "ring_totals", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_rings.py", "from_symbol": "test_ring_totals_sum_jobs_by_block_within_each_cumulative_ring", "to_file": "scripts/tests/test_rings.py", "to_symbol": "blocks", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_rings.py", "from_symbol": "test_tract_weights_are_share_of_blocks_within_each_cumulative_ring", "to_file": "scripts/lescc_data/rings.py", "to_symbol": "tract_weights", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_rings.py", "from_symbol": "test_tract_weights_are_share_of_blocks_within_each_cumulative_ring", "to_file": "scripts/tests/test_rings.py", "to_symbol": "blocks", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_trend.py", "from_symbol": "test_cagr_matches_compound_growth", "to_file": "scripts/lescc_data/trend.py", "to_symbol": "cagr", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_trend.py", "from_symbol": "test_projection_needs_two_points", "to_file": "scripts/lescc_data/trend.py", "to_symbol": "project_range", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_trend.py", "from_symbol": "test_projection_range_uses_long_and_recent_growth", "to_file": "scripts/lescc_data/trend.py", "to_symbol": "cagr", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_trend.py", "from_symbol": "test_projection_range_uses_long_and_recent_growth", "to_file": "scripts/lescc_data/trend.py", "to_symbol": "project_range", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_zips.py", "from_symbol": "test_ratio_by_zip_handles_missing_and_zero_orgs", "to_file": "scripts/lescc_data/zips.py", "to_symbol": "ratio_by_zip", "resolution": "exact"}
+{"type": "call", "from_file": "scripts/tests/test_zips.py", "from_symbol": "test_simplify_keeps_zip_and_drops_redundant_points", "to_file": "scripts/lescc_data/zips.py", "to_symbol": "simplify_features", "resolution": "exact"}
+{"type": "import", "from_file": "app/src/App.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/App.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/App.test.tsx", "to_file": "app/src/App.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/App.css", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/cards/CardBody.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/components/Caveat.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/components/SourceSheet.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/components/StoryShell.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/data/schema.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/data/useStoryData.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/data/voteApi.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/hooks/useAutoplay.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/hooks/useVote.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/story/config.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/story/motion.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/story/useCardHash.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/App.tsx", "to_file": "app/src/styles/tokens.css", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/AddressCard.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/cards/AddressCard.tsx", "to_file": "app/src/cards/format.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/AddressCard.tsx", "to_file": "app/src/components/ZipMap.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/AddressCard.tsx", "to_file": "app/src/data/schema.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/AddressCard.tsx", "to_file": "app/src/lib/geo.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/AddressCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/CrowdCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/DemographicsCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/HistoryCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/IntroCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/MarketCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/QuizCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/ResidentsCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/SummaryCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/Unavailable.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/ValueCard.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/cards.css", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/cards/types.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CardBody.tsx", "to_file": "app/src/data/schema.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CrowdCard.tsx", "to_file": "app/src/cards/format.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CrowdCard.tsx", "to_file": "app/src/components/CountUp.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/CrowdCard.tsx", "to_file": "app/src/data/schema.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/DemographicsCard.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/cards/DemographicsCard.tsx", "to_file": "app/src/cards/format.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/DemographicsCard.tsx", "to_file": "app/src/components/TrendChart.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/DemographicsCard.tsx", "to_file": "app/src/components/ZipMap.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/DemographicsCard.tsx", "to_file": "app/src/data/schema.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/DemographicsCard.tsx", "to_file": "app/src/lib/geo.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/IntroCard.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/cards/IntroCard.tsx", "to_file": "app/src/story/config.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/QuizCard.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/cards/QuizCard.tsx", "to_file": "app/src/components/CountUp.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/QuizCard.tsx", "to_file": "app/src/components/GuessTiles.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/QuizCard.tsx", "to_file": "app/src/data/schema.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/ResidentsCard.tsx", "to_file": "app/src/cards/format.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/ResidentsCard.tsx", "to_file": "app/src/components/RankBars.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/ResidentsCard.tsx", "to_file": "app/src/data/schema.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/SummaryCard.tsx", "to_file": "app/src/cards/format.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/SummaryCard.tsx", "to_file": "app/src/components/GuessTiles.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/SummaryCard.tsx", "to_file": "app/src/data/loadStoryData.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/SummaryCard.tsx", "to_file": "app/src/hooks/useVote.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/ValueCard.tsx", "to_file": "app/src/cards/format.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/ValueCard.tsx", "to_file": "app/src/components/RankBars.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/ValueCard.tsx", "to_file": "app/src/data/schema.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/cards.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/cards/cards.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/cards/cards.test.tsx", "to_file": "app/src/cards/CardBody.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/cards.test.tsx", "to_file": "app/src/data/loadStoryData.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/cards.test.tsx", "to_file": "app/src/data/schema.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/cards.test.tsx", "to_file": "app/src/story/config.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/types.ts", "to_file": "app/src/data/loadStoryData.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/types.ts", "to_file": "app/src/hooks/useVote.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/cards/types.ts", "to_file": "app/src/story/config.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/components/Caveat.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/components/Caveat.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/components/Caveat.test.tsx", "to_file": "app/src/components/Caveat.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/components/Caveat.test.tsx", "to_file": "app/src/components/SourceSheet.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/components/CountUp.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/components/CountUp.test.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/components/CountUp.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/components/CountUp.test.tsx", "to_file": "app/src/components/CountUp.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/components/CountUp.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/components/CountUp.tsx", "to_file": "app/src/components/CountUp.css", "to_package": null}
+{"type": "import", "from_file": "app/src/components/CountUp.tsx", "to_file": "app/src/hooks/usePrefersReducedMotion.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/components/GuessTiles.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/components/GuessTiles.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/components/GuessTiles.test.tsx", "to_file": "app/src/components/GuessTiles.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/components/GuessTiles.tsx", "to_file": "app/src/components/GuessTiles.css", "to_package": null}
+{"type": "import", "from_file": "app/src/components/RankBars.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/components/RankBars.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/components/RankBars.test.tsx", "to_file": "app/src/components/RankBars.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/components/RankBars.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/components/RankBars.tsx", "to_file": "app/src/components/RankBars.css", "to_package": null}
+{"type": "import", "from_file": "app/src/components/RingMap.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/components/RingMap.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/components/RingMap.test.tsx", "to_file": "app/src/components/RingMap.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/components/RingMap.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/components/RingMap.tsx", "to_file": "app/src/components/RingMap.css", "to_package": null}
+{"type": "import", "from_file": "app/src/components/SourceSheet.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/components/StoryShell.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/components/StoryShell.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/components/StoryShell.test.tsx", "to_file": "app/src/components/StoryShell.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/components/StoryShell.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/components/StoryShell.tsx", "to_file": "app/src/components/StoryShell.css", "to_package": null}
+{"type": "import", "from_file": "app/src/components/TrendChart.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/components/TrendChart.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/components/TrendChart.test.tsx", "to_file": "app/src/components/TrendChart.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/components/TrendChart.tsx", "to_file": "app/src/components/TrendChart.css", "to_package": null}
+{"type": "import", "from_file": "app/src/components/ZipMap.test.tsx", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/components/ZipMap.test.tsx", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/components/ZipMap.test.tsx", "to_file": "app/src/components/ZipMap.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/components/ZipMap.test.tsx", "to_file": "app/src/lib/choropleth.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/components/ZipMap.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/components/ZipMap.tsx", "to_file": "app/src/components/ZipMap.css", "to_package": null}
+{"type": "import", "from_file": "app/src/components/ZipMap.tsx", "to_file": "app/src/lib/choropleth.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/components/ZipMap.tsx", "to_file": "app/src/lib/geo.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/hooks/useAutoplay.test.ts", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/hooks/useAutoplay.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/hooks/useAutoplay.test.ts", "to_file": "app/src/hooks/useAutoplay.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/hooks/useAutoplay.ts", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/hooks/usePrefersReducedMotion.ts", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/hooks/useVote.test.ts", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/hooks/useVote.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/hooks/useVote.test.ts", "to_file": "app/src/hooks/useVote.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/hooks/useVote.ts", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/main.tsx", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/main.tsx", "to_file": null, "to_package": "react-dom"}
+{"type": "import", "from_file": "app/src/main.tsx", "to_file": "app/src/App.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/story/config.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/story/config.test.ts", "to_file": "app/src/story/config.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/story/config.ts", "to_file": "app/src/components/SourceSheet.tsx", "to_package": null}
+{"type": "import", "from_file": "app/src/story/motion.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/story/motion.test.ts", "to_file": "app/src/story/motion.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/story/useCardHash.test.ts", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/story/useCardHash.test.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/src/story/useCardHash.test.ts", "to_file": "app/src/story/useCardHash.ts", "to_package": null}
+{"type": "import", "from_file": "app/src/story/useCardHash.ts", "to_file": null, "to_package": "react"}
+{"type": "import", "from_file": "app/src/test/setup.ts", "to_file": null, "to_package": "@testing-library/jest-dom"}
+{"type": "import", "from_file": "app/src/test/setup.ts", "to_file": null, "to_package": "@testing-library/react"}
+{"type": "import", "from_file": "app/src/test/setup.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "app/vite.config.ts", "to_file": null, "to_package": "@vitejs/plugin-react"}
+{"type": "import", "from_file": "app/vite.config.ts", "to_file": null, "to_package": "vite"}
+{"type": "import", "from_file": "app/vitest.config.ts", "to_file": null, "to_package": "@vitejs/plugin-react"}
+{"type": "import", "from_file": "app/vitest.config.ts", "to_file": null, "to_package": "vitest"}
+{"type": "import", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_file": null, "to_package": "IPython"}
+{"type": "import", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_file": null, "to_package": "geopandas"}
+{"type": "import", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_file": null, "to_package": "matplotlib"}
+{"type": "import", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_file": null, "to_package": "numpy"}
+{"type": "import", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_file": null, "to_package": "pandas"}
+{"type": "import", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_file": null, "to_package": "requests"}
+{"type": "import", "from_file": "notebooks/cultural_anchor_attractiveness.ipynb", "to_file": null, "to_package": "shapely"}
+{"type": "import", "from_file": "notebooks/foodtruck_attractiveness_gravity.ipynb", "to_file": null, "to_package": "geojsonio"}
+{"type": "import", "from_file": "notebooks/foodtruck_attractiveness_gravity.ipynb", "to_file": null, "to_package": "ggplot2"}
+{"type": "import", "from_file": "notebooks/foodtruck_attractiveness_gravity.ipynb", "to_file": null, "to_package": "gt"}
+{"type": "import", "from_file": "notebooks/foodtruck_attractiveness_gravity.ipynb", "to_file": null, "to_package": "here"}
+{"type": "import", "from_file": "notebooks/foodtruck_attractiveness_gravity.ipynb", "to_file": null, "to_package": "jsonlite"}
+{"type": "import", "from_file": "notebooks/foodtruck_attractiveness_gravity.ipynb", "to_file": null, "to_package": "mapgl"}
+{"type": "import", "from_file": "notebooks/foodtruck_attractiveness_gravity.ipynb", "to_file": null, "to_package": "sf"}
+{"type": "import", "from_file": "notebooks/foodtruck_attractiveness_gravity.ipynb", "to_file": null, "to_package": "socratadata"}
+{"type": "import", "from_file": "notebooks/foodtruck_attractiveness_gravity.ipynb", "to_file": null, "to_package": "spopt"}
+{"type": "import", "from_file": "notebooks/foodtruck_attractiveness_gravity.ipynb", "to_file": null, "to_package": "tidyverse"}
+{"type": "import", "from_file": "notebooks/traffic.ipynb", "to_file": null, "to_package": "matplotlib"}
+{"type": "import", "from_file": "notebooks/traffic.ipynb", "to_file": null, "to_package": "numpy"}
+{"type": "import", "from_file": "notebooks/traffic.ipynb", "to_file": null, "to_package": "pandas"}
+{"type": "import", "from_file": "scripts/build_data.py", "to_file": null, "to_package": "pandas"}
+{"type": "import", "from_file": "scripts/build_data.py", "to_file": "scripts/lescc_data/acs.py", "to_package": null}
+{"type": "import", "from_file": "scripts/build_data.py", "to_file": "scripts/lescc_data/fetch.py", "to_package": null}
+{"type": "import", "from_file": "scripts/build_data.py", "to_file": "scripts/lescc_data/foot.py", "to_package": null}
+{"type": "import", "from_file": "scripts/build_data.py", "to_file": "scripts/lescc_data/geo.py", "to_package": null}
+{"type": "import", "from_file": "scripts/build_data.py", "to_file": "scripts/lescc_data/quiz.py", "to_package": null}
+{"type": "import", "from_file": "scripts/build_data.py", "to_file": "scripts/lescc_data/rings.py", "to_package": null}
+{"type": "import", "from_file": "scripts/build_data.py", "to_file": "scripts/lescc_data/trend.py", "to_package": null}
+{"type": "import", "from_file": "scripts/build_data.py", "to_file": "scripts/lescc_data/zips.py", "to_package": null}
+{"type": "import", "from_file": "scripts/lescc_data/fetch.py", "to_file": null, "to_package": "requests"}
+{"type": "import", "from_file": "scripts/lescc_data/foot.py", "to_file": null, "to_package": "pandas"}
+{"type": "import", "from_file": "scripts/lescc_data/foot.py", "to_file": "scripts/lescc_data/geo.py", "to_package": null}
+{"type": "import", "from_file": "scripts/lescc_data/geo.py", "to_file": null, "to_package": "numpy"}
+{"type": "import", "from_file": "scripts/lescc_data/rings.py", "to_file": null, "to_package": "pandas"}
+{"type": "import", "from_file": "scripts/lescc_data/rings.py", "to_file": "scripts/lescc_data/geo.py", "to_package": null}
+{"type": "import", "from_file": "scripts/lescc_data/zips.py", "to_file": null, "to_package": "shapely"}
+{"type": "import", "from_file": "scripts/tests/test_acs.py", "to_file": "scripts/lescc_data/acs.py", "to_package": null}
+{"type": "import", "from_file": "scripts/tests/test_foot.py", "to_file": null, "to_package": "pandas"}
+{"type": "import", "from_file": "scripts/tests/test_foot.py", "to_file": "scripts/lescc_data/foot.py", "to_package": null}
+{"type": "import", "from_file": "scripts/tests/test_geo.py", "to_file": null, "to_package": "numpy"}
+{"type": "import", "from_file": "scripts/tests/test_geo.py", "to_file": null, "to_package": "pandas"}
+{"type": "import", "from_file": "scripts/tests/test_geo.py", "to_file": "scripts/lescc_data/geo.py", "to_package": null}
+{"type": "import", "from_file": "scripts/tests/test_quiz.py", "to_file": "scripts/lescc_data/quiz.py", "to_package": null}
+{"type": "import", "from_file": "scripts/tests/test_rings.py", "to_file": null, "to_package": "pandas"}
+{"type": "import", "from_file": "scripts/tests/test_rings.py", "to_file": "scripts/lescc_data/rings.py", "to_package": null}
+{"type": "import", "from_file": "scripts/tests/test_trend.py", "to_file": null, "to_package": "pytest"}
+{"type": "import", "from_file": "scripts/tests/test_trend.py", "to_file": "scripts/lescc_data/trend.py", "to_package": null}
+{"type": "import", "from_file": "scripts/tests/test_zips.py", "to_file": "scripts/lescc_data/zips.py", "to_package": null}

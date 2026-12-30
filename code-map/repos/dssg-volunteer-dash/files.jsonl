@@ -1,0 +1,13 @@
+{"path": ".devcontainer/devcontainer.json", "language": "json", "loc": 33, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": ".gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": ".streamlit/config.toml", "language": "toml", "loc": 7, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "README.md", "language": "markdown", "loc": 123, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "app.py", "language": "python", "loc": 3, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "assets/dssg_logo.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "data/raw/eventbrite_participants.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/raw/volunteer_registrations.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "docs/PRD.md", "language": "markdown", "loc": 126, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "requirements.txt", "language": "text", "loc": 5, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "src/__init__.py", "language": "python", "loc": 1, "role": null, "work": null, "rule": null, "also": []}
+{"path": "src/dssg_dashboard/__init__.py", "language": "python", "loc": 3, "role": null, "work": "backend", "rule": "used-by:backend", "also": []}
+{"path": "src/dssg_dashboard/dashboard.py", "language": "python", "loc": 1327, "role": null, "work": "data_prep", "rule": "import:pandas", "also": ["frontend"]}

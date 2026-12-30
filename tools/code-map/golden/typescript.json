@@ -1,0 +1,22 @@
+{
+  "repo": "DSSG-nyc-zaptracker",
+  "commit": "0b1d60cf3fc6c4fdc1af1bbc13b471301bf1aef1",
+  "file": "src/lib/calendar.ts",
+  "language": "typescript",
+  "symbols": [
+    ["CalendarEventParams", "interface", false, "CalendarEventParams"],
+    ["formatLocalDate", "function", false, "formatLocalDate(dateStr: string): string"],
+    ["getGoogleCalendarUrl", "function", true, "getGoogleCalendarUrl({ projectName, meetingDate }: CalendarEventParams): string"],
+    ["getIcsContent", "function", true, "getIcsContent({ projectName, meetingDate }: CalendarEventParams): string"],
+    ["downloadIcsFile", "function", true, "downloadIcsFile(params: CalendarEventParams)"],
+    ["MEETING_DATES_2026", "const", true, "MEETING_DATES_2026"],
+    ["getMeetingsForContext", "function", true, "getMeetingsForContext(nowDateObj?: Date)"]
+  ],
+  "imports": [
+  ],
+  "calls": [
+    ["getGoogleCalendarUrl", "src/lib/calendar.ts", "formatLocalDate"],
+    ["getIcsContent", "src/lib/calendar.ts", "formatLocalDate"],
+    ["downloadIcsFile", "src/lib/calendar.ts", "getIcsContent"]
+  ]
+}

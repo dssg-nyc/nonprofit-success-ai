@@ -1,0 +1,45 @@
+{
+  "repo": "stop-super-speeders-hackathon",
+  "commit": "4ad8f11a56c166527901affd7811317133a96277",
+  "file": "notebooks/Hackathon.ipynb",
+  "language": "notebook",
+  "symbols": [
+    ["DuckDBWrapper", "class", true, "class DuckDBWrapper"],
+    ["DuckDBWrapper.__init__", "method", false, "__init__(self, duckdb_path)"],
+    ["DuckDBWrapper.connect", "method", true, "connect(self)"],
+    ["DuckDBWrapper.close", "method", true, "close(self)"],
+    ["DuckDBWrapper.register_data_view", "method", true, "register_data_view(self, paths, table_names)"],
+    ["DuckDBWrapper.run_query", "method", true, "run_query(self, sql_query, show_results)"],
+    ["DuckDBWrapper.show_tables", "method", true, "show_tables(self)"],
+    ["DuckDBWrapper.show_schema", "method", true, "show_schema(self, table_name)"],
+    ["DuckDBWrapper._print_fancy_table", "method", false, "_print_fancy_table(self, df, title)"],
+    ["DuckDBWrapper._print_simple_table", "method", false, "_print_simple_table(self, df)"],
+    ["DuckDBWrapper.export", "method", true, "export(self, data, file_name, file_type, output_dir)"],
+    ["setup_database_environment", "function", true, "setup_database_environment(db_path, fresh_start)"],
+    ["download_and_cache_data", "function", true, "download_and_cache_data(file_list, base_url, data_dir)"],
+    ["process_local_files", "function", true, "process_local_files(file_list)"],
+    ["run_project_sql_pipeline", "function", true, "run_project_sql_pipeline(con, sql_folder, export_folder, output_format)"]
+  ],
+  "imports": [
+    "duckdb",
+    "requests",
+    "IPython",
+    "polars",
+    "rich"
+  ],
+  "calls": [
+    ["DuckDBWrapper.register_data_view", "notebooks/Hackathon.ipynb", "DuckDBWrapper.connect"],
+    ["DuckDBWrapper.run_query", "notebooks/Hackathon.ipynb", "DuckDBWrapper.connect"],
+    ["DuckDBWrapper.run_query", "notebooks/Hackathon.ipynb", "DuckDBWrapper._print_simple_table"],
+    ["DuckDBWrapper.show_tables", "notebooks/Hackathon.ipynb", "DuckDBWrapper.run_query"],
+    ["DuckDBWrapper.show_tables", "notebooks/Hackathon.ipynb", "DuckDBWrapper._print_fancy_table"],
+    ["DuckDBWrapper.show_schema", "notebooks/Hackathon.ipynb", "DuckDBWrapper.run_query"],
+    ["DuckDBWrapper.show_schema", "notebooks/Hackathon.ipynb", "DuckDBWrapper._print_fancy_table"],
+    ["DuckDBWrapper.export", "notebooks/Hackathon.ipynb", "DuckDBWrapper.run_query"],
+    ["setup_database_environment", "notebooks/Hackathon.ipynb", "DuckDBWrapper"],
+    [null, "notebooks/Hackathon.ipynb", "setup_database_environment"],
+    [null, "notebooks/Hackathon.ipynb", "download_and_cache_data"],
+    [null, "notebooks/Hackathon.ipynb", "process_local_files"],
+    [null, "notebooks/Hackathon.ipynb", "run_project_sql_pipeline"]
+  ]
+}

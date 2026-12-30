@@ -1,0 +1,21 @@
+# What this repository is, for the organization's code map. The map reads this one file
+# each week, so nobody has to add the repository to a list by hand.
+#
+# Do not name people or put an email address here: the file is ignored if you do.
+# Unknown keys also make the file ignored. Keep it under 4 KB.
+
+schema: 1
+
+# hackathon: built in one event and then left as it is.
+# service: someone runs it. website / learning_material / template: what they say.
+kind: hackathon
+
+# Who it was built for. One line, at most 80 characters. Delete the line if nobody.
+# partner: Name of the partner organization
+
+# The event it came from, with its month. One line, at most 80 characters.
+# event: Name of the hackathon, Month Year
+
+# What the team planned to use, written at kickoff. The map shows this beside what the
+# code turned out to use. At most 20 names.
+# stack: [React, Supabase]

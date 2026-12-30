@@ -1,0 +1,22 @@
+{"path": ".gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "README.md", "language": "markdown", "loc": 13, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "api/index.ts", "language": "typescript", "loc": 2, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "assets/.aistudio/.gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "index.html", "language": "html", "loc": 12, "role": null, "work": "frontend", "rule": "type:markup", "also": []}
+{"path": "metadata.json", "language": "json", "loc": 6, "role": null, "work": null, "rule": null, "also": []}
+{"path": "package.json", "language": "json", "loc": 36, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "server.ts", "language": "typescript", "loc": 707, "role": null, "work": "ai", "rule": "import:@google/genai", "also": ["data_prep", "backend"]}
+{"path": "src/App.tsx", "language": "typescript", "loc": 507, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/ProjectCard.tsx", "language": "typescript", "loc": 636, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/ProjectFilters.tsx", "language": "typescript", "loc": 135, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/SocrataPortalSync.tsx", "language": "typescript", "loc": 109, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/components/TrackedList.tsx", "language": "typescript", "loc": 336, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
+{"path": "src/index.css", "language": "css", "loc": 12, "role": null, "work": "frontend", "rule": "type:markup", "also": []}
+{"path": "src/lib/affordable.ts", "language": "typescript", "loc": 31, "role": null, "work": null, "rule": null, "also": []}
+{"path": "src/lib/calendar.ts", "language": "typescript", "loc": 170, "role": null, "work": "frontend", "rule": "used-by:frontend", "also": []}
+{"path": "src/main.tsx", "language": "typescript", "loc": 9, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "src/types.ts", "language": "typescript", "loc": 57, "role": null, "work": "frontend", "rule": "used-by:frontend", "also": []}
+{"path": "test-pdf-parse.js", "language": "javascript", "loc": 44, "role": null, "work": "data_prep", "rule": "import:pdfjs-dist", "also": []}
+{"path": "tsconfig.json", "language": "json", "loc": 26, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "vercel.json", "language": "json", "loc": 13, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "vite.config.ts", "language": "typescript", "loc": 21, "role": null, "work": "infra", "rule": "import:@tailwindcss/vite", "also": []}

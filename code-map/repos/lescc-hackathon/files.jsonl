@@ -1,0 +1,252 @@
+{"path": ".DS_Store", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": ".gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": ".vercelignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": ".vscode/settings.json", "language": "json", "loc": 23, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "CLAUDE.md", "language": "markdown", "loc": 16, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "README.md", "language": "markdown", "loc": 79, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "app/.gitignore", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/.oxlintrc.json", "language": "json", "loc": 8, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/README.md", "language": "markdown", "loc": 31, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "app/index.html", "language": "html", "loc": 34, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/package.json", "language": "json", "loc": 39, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/public/assets/aistudio/image_ace336c1.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/public/assets/aistudio/map-screenshot_66f537c5.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/public/brand/logo.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/public/data/acs.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "app/public/data/foot.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "app/public/data/points.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "app/public/data/quiz.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "app/public/data/rings.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "app/public/data/site.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "app/public/data/value.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "app/public/data/zips.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "app/public/favicon.svg", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/public/fonts/lato-400-latin.woff2", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/public/fonts/lato-700-latin.woff2", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/public/fonts/lato-900-latin.woff2", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "app/src/App.css", "language": "css", "loc": 301, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/App.test.tsx", "language": "typescript", "loc": 46, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/App.tsx", "language": "typescript", "loc": 185, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/cards/AddressCard.tsx", "language": "typescript", "loc": 61, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/cards/CardBody.tsx", "language": "typescript", "loc": 44, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/cards/CrowdCard.tsx", "language": "typescript", "loc": 26, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/cards/DemographicsCard.tsx", "language": "typescript", "loc": 60, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/cards/HistoryCard.tsx", "language": "typescript", "loc": 16, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/cards/IntroCard.tsx", "language": "typescript", "loc": 25, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/cards/MarketCard.tsx", "language": "typescript", "loc": 21, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/cards/QuizCard.tsx", "language": "typescript", "loc": 33, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/cards/ResidentsCard.tsx", "language": "typescript", "loc": 16, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/cards/SummaryCard.tsx", "language": "typescript", "loc": 25, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/cards/Unavailable.tsx", "language": "typescript", "loc": 7, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/cards/ValueCard.tsx", "language": "typescript", "loc": 25, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/cards/cards.css", "language": "css", "loc": 74, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/cards/cards.test.tsx", "language": "typescript", "loc": 113, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/cards/format.ts", "language": "typescript", "loc": 4, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/cards/types.ts", "language": "typescript", "loc": 11, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/Caveat.test.tsx", "language": "typescript", "loc": 48, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/components/Caveat.tsx", "language": "typescript", "loc": 15, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/CountUp.css", "language": "css", "loc": 7, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/CountUp.test.tsx", "language": "typescript", "loc": 39, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/components/CountUp.tsx", "language": "typescript", "loc": 52, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/components/GuessTiles.css", "language": "css", "loc": 19, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/GuessTiles.test.tsx", "language": "typescript", "loc": 29, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/components/GuessTiles.tsx", "language": "typescript", "loc": 41, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/RankBars.css", "language": "css", "loc": 19, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/RankBars.test.tsx", "language": "typescript", "loc": 29, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/components/RankBars.tsx", "language": "typescript", "loc": 26, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/components/RingMap.css", "language": "css", "loc": 10, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/RingMap.test.tsx", "language": "typescript", "loc": 16, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/components/RingMap.tsx", "language": "typescript", "loc": 29, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/components/SourceSheet.tsx", "language": "typescript", "loc": 44, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/components/StoryShell.css", "language": "css", "loc": 47, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/StoryShell.test.tsx", "language": "typescript", "loc": 74, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/components/StoryShell.tsx", "language": "typescript", "loc": 101, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/components/TrendChart.css", "language": "css", "loc": 9, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/TrendChart.test.tsx", "language": "typescript", "loc": 18, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/components/TrendChart.tsx", "language": "typescript", "loc": 51, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/ZipMap.css", "language": "css", "loc": 46, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/components/ZipMap.test.tsx", "language": "typescript", "loc": 43, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/components/ZipMap.tsx", "language": "typescript", "loc": 107, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/data/loadStoryData.test.ts", "language": null, "loc": null, "role": "data", "format": "ts", "work": null, "rule": null, "also": []}
+{"path": "app/src/data/loadStoryData.ts", "language": null, "loc": null, "role": "data", "format": "ts", "work": null, "rule": null, "also": []}
+{"path": "app/src/data/schema.test.ts", "language": null, "loc": null, "role": "data", "format": "ts", "work": null, "rule": null, "also": []}
+{"path": "app/src/data/schema.ts", "language": null, "loc": null, "role": "data", "format": "ts", "work": null, "rule": null, "also": []}
+{"path": "app/src/data/useStoryData.ts", "language": null, "loc": null, "role": "data", "format": "ts", "work": null, "rule": null, "also": []}
+{"path": "app/src/data/voteApi.test.ts", "language": null, "loc": null, "role": "data", "format": "ts", "work": null, "rule": null, "also": []}
+{"path": "app/src/data/voteApi.ts", "language": null, "loc": null, "role": "data", "format": "ts", "work": null, "rule": null, "also": []}
+{"path": "app/src/hooks/useAutoplay.test.ts", "language": "typescript", "loc": 46, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/hooks/useAutoplay.ts", "language": "typescript", "loc": 25, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/hooks/usePrefersReducedMotion.ts", "language": "typescript", "loc": 16, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/hooks/useVote.test.ts", "language": "typescript", "loc": 27, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/hooks/useVote.ts", "language": "typescript", "loc": 32, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/lib/choropleth.ts", "language": "typescript", "loc": 11, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/lib/geo.ts", "language": "typescript", "loc": 2, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/main.tsx", "language": "typescript", "loc": 12, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/story/config.test.ts", "language": "typescript", "loc": 18, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/story/config.ts", "language": "typescript", "loc": 125, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/story/motion.test.ts", "language": "typescript", "loc": 10, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/story/motion.ts", "language": "typescript", "loc": 8, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/story/useCardHash.test.ts", "language": "typescript", "loc": 42, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/story/useCardHash.ts", "language": "typescript", "loc": 37, "role": null, "work": "frontend", "rule": "import:react", "also": []}
+{"path": "app/src/styles/tokens.css", "language": "css", "loc": 118, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/src/test/setup.ts", "language": "typescript", "loc": 15, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "app/src/vite-env.d.ts", "language": "typescript", "loc": 4, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/tsconfig.app.json", "language": "json", "loc": 25, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/tsconfig.json", "language": "json", "loc": 7, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/tsconfig.node.json", "language": "json", "loc": 21, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "app/vite.config.ts", "language": "typescript", "loc": 11, "role": null, "work": "infra", "rule": "import:@vitejs/plugin-react", "also": []}
+{"path": "app/vitest.config.ts", "language": "typescript", "loc": 10, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "data/.gitkeep", "language": null, "loc": null, "role": "data", "format": null, "work": null, "rule": null, "also": []}
+{"path": "data/Bi-Annual_Pedestrian_Counts_20261121.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/README.md", "language": null, "loc": null, "role": "data", "format": "md", "work": null, "rule": null, "also": []}
+{"path": "data/citibike_to_allen_street_malls.zip", "language": null, "loc": null, "role": "data", "format": "zip", "work": null, "rule": null, "also": []}
+{"path": "data/external/acs_latest_mn_tracts.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/external/acs_latest_zcta10002.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/external/datausa_income_cd3.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/external/datausa_income_manhattan.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/external/dcla_cultural_orgs_by_zip.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/external/dcla_cultural_orgs_mn.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/external/dohmh_restaurants_by_zip.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/external/dohmh_restaurants_mn.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/external/modzcta_boundaries.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/load_and_clean_citibike_data.R", "language": null, "loc": null, "role": "data", "format": "r", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2002.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2003.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2004.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2005.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2006.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2007.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2008.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2009.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2010.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2011.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2012.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2013.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2014.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2015.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2016.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2017.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2018.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2019.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2020.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2021.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2022.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2023.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT00_2024.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2002.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2003.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2004.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2005.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2006.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2007.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2008.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2009.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2010.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2011.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2012.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2013.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2014.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2015.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2016.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2017.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2018.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2019.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2020.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2021.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2022.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2023.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_wac_S000_JT03_2024.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/lodes/ny_xwalk.csv.gz", "language": null, "loc": null, "role": "data", "format": "gz", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2002.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2003.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2004.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2006.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2007.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2008.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2009.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2010.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2011.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2012.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2013.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2014.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2015.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2016.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2017.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2018.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2019.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2020.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2021.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2022.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2023.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2024.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/pluto/pluto_mn_2025.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "data/raw/lescc-anthropology-layer.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/raw/lescc-anthropology-layer.md", "language": null, "loc": null, "role": "data", "format": "md", "work": null, "rule": null, "also": []}
+{"path": "data/raw/lescc-bid-longer-readme.md", "language": null, "loc": null, "role": "data", "format": "md", "work": null, "rule": null, "also": []}
+{"path": "data/raw/lescc-community-bid.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "data/raw/lescc-financial-channels.json", "language": null, "loc": null, "role": "data", "format": "json", "work": null, "rule": null, "also": []}
+{"path": "docs/311wrapped-journey.md", "language": "markdown", "loc": 51, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/311wrapped-motion.md", "language": "markdown", "loc": 51, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "docs/story-cards-plan.md", "language": "markdown", "loc": 287, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "notebooks/.DS_Store", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/.gitkeep", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/cultural_anchor_attractiveness.ipynb", "language": "notebook", "loc": 561, "role": null, "kernel": "python", "work": "data_prep", "rule": "import:geopandas", "also": []}
+{"path": "notebooks/foodtruck_attractiveness_gravity.ipynb", "language": "notebook", "loc": 114, "role": null, "kernel": "r", "work": "data_prep", "rule": "import:geojsonio", "also": []}
+{"path": "notebooks/outputs/exhibit1_market_share.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/exhibit2_pavilion_cannibalization.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/exhibit2_pavilion_cannibalization_top25.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/exhibit3_cultural_access_by_blockgroup.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/exhibit3_cultural_access_map.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/exhibit3_cultural_access_summary.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/geographic_catchments_demographics.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_anchors_summary.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_did_chart.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_did_summary.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_event_time_overlay.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_henry_street_chart.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_henry_street_payroll_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_henry_street_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_houston_st_center_chart.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_houston_st_center_payroll_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_houston_st_center_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_new_museum_chart.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_new_museum_payroll_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_new_museum_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_payroll_event_time_overlay.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_payroll_summary.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_rings_by_year.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_tenement_museum_chart.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_tenement_museum_payroll_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/lodes_tenement_museum_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/pluto_event_time_overlay.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/pluto_henry_street_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/pluto_houston_st_center_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/pluto_new_museum_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/pluto_summary.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/outputs/pluto_tenement_museum_rings.csv", "language": null, "loc": null, "role": "data", "format": "csv", "work": null, "rule": null, "also": []}
+{"path": "notebooks/traffic.ipynb", "language": "notebook", "loc": 88, "role": null, "kernel": "python", "work": "data_prep", "rule": "import:matplotlib", "also": []}
+{"path": "package.json", "language": "json", "loc": 15, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "public/assets/aistudio/image_ace336c1.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "public/assets/aistudio/map-screenshot_66f537c5.png", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "scripts/build_data.py", "language": "python", "loc": 316, "role": null, "work": "data_prep", "rule": "import:pandas", "also": []}
+{"path": "scripts/google-sheet-vote/Code.gs", "language": null, "loc": null, "role": null, "work": null, "rule": null, "also": []}
+{"path": "scripts/google-sheet-vote/README.md", "language": "markdown", "loc": 21, "role": null, "work": "docs", "rule": "path:docs", "also": []}
+{"path": "scripts/lescc_data/__init__.py", "language": "python", "loc": 0, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "scripts/lescc_data/acs.py", "language": "python", "loc": 47, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "scripts/lescc_data/fetch.py", "language": "python", "loc": 98, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "scripts/lescc_data/foot.py", "language": "python", "loc": 58, "role": null, "work": "data_prep", "rule": "import:pandas", "also": []}
+{"path": "scripts/lescc_data/geo.py", "language": "python", "loc": 49, "role": null, "work": "data_prep", "rule": "import:numpy", "also": []}
+{"path": "scripts/lescc_data/quiz.py", "language": "python", "loc": 18, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "scripts/lescc_data/rings.py", "language": "python", "loc": 23, "role": null, "work": "data_prep", "rule": "import:pandas", "also": []}
+{"path": "scripts/lescc_data/trend.py", "language": "python", "loc": 25, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "scripts/lescc_data/zips.py", "language": "python", "loc": 27, "role": null, "work": "data_prep", "rule": "import:shapely", "also": []}
+{"path": "scripts/pyproject.toml", "language": "toml", "loc": 11, "role": null, "work": "infra", "rule": "path:ci", "also": []}
+{"path": "scripts/tests/__init__.py", "language": "python", "loc": 0, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "scripts/tests/test_acs.py", "language": "python", "loc": 17, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "scripts/tests/test_foot.py", "language": "python", "loc": 23, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "scripts/tests/test_geo.py", "language": "python", "loc": 26, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "scripts/tests/test_quiz.py", "language": "python", "loc": 8, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "scripts/tests/test_rings.py", "language": "python", "loc": 21, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "scripts/tests/test_trend.py", "language": "python", "loc": 14, "role": null, "work": "tests", "rule": "import:test-framework", "also": []}
+{"path": "scripts/tests/test_zips.py", "language": "python", "loc": 20, "role": null, "work": "tests", "rule": "path:tests", "also": []}
+{"path": "vercel.json", "language": "json", "loc": 13, "role": null, "work": "infra", "rule": "path:ci", "also": []}
