@@ -951,27 +951,52 @@ select results_eq(
                                   where p.pronamespace = 'public'::regnamespace)
       order by 1 $$,
   $$ values
+       ('add_training_person'),        -- 0017_training: explicit grant
        ('approve_scout_intake'),       -- 0008: explicit grant
+       ('ask_training_help'),          -- 0017_training: explicit grant
        ('assign_volunteer_mission'),   -- 0016_volunteer_missions: explicit grant (staff check inside)
        ('check_model_budget'),         -- 0007: explicit grant
        ('claim_idempotency_key'),      -- 0019_idempotency_claims: explicit grant
+       ('claim_training_invite'),      -- 0017_training: explicit grant
+       ('create_training_cohort'),     -- 0017_training: explicit grant
        ('create_volunteer_team'),      -- 0014_volunteer_teams: explicit grant
        ('current_engagement_stage'),   -- 0005_lifecycle: explicit grant
        ('decide_approval'),            -- 0018_hardening: explicit grant
+       ('decide_training_match'),      -- 0017_training: explicit grant
        ('derive_engagement_outcome'),  -- 0004_drafts: explicit grant
        ('has_learning_access'),        -- 0018_hardening: explicit grant
        ('is_admin'),                   -- 0001_core: explicit grant
+       ('issue_training_invite'),      -- 0017_training: explicit grant
        ('join_volunteer_team'),        -- 0014_volunteer_teams: explicit grant
+       ('mark_training_session'),      -- 0017_training: explicit grant
+       ('mark_training_workshop'),     -- 0017_training: explicit grant
+       ('move_training_associate'),    -- 0017_training: explicit grant
+       ('my_training'),                -- 0017_training: explicit grant
+       ('my_training_role'),           -- 0017_training: explicit grant
        ('my_volunteer_mission'),       -- 0016_volunteer_missions: explicit grant
        ('my_volunteer_team'),          -- 0014_volunteer_teams: explicit grant
+       ('open_training_week'),         -- 0017_training: explicit grant
        ('promote_lesson'),             -- 0004_drafts: explicit grant
+       ('reassign_training_squad'),    -- 0017_training: explicit grant
+       ('record_training_session'),    -- 0017_training: explicit grant
        ('release_idempotency_key'),    -- 0019_idempotency_claims: explicit grant
+       ('remove_training_person'),     -- 0017_training: explicit grant
        ('request_ethics_review'),      -- 0018_hardening: explicit grant
+       ('resolve_training_help'),      -- 0017_training: explicit grant
+       ('review_training_work'),       -- 0017_training: explicit grant
+       ('save_training_match'),        -- 0017_training: explicit grant
+       ('schedule_training_session'),  -- 0017_training: explicit grant
        ('set_business_certification'), -- 0018_hardening: explicit grant
+       ('set_training_availability'),  -- 0017_training: explicit grant
+       ('set_training_item'),          -- 0017_training: explicit grant
+       ('set_training_quiz_key'),      -- 0017_training: explicit grant
        ('start_volunteer_mission'),    -- 0016_volunteer_missions: explicit grant
        ('submit_architect_draft'),     -- 0004_drafts/0004_drafts: explicit grant
        ('submit_chronicle_draft'),     -- 0004_drafts/0004_drafts: explicit grant
        ('submit_envoy_draft'),         -- 0004_drafts: explicit grant
+       ('submit_training_quiz'),       -- 0017_training: explicit grant
+       ('submit_training_work'),       -- 0017_training: explicit grant
+       ('training_staff_view'),        -- 0017_training: explicit grant
        ('transition_engagement'),      -- 0005_lifecycle: explicit grant
        ('user_org_ids')                -- 0001_core: explicit grant
   $$,

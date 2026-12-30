@@ -1,5 +1,5 @@
--- 0017_training (#124, phases 1 to 4). STAGED, NOT APPLIED. It lives under migrations/pending/
--- so the migration runner skips it. Move it up only after consent and retention are decided.
+-- 0017_training (#124, phases 1 to 4). Switched on for learners on staff's say (#132).
+-- Still open: a consent notice and a retention period for what learners enter.
 --
 -- Invite-only training: a cohort, its Fellows and Associates, squads, attendance, work, the
 -- weekly quiz and one completion record. The rules that matter live here, not in the browser:

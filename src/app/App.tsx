@@ -256,7 +256,7 @@ function Portal() {
               )
             }
           />
-          {/* Training path (#124): hidden unless VITE_TRAINING_ENABLED is true. */}
+          {/* Training path (#124): see trainingGate for where it is switched on. */}
           <Route path="/training/join" element={trainingEnabled() ? <JoinTraining uid={user?.uid ?? null} /> : <Navigate to="/" replace />} />
           <Route
             path="/training/:section?"

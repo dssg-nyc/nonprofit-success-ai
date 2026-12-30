@@ -1793,7 +1793,7 @@ export type Database = {
       my_volunteer_mission: { Args: Record<PropertyKey, never>; Returns: Json };
       start_volunteer_mission: { Args: Record<PropertyKey, never>; Returns: Json };
       assign_volunteer_mission: { Args: { p_invite_code: string; p_nonprofit: string; p_objective: string; p_effort?: string }; Returns: undefined };
-      // 0017_training: staged, not applied to any hosted database yet.
+      // 0017_training.
       my_training_role: { Args: Record<PropertyKey, never>; Returns: string | null };
       my_training: { Args: Record<PropertyKey, never>; Returns: Json };
       claim_training_invite: { Args: { p_token: string }; Returns: string };

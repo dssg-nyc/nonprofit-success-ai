@@ -64,7 +64,11 @@ describe('training role lookup', () => {
 
 describe('training gates', () => {
   it('is off unless the flag is exactly true', () => {
-    for (const off of [undefined, '', '1', 'false']) expect(trainingEnabled(off)).toBe(false);
+    for (const off of [undefined, '', '1', 'false']) expect(trainingEnabled(off, 'localhost')).toBe(false);
+    for (const host of ['portal.nyc-dssg.org', 'nonprofit-success-ai-chi.vercel.app']) {
+      expect(trainingEnabled(undefined, host)).toBe(true);
+      expect(trainingEnabled('false', host)).toBe(false);
+    }
     expect(trainingEnabled('true')).toBe(true);
   });
   it('reads a known preview role only where previews are allowed', () => {

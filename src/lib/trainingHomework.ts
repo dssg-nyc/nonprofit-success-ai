@@ -49,7 +49,7 @@ export interface Homework {
 export const HOMEWORK: readonly Homework[] = [
   {
     workshop: 1,
-    date: '2/15',
+    date: '2/14',
     pages: { from: 1, to: 14, note: 'Introduction to Organizing and Telling Stories' },
     handbook: [
       { title: 'Introduction to Organizing', heading: 'h.aj0yvxvas40l' },
@@ -61,7 +61,7 @@ export const HOMEWORK: readonly Homework[] = [
   },
   {
     workshop: 2,
-    date: '2/22',
+    date: '2/21',
     pages: { from: 15, to: 29, note: 'Building Relationships, Coaching and Structuring Teams' },
     handbook: [
       { title: 'Building Relationships', heading: 'h.mpdzc9l5oi3u' },
@@ -73,7 +73,7 @@ export const HOMEWORK: readonly Homework[] = [
   },
   {
     workshop: 3,
-    date: '3/1',
+    date: '2/28',
     pages: { from: 30, to: 41, note: 'The last chapter, on Strategy' },
     handbook: [
       { title: 'Strategizing', heading: 'h.4dvcrpu11xhl' },
@@ -83,6 +83,25 @@ export const HOMEWORK: readonly Homework[] = [
     watch: null,
     videos: [],
   },
+];
+
+/** Optional: Ganz's full Harvard course (spring 2014), recorded by the Leading Change Network. */
+export const EXTRA_COURSE_URL = 'https://www.youtube.com/playlist?list=PL5naSQMdqJZ8jG-m_e-vAdXDOipdINrLD';
+export const EXTRA_LECTURES: readonly { id: string; title: string }[] = [
+  { id: 'NDZBPMdynx4', title: 'Week 1: Learning Organizing' },
+  { id: 'Tto_SZZy_Ko', title: 'Week 1: Overview of Organizing' },
+  { id: 'S31LgV0sNqU', title: 'Week 2: Telling Your Public Story' },
+  { id: 'w8OsCu-Jvoo', title: 'Week 3: Organizing Project: People, Power, and Change' },
+  { id: 'gZO1ALgcAg4', title: 'Week 4: Mobilizing Relationships to Build Community' },
+  { id: 'TNMVmmqvvNs', title: 'Week 5: Creating Structure: Your Leadership Team' },
+  { id: 'rM1zndmKElU', title: 'Week 6: Strategizing' },
+  { id: 'ePC6LeAoVj0', title: 'Week 7: Mobilizing Resources: Action' },
+  { id: 'uZ3Tb2yla9A', title: 'Week 8: Communities in Action: Organization' },
+  { id: 'qLrj9dIUEe4', title: 'Week 9: Organizing Projects and Cases' },
+  { id: 'Hl7FnZgipvM', title: 'Week 10: Organizing Projects and Cases' },
+  { id: 'arMH3jpUkwc', title: 'Week 11: Organizing Projects and Cases' },
+  { id: '8SOdaYmBfQk', title: 'Week 12: Becoming a Good Organizer' },
+  { id: 'alfYsMBy9Qg', title: 'Week 13: Where Do We Go From Here?' },
 ];
 
 /** Where each weekly reading lives in the Fellowship handbook. */
