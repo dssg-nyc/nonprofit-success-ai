@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { BookOpen, ExternalLink, Play, PlayCircle } from 'lucide-react';
 import { EXTRA_COURSE_URL, EXTRA_LECTURES, HOMEWORK, handbookLink, manualLink, type Homework as Assignment } from '../../lib/trainingHomework';
+import type { TrainingRole } from '../../lib/trainingGate';
+import { WORKSHOPS } from '../../lib/trainingWorkshops';
 import { PageHead, Panel, PRIMARY } from './ui';
 
 const LINK = 'inline-flex items-center gap-2 min-h-11 text-sm font-bold underline';
@@ -51,15 +53,16 @@ function Lectures({ videos, playing, onPlay }: { videos: Assignment['videos']; p
   );
 }
 
-export default function Homework() {
+export default function Homework({ role }: { role: TrainingRole }) {
+  const fellow = role === 'fellow';
   // One player at a time: starting one puts the other back to its picture.
   const [active, setActive] = useState<number | null>(null);
   return (
     <>
-      <PageHead label="Training" title="Homework">Three workshops. Read and watch before each one.</PageHead>
+      <PageHead label="Training" title="Homework">{fellow ? 'Three Sunday classes. Read and watch before each one.' : 'Three squad meetings. Read and watch before each one.'}</PageHead>
       <p className="m-0"><a href={handbookLink()} target="_blank" rel="noreferrer" className={LINK}><BookOpen size={16} aria-hidden="true" /> Data Diplomats Fellowship Handbook <ExternalLink size={14} aria-hidden="true" /></a></p>
       {HOMEWORK.map((h) => (
-        <Panel key={h.workshop} icon={<BookOpen size={18} aria-hidden="true" />} title={`Workshop ${h.workshop} · ${h.date}`}>
+        <Panel key={h.workshop} icon={<BookOpen size={18} aria-hidden="true" />} title={`Workshop ${h.workshop} · ${fellow ? WORKSHOPS[h.workshop - 1].sunday : `squad meeting ${WORKSHOPS[h.workshop - 1].squadWeek}`}`}>
           <div className="rounded-xl border border-slate-200 p-4 space-y-3">
             <p className="m-0 text-[10px] uppercase tracking-widest font-bold text-dssg-orange">Read</p>
             <p className="m-0 text-sm text-slate-700 leading-relaxed">

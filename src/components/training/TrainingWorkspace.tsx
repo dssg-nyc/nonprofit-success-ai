@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom';
 import {
-  BookOpen, Calendar, ClipboardCheck, Compass, FileText, LifeBuoy, ListChecks, Lock, Map as MapIcon, MessageSquare, Network, NotebookPen, PlayCircle,
+  BookOpen, Calendar, CalendarDays, ClipboardCheck, Handshake, Compass, FileText, LifeBuoy, ListChecks, Lock, Map as MapIcon, MessageSquare, Network, NotebookPen, PlayCircle,
   Presentation, User, Users, type LucideIcon,
 } from 'lucide-react';
 import { TRAINING_MENU, openSection, trainingPath, trainingSections, weekFromSearch, type TrainingSectionId } from '../../lib/training';
@@ -18,6 +18,8 @@ import Profile from './Profile';
 import Lively from '../motion/Lively';
 import { tourStops } from '../../lib/trainingTour';
 import Homework from './Homework';
+import Exercises from './Exercises';
+import SundayClass from './SundayClass';
 import Tour from './Tour';
 import { useTraining } from './useTraining';
 import { PageHead } from './ui';
@@ -32,12 +34,12 @@ import './training.css';
  */
 
 const ICONS: Record<TrainingSectionId, LucideIcon> = {
-  home: MapIcon, homework: NotebookPen, readings: BookOpen, videos: PlayCircle, teach: Presentation, quiz: ListChecks, checkins: ClipboardCheck,
+  home: MapIcon, class: CalendarDays, exercises: Handshake, homework: NotebookPen, readings: BookOpen, videos: PlayCircle, teach: Presentation, quiz: ListChecks, checkins: ClipboardCheck,
   tasks: MessageSquare, squad: Users, session: Calendar, submission: FileText, help: LifeBuoy, network: Network, profile: User,
 };
 const MENU_ICONS = { workspace: MapIcon, network: Network, profile: User } as const;
 /** Sections whose content is the same whatever the week. */
-const NO_WEEK: ReadonlySet<TrainingSectionId> = new Set(['home', 'homework', 'help', 'network', 'profile']);
+const NO_WEEK: ReadonlySet<TrainingSectionId> = new Set(['home', 'class', 'exercises', 'homework', 'help', 'network', 'profile']);
 const TOUR_SEEN = 'dssg.training.tour';
 
 export default function TrainingWorkspace({ preview, userId }: { preview: TrainingRole | null; userId: string }) {
@@ -203,7 +205,7 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
 
             <div key={`${section}-${number}`} className={section === 'home' ? 'space-y-8 min-w-0' : 'space-y-5 min-w-0'}>
               {weekly && (
-                <nav aria-label="Week" className="flex flex-wrap gap-2">
+                <nav aria-label="Lesson" className="flex flex-wrap gap-2">
                   {TRAINING_WEEKS.map((w, i) => (
                     <Link
                       key={w.id}
@@ -213,22 +215,24 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
                         i + 1 === number ? 'bg-dssg-blue text-white border-dssg-blue' : 'bg-white text-slate-600 border-slate-200'
                       }`}
                     >
-                      {i + 1 > state.cohort.open_week && <Lock size={12} className="mr-1.5" aria-label="Locked" />}Week {i + 1}
+                      {i + 1 > state.cohort.open_week && <Lock size={12} className="mr-1.5" aria-label="Locked" />}Lesson {i + 1}
                     </Link>
                   ))}
                 </nav>
               )}
               {section === 'home' && <Home state={state} userId={userId} celebrate={celebrate} />}
-              {section === 'homework' && <Homework />}
+              {section === 'homework' && <Homework role={role} />}
+              {section === 'class' && <SundayClass state={state} run={run} />}
+              {section === 'exercises' && <Exercises state={state} run={run} />}
               {section === 'help' && <Help state={state} preview={!!preview} run={run} />}
               {closed && (
                 <>
-                  <PageHead label={`Week ${number}`} title={week.title}>{week.goal}</PageHead>
+                  <PageHead label={`Lesson ${number}`} title={week.title}>{week.goal}</PageHead>
                   <section className="mission">
                     <div className="mission-radar" aria-hidden="true" />
                     <p className="mission-label">Next stop</p>
                     <h2 className="mission-title">Earn the {BADGES[number - 1]} badge</h2>
-                    <p className="m-0">{week.why} Staff open this week for the whole cohort.</p>
+                    <p className="m-0">{week.why} Staff open this lesson for the whole cohort.</p>
                   </section>
                 </>
               )}

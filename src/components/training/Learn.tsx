@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Link, useLocation } from 'react-router-dom';
 import { trainingPath } from '../../lib/training';
 import { BookOpen, Check, CheckSquare, Clock, Eye, FileText, Lightbulb, MessageCircle, Pause, Play, Users, X } from 'lucide-react';
-import { SESSION_PARTS, type TrainingWeek } from '../../lib/trainingContent';
+import type { TrainingWeek } from '../../lib/trainingContent';
 import { READING_HEADINGS, handbookLink } from '../../lib/trainingHomework';
 import { videoItem, weekSteps, type QuizResult, type TrainingState, type WeekRecord } from '../../lib/trainingState';
 import { Badge } from '../architect/ui';
@@ -12,6 +12,9 @@ import type { CelebrationEvent } from '../client/useCelebration';
 import { useRun } from './useRun';
 import type { Run } from './useTraining';
 import TrainingNotice from './TrainingNotice';
+import { sessionMinutes, sessionParts, workshopOf } from '../../lib/trainingWorkshops';
+import { AvailabilityForm } from './Availability';
+import { ExerciseCards } from './Exercises';
 import { FIELD, Locked, Note, PageHead, Panel, PRIMARY } from './ui';
 
 export interface WeekProps {
@@ -30,7 +33,7 @@ export function Readings({ week, record, number, preview, run, celebrate }: Week
   const { go, error } = useRun(run);
   return (
     <>
-      <PageHead label={`Week ${number} · Readings`} title={week.title}>{week.goal}</PageHead>
+      <PageHead label={`Lesson ${number} · Readings`} title={week.title}>{week.goal}</PageHead>
       <Panel icon={<Lightbulb size={18} aria-hidden="true" />} title="Why this matters">
         <p className="m-0 text-sm text-slate-700 leading-relaxed">{week.why}</p>
       </Panel>
@@ -94,7 +97,7 @@ export function Videos({ week, record, number, run, celebrate }: WeekProps) {
 
   return (
     <>
-      <PageHead label={`Week ${number} · Videos`} title={`${week.title}, step by step`}>
+      <PageHead label={`Lesson ${number} · Videos`} title={`${week.title}, step by step`}>
         See the skill once before you try it with a partner.
       </PageHead>
       <section className="mission" aria-label="Skill walkthrough">
@@ -143,13 +146,14 @@ export function Videos({ week, record, number, run, celebrate }: WeekProps) {
 }
 
 /** The sixty minutes, laid out like the volunteer journey map. */
-export function SessionMap({ week, active }: { week: TrainingWeek; active?: number }) {
-  const starts = SESSION_PARTS.map((_, i) => SESSION_PARTS.slice(0, i).reduce((sum, p) => sum + p.minutes, 0));
+export function SessionMap({ week, number, active }: { week: TrainingWeek; number: number; active?: number }) {
+  const parts = sessionParts(number);
+  const starts = parts.map((_, i) => parts.slice(0, i).reduce((sum, p) => sum + p.minutes, 0));
   return (
     <section aria-labelledby="session-map" className="bento-card p-6">
       <h2 id="session-map" className="m-0 text-lg font-display font-bold text-dssg-blue">Session map</h2>
       <ol className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        {SESSION_PARTS.map((p, i) => (
+        {parts.map((p, i) => (
           <motion.li
             key={p.name}
             whileHover={{ y: -5 }}
@@ -162,7 +166,7 @@ export function SessionMap({ week, active }: { week: TrainingWeek; active?: numb
           </motion.li>
         ))}
       </ol>
-      <p className="m-0 mt-4 text-sm text-slate-700 leading-relaxed"><strong className="text-slate-900">This week's practice:</strong> {week.practice}</p>
+      <p className="m-0 mt-4 text-sm text-slate-700 leading-relaxed"><strong className="text-slate-900">This lesson's practice:</strong> {week.practice}</p>
     </section>
   );
 }
@@ -170,27 +174,34 @@ export function SessionMap({ week, active }: { week: TrainingWeek; active?: numb
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 
 /** What an Associate sees before their squad meets. */
-export function Session({ state, week, record, number }: WeekProps) {
+export function Session({ state, week, record, number, preview, run }: WeekProps) {
+  const workshop = workshopOf(number);
   const locked = lockOf(state, number, 'session');
   const meeting = state.squad?.sessions.find((s) => s.week === number);
   const came = record.session === 'present' || record.session === 'makeup';
   return (
     <>
-      <PageHead label={`Week ${number} · Squad session`} title="Practice with your squad">
-        Your Fellow learned this lesson on Sunday. Now they teach it to you.
+      <PageHead label={`Lesson ${number} · Squad session`} title="Practice with your squad">
+        Your Fellow learned this on Sunday. Now they teach it to you, {workshop.squadWeek}.
       </PageHead>
       {locked ? <Locked>{locked}</Locked> : (
         <section className="bg-white border-2 border-dssg-blue rounded-2xl p-5 space-y-3" aria-label="Your session">
           <p className="m-0 text-[10px] font-bold uppercase tracking-[0.2em] text-dssg-blue">{came ? 'You were there' : 'Your next session'} · {week.title}</p>
           <div className="grid sm:grid-cols-3 gap-3 text-sm text-slate-600">
-            <span className="flex items-center gap-2"><Clock size={16} className="text-slate-400 shrink-0" aria-hidden="true" /> {meeting?.starts_at ? when(meeting.starts_at) : came ? '60 minutes, done' : 'Your Fellow will set the time'}</span>
+            <span className="flex items-center gap-2"><Clock size={16} className="text-slate-400 shrink-0" aria-hidden="true" /> {meeting?.starts_at ? when(meeting.starts_at) : came ? `${sessionMinutes(number)} minutes, done` : 'Your Fellow will set the time'}</span>
             <span className="flex items-center gap-2"><Users size={16} className="text-slate-400 shrink-0" aria-hidden="true" /> {state.squad?.fellow_number ? `Led by Fellow ${state.squad.fellow_number}` : 'Staff are finding you a new Fellow'}</span>
             <span className="flex items-center gap-2"><FileText size={16} className="text-slate-400 shrink-0" aria-hidden="true" /> {came ? 'Send your work next' : 'Bring your draft'}</span>
           </div>
-          {state.squad && <Note>{state.squad.ready} of {state.squad.size} in your squad have sent this week's work.</Note>}
+          {state.squad && <Note>{state.squad.ready} of {state.squad.size} in your squad have sent this lesson's work.</Note>}
         </section>
       )}
-      <SessionMap week={week} />
+      <details className="bento-card p-4 sm:p-6" open={state.windows.length === 0}>
+        <summary className="cursor-pointer text-sm font-bold text-dssg-blue">{state.windows.length === 0 ? 'Mark when you are free' : 'Your free times are saved. Change them'}</summary>
+        <p className="m-0 mt-2 mb-4 text-sm text-slate-600">Your Fellow gets suggested meeting times from everyone's answers, then confirms one.</p>
+        <AvailabilityForm state={state} preview={preview} run={run} />
+      </details>
+      <ExerciseCards state={state} workshop={workshop} run={run} />
+      <SessionMap week={week} number={number} />
       <Panel icon={<MessageCircle size={18} aria-hidden="true" />} title="Leave with this">
         <p className="m-0 text-sm text-slate-700 leading-relaxed">{week.evidence}</p>
       </Panel>
@@ -230,8 +241,8 @@ export function Quiz({ state, week, record, number, preview, run, celebrate }: W
   const again = () => { setSent(false); setResult(null); setAnswers({}); setAt(0); };
 
   const head = (
-    <PageHead label={`Week ${number} · Quiz`} title="Check what stuck">
-      {state.role === 'fellow' ? 'The same three questions your squad answers, so you know where they may slip.' : "Three quick questions on this week's lesson."}
+    <PageHead label={`Lesson ${number} · Quiz`} title="Check what stuck">
+      {state.role === 'fellow' ? 'The same three questions your squad answers, so you know where they may slip.' : "Three quick questions on this lesson."}
     </PageHead>
   );
   if (locked) return <>{head}<Locked>{locked}</Locked></>;
@@ -244,7 +255,7 @@ export function Quiz({ state, week, record, number, preview, run, celebrate }: W
         {head}
         <section className="mission" role="status">
           <p className="mission-stamp">{result ? `${result.score} of 3` : 'Answers in'}</p>
-          <h2 className="mission-title">{result?.score === 3 ? 'All three. Nicely done.' : result ? 'Close. Look again.' : `Week ${number} quiz sent`}</h2>
+          <h2 className="mission-title">{result?.score === 3 ? 'All three. Nicely done.' : result ? 'Close. Look again.' : `Lesson ${number} quiz sent`}</h2>
           {result && (
             <ul className="space-y-2 mb-4">
               {week.quiz.map((x, i) => {
@@ -260,7 +271,7 @@ export function Quiz({ state, week, record, number, preview, run, celebrate }: W
           )}
           {preview && <p className="m-0 mb-4">This is a preview, so nothing was graded or saved.</p>}
           {result?.score !== 3 && left > 0 && <button type="button" className="mission-btn" onClick={again}>Try again ({left} left)</button>}
-          {result && result.score < 3 && left <= 0 && <p className="m-0">Your best score counts. You need {state.cohort.pass_mark} of 12 across the four weeks.</p>}
+          {result && result.score < 3 && left <= 0 && <p className="m-0">Your best score counts. You need {state.cohort.pass_mark} of 12 across the four lessons.</p>}
         </section>
       </>
     );
@@ -351,7 +362,7 @@ export function Submission({ state, week, record, number, preview, run, celebrat
   };
   return (
     <>
-      <PageHead label={`Week ${number} · My submission`} title={week.artifact.title}>{week.artifact.ask}</PageHead>
+      <PageHead label={`Lesson ${number} · My submission`} title={week.artifact.title}>{week.artifact.ask}</PageHead>
       {number === 1 && !done && <Rehearse />}
       <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="bento-card p-6 space-y-4">
         {record.work && <Badge {...WORK[record.work.status]} />}

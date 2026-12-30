@@ -46,13 +46,13 @@ function Circuit({ steps, week }: { steps: WeekStep[]; week: number }) {
   while (lit < steps.length && steps[lit].done) lit += 1;
   const NextIcon = next ? STEP_ICON[next.id] : Sparkles;
   return (
-    <section className="t-card bg-white border-2 border-dssg-blue rounded-2xl p-5 space-y-5" aria-label="This week">
+    <section className="t-card bg-white border-2 border-dssg-blue rounded-2xl p-5 space-y-5" aria-label="This lesson">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="m-0 text-[10px] font-bold uppercase tracking-[0.2em] text-dssg-blue">Week {week} · {TRAINING_WEEKS[week - 1].title}</p>
-          <h2 className="m-0 mt-1 text-xl font-display font-bold text-slate-900">{next ? next.call : 'This week is complete'}</h2>
+          <p className="m-0 text-[10px] font-bold uppercase tracking-[0.2em] text-dssg-blue">Lesson {week} · {TRAINING_WEEKS[week - 1].title}</p>
+          <h2 className="m-0 mt-1 text-xl font-display font-bold text-slate-900">{next ? next.call : 'This lesson is complete'}</h2>
           {next?.locked && <p className="m-0 mt-1 text-sm text-slate-600">{next.locked}</p>}
-          {!next && <p className="m-0 mt-1 text-sm text-slate-600">Come back when the next week opens.</p>}
+          {!next && <p className="m-0 mt-1 text-sm text-slate-600">Come back when the next lesson opens.</p>}
         </div>
         <p className="m-0 font-display font-bold text-3xl text-dssg-orange tabular-nums" aria-label={`${done} of ${steps.length} steps done`}><CountUp value={(done / steps.length) * 100} />%</p>
       </div>
@@ -101,7 +101,7 @@ function Badges({ state }: { state: TrainingState }) {
               <div className={`rounded-xl border p-4 text-center ${earned ? 'border-dssg-orange shadow-[0_0_22px_rgba(244,126,45,0.45)]' : 'border-slate-200'}`}>
                 <span className={`mx-auto w-14 h-14 rounded-full flex items-center justify-center ${earned ? 'bg-[radial-gradient(circle_at_35%_30%,#FDD5B1,#F47E2D_55%,#C9530E)] text-neon-night' : 'bg-slate-50 text-slate-400'}`}>{earned ? <Icon size={26} aria-hidden="true" /> : <Lock size={20} aria-hidden="true" />}</span>
                 <p className="m-0 mt-2 text-sm font-display font-bold text-slate-900">{name}</p>
-                <p className="m-0 text-xs text-slate-500">{earned ? 'Earned' : `Week ${i + 1}`}</p>
+                <p className="m-0 text-xs text-slate-500">{earned ? 'Earned' : `Lesson ${i + 1}`}</p>
               </div>
             </li>
           );
@@ -117,7 +117,7 @@ function Completion({ state }: { state: TrainingState }) {
     <section className="mission text-center" role="status">
       <div className="mission-radar" aria-hidden="true" />
       <p className="mission-stamp">Journey complete</p>
-      <h2 className="mission-title">You led all four weeks</h2>
+      <h2 className="mission-title">You led all four lessons</h2>
       <p className="m-0">Quiz score {state.completion.score} of 12 · {new Date(state.completion.at).toLocaleDateString(undefined, { dateStyle: 'long' })}</p>
       <p className="mission-label mt-3">Record {state.completion.code}</p>
     </section>
@@ -150,7 +150,7 @@ export default function Home({ state, userId, celebrate }: { state: TrainingStat
     } catch {
       return;
     }
-    celebrate({ kind: 'finale', title: 'Journey complete!', detail: 'You led all four weeks.' });
+    celebrate({ kind: 'finale', title: 'Journey complete!', detail: 'You led all four lessons.' });
   }, [code, celebrate]);
 
   return (
@@ -163,7 +163,7 @@ export default function Home({ state, userId, celebrate }: { state: TrainingStat
         theme={theme}
         onThemeChange={(next) => { setTheme(next); saveMapTheme(userId, next); }}
         kicker={fellow ? 'Fellow Line' : 'Society Line'}
-        heading={fellow ? 'Learn it. Teach it. Pass it on.' : 'Four weeks to lead with your squad.'}
+        heading={fellow ? 'Learn it. Teach it. Pass it on.' : 'Three workshops to lead with your squad.'}
       />
       <Completion state={state} />
       {news.length > 0 && (
@@ -177,6 +177,11 @@ export default function Home({ state, userId, celebrate }: { state: TrainingStat
             ))}
           </ul>
         </section>
+      )}
+      {state.windows.length === 0 && (
+        <Link to={trainingPath(fellow ? 'teach' : 'session', search)} className="t-card block bg-white border border-dssg-orange rounded-2xl p-5 text-sm font-bold text-slate-900">
+          Mark when you are free, so your squad can pick a meeting time.
+        </Link>
       )}
       <Circuit key={focus} steps={weekSteps(state, focus)} week={focus} />
       <NetworkView role={state.role} />

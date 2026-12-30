@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Circle, Eye, MessageSquare, Pause, Play } from 'lucide-react';
-import { SESSION_PARTS } from '../../lib/trainingContent';
+import { openLessons, sessionMinutes, sessionParts, workshopOf } from '../../lib/trainingWorkshops';
+import { ExerciseCards } from './Exercises';
+import MeetingTime from './MeetingTime';
 import { videoItem, weekSteps, type Attendance, type SquadMember } from '../../lib/trainingState';
 import { Badge } from '../architect/ui';
 import ProgressRing from '../client/ProgressRing';
@@ -11,18 +13,17 @@ import { useRun } from './useRun';
 import { FIELD, Locked, Note, PageHead, Panel, PickAndSave, PRIMARY, Stat, Switch } from './ui';
 
 const SAMPLE = 'Sample people and progress. Nobody here is real.';
-const TOTAL = SESSION_PARTS.reduce((sum, p) => sum + p.minutes, 0) * 60;
 
 /** Where a session is after so many seconds. `index` is past the end once it is over. */
-function sessionAt(seconds: number): { index: number; left: number } {
+function sessionAt(parts: ReturnType<typeof sessionParts>, seconds: number): { index: number; left: number } {
   let start = 0;
-  for (const [index, p] of SESSION_PARTS.entries()) {
+  for (const [index, p] of parts.entries()) {
     start += p.minutes * 60;
     if (seconds < start) return { index, left: start - seconds };
   }
-  return { index: SESSION_PARTS.length, left: 0 };
+  return { index: parts.length, left: 0 };
 }
-const startOf = (index: number) => SESSION_PARTS.slice(0, index).reduce((sum, p) => sum + p.minutes * 60, 0);
+const startOf = (parts: ReturnType<typeof sessionParts>, index: number) => parts.slice(0, index).reduce((sum, p) => sum + p.minutes * 60, 0);
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 function Came({ on, name, toggle }: { on: boolean; name: string; toggle: () => void }) {
@@ -37,18 +38,21 @@ function Came({ on, name, toggle }: { on: boolean; name: string; toggle: () => v
   );
 }
 
-/** The Fellow's run sheet: a live clock that walks through the sixty minutes, then a head count. */
-export function Teach({ state, week, record, number, preview, run, celebrate }: WeekProps) {
+/** The Fellow's run sheet: meeting time, a live clock, exercises, then a head count. */
+export function Teach({ state, week, number, preview, run, celebrate }: WeekProps) {
   const { go, busy, error } = useRun(run);
   const [spent, setSpent] = useState(0);
   const [on, setOn] = useState(false);
   const [here, setHere] = useState<string[]>([]);
-  const [time, setTime] = useState('');
   const locked = weekSteps(state, number).find((s) => s.id === 'teach')!.locked;
-  const { index, left } = sessionAt(spent);
-  const part = SESSION_PARTS[index];
+  const parts = sessionParts(number);
+  const minutes = sessionMinutes(number);
+  const TOTAL = minutes * 60;
+  const workshop = workshopOf(number);
+  const lessons = openLessons(number, state.cohort.open_week);
+  const { index, left } = sessionAt(parts, spent);
+  const part = parts[index];
   const members = state.squad?.members ?? [];
-  const planned = state.squad?.sessions.find((s) => s.week === number)?.starts_at;
 
   useEffect(() => {
     if (!on) return undefined;
@@ -60,42 +64,53 @@ export function Teach({ state, week, record, number, preview, run, celebrate }: 
   }, [on]);
   useEffect(() => {
     if (on && index > 0) playSound('quest');
-    if (index >= SESSION_PARTS.length) setOn(false);
-  }, [index, on]);
+    if (index >= parts.length) setOn(false);
+  }, [index, on, parts.length]);
 
-  const jump = (to: number) => { setOn(false); setSpent(startOf(to)); };
-  const record60 = async () => {
-    const result = await go({ type: 'teach', week: number, present: here });
-    if (result.ok) celebrate({ kind: 'milestone', title: 'You taught it!', detail: `${here.length} of ${members.length} were there.` });
+  const jump = (to: number) => { setOn(false); setSpent(startOf(parts, to)); };
+  const recordSession = async () => {
+    // One meeting can cover two lessons, so each is recorded.
+    for (const lesson of lessons) {
+      if (state.weeks[lesson - 1].taught_at) continue;
+      if (!(await go({ type: 'teach', week: lesson, present: here })).ok) return;
+    }
+    celebrate({ kind: 'milestone', title: 'You taught it!', detail: `${here.length} of ${members.length} were there.` });
   };
 
   const head = (
-    <PageHead label={`Week ${number} · Teach`} title={`Teach ${week.title}`}>
-      You learned it on Sunday. Give your squad the same sixty minutes before the next one.
+    <PageHead label={`Lesson ${number} · Teach`} title={`Teach ${week.title}`}>
+      You learned it on Sunday. Give your squad the same {minutes} minutes, {workshop.squadWeek}.
     </PageHead>
   );
-  if (locked) return <>{head}<Locked>{locked}</Locked><SessionMap week={week} /></>;
+  const extras = (
+    <>
+      {state.squad && <MeetingTime key={workshop.number} state={state} lesson={number} preview={preview} run={run} />}
+      <ExerciseCards state={state} workshop={workshop} run={run} />
+    </>
+  );
+  if (locked) return <>{head}<Locked>{locked}</Locked>{extras}<SessionMap week={week} number={number} /></>;
   return (
     <>
       {head}
-      {record.taught_at ? (
-        <section className="mission" role="status"><p className="mission-stamp">Taught</p><h2 className="mission-title">Week {number} is done</h2><p className="m-0">Mark make-ups in Check-ins. Give everyone one next step in Feedback.</p></section>
+      {extras}
+      {lessons.every((n) => state.weeks[n - 1].taught_at) ? (
+        <section className="mission" role="status"><p className="mission-stamp">Taught</p><h2 className="mission-title">Lesson {number} is done</h2><p className="m-0">Mark make-ups in Check-ins. Give everyone one next step in Feedback.</p></section>
       ) : (
         <>
           <section className="mission" aria-labelledby="run-title">
             <div className="mission-radar" aria-hidden="true" />
-            <p className="mission-label">{part ? `Part ${index + 1} of ${SESSION_PARTS.length}` : 'Time'}</p>
+            <p className="mission-label">{part ? `Part ${index + 1} of ${parts.length}` : 'Time'}</p>
             <p className="mission-clock" role="timer">{clock(part ? left : 0)}</p>
-            <div className="mission-track" role="progressbar" aria-label="Session progress" aria-valuemin={0} aria-valuemax={60} aria-valuenow={Math.floor(spent / 60)}><div style={{ width: `${(spent / TOTAL) * 100}%` }} /></div>
+            <div className="mission-track" role="progressbar" aria-label="Session progress" aria-valuemin={0} aria-valuemax={minutes} aria-valuenow={Math.floor(spent / 60)}><div style={{ width: `${(spent / TOTAL) * 100}%` }} /></div>
             <AnimatePresence mode="wait">
               <motion.div key={index} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -24 }} transition={{ duration: 0.25 }}>
-                <h2 id="run-title" className="mission-title mt-4">{part ? part.name : 'That is sixty minutes'}</h2>
+                <h2 id="run-title" className="mission-title mt-4">{part ? part.name : `That is ${minutes} minutes`}</h2>
                 <p className="m-0 mb-4 text-slate-700">{part ? (part.name === 'Practice' ? week.practice : part.goal) : 'Record who came below.'}</p>
               </motion.div>
             </AnimatePresence>
             <div className="flex flex-wrap gap-3 relative z-10">
-              {part && <button type="button" className="mission-btn inline-flex items-center gap-2" onClick={() => setOn(!on)}>{on ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />} {on ? 'Pause' : spent ? 'Resume' : 'Start the hour'}</button>}
-              {part && <button type="button" className="px-5 py-3 rounded-xl border border-slate-200 text-sm font-bold text-slate-700" onClick={() => jump(index + 1)}>{SESSION_PARTS[index + 1] ? `Skip to ${SESSION_PARTS[index + 1].name}` : 'Finish'}</button>}
+              {part && <button type="button" className="mission-btn inline-flex items-center gap-2" onClick={() => setOn(!on)}>{on ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />} {on ? 'Pause' : spent ? 'Resume' : 'Start the meeting'}</button>}
+              {part && <button type="button" className="px-5 py-3 rounded-xl border border-slate-200 text-sm font-bold text-slate-700" onClick={() => jump(index + 1)}>{parts[index + 1] ? `Skip to ${parts[index + 1].name}` : 'Finish'}</button>}
               {!part && <button type="button" className="mission-btn" onClick={() => jump(0)}>Start over</button>}
             </div>
           </section>
@@ -110,20 +125,12 @@ export function Teach({ state, week, record, number, preview, run, celebrate }: 
               ))}
             </ul>
             <Note>Anyone you leave out is marked pending, so they can still make it up.{preview && ' Sample people.'}</Note>
-            <button type="button" disabled={busy || here.length === 0} onClick={() => void record60()} className={PRIMARY}>{busy ? 'Saving…' : 'Record this session'}</button>
+            <button type="button" disabled={busy || here.length === 0} onClick={() => void recordSession()} className={PRIMARY}>{busy ? 'Saving…' : 'Record this session'}</button>
             {error}
           </section>
-          <form className="bento-card p-6 flex flex-col sm:flex-row sm:items-end gap-4" onSubmit={(e) => { e.preventDefault(); void go({ type: 'schedule', week: number, startsAt: new Date(time).toISOString() }); }}>
-            <label className="block text-sm font-bold text-dssg-blue flex-1">
-              When does your squad meet?
-              <input type="datetime-local" className={FIELD} value={time} onChange={(e) => setTime(e.target.value)} />
-              <span className="block text-xs font-normal text-slate-500 mt-1">{planned ? `Set for ${new Date(planned).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })}.` : 'In your own time zone. Each Associate sees it in theirs.'}</span>
-            </label>
-            <button type="submit" disabled={!time || busy} className={PRIMARY}>Set the time</button>
-          </form>
         </>
       )}
-      <SessionMap week={week} active={on ? index : undefined} />
+      <SessionMap week={week} number={number} active={on ? index : undefined} />
       <Panel icon={<Eye size={18} aria-hidden="true" />} title="Listen for this">
         <p className="m-0 text-sm text-slate-700 leading-relaxed">{week.evidence}</p>
       </Panel>
@@ -159,14 +166,14 @@ export function CheckIns(props: WeekProps) {
   const count = (i: number) => rows.filter((r) => r.parts[i].done).length;
   return (
     <>
-      <PageHead label={`Week ${number} · Check-ins`} title="Is your squad ready?">See who needs a nudge, then fix the head count after the session.</PageHead>
+      <PageHead label={`Lesson ${number} · Check-ins`} title="Is your squad ready?">See who needs a nudge, then fix the head count after the session.</PageHead>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         <Stat label="Signed in" value={members.filter((m) => m.joined).length} of={members.length} />
         <Stat label="Prep" value={count(0)} of={members.length} />
         <Stat label="Video" value={count(1)} of={members.length} />
         <Stat label="Quiz" value={count(3)} of={members.length} />
       </div>
-      <Panel title="This week, by person">
+      <Panel title="This lesson, by person">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -183,7 +190,11 @@ export function CheckIns(props: WeekProps) {
                   {parts.map((p) => <td key={p.id} className="py-3 px-2 whitespace-nowrap"><Badge {...(p.done ? DONE : p.started ? STARTED : TODO)} /></td>)}
                   <td className="py-2 pl-2">
                     {record.taught_at ? (
-                      <PickAndSave label={`Session for Associate ${m.number}`} disabled={busy} value={session ?? 'pending'} options={SESSION_STATES} onSave={(state) => go({ type: 'session', id: m.id, week: number, state: state as Attendance })} className="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                      <PickAndSave label={`Session for Associate ${m.number}`} disabled={busy} value={session ?? 'pending'} options={SESSION_STATES} onSave={async (next) => {
+                        for (const lesson of openLessons(number, props.state.cohort.open_week)) {
+                          if (props.state.weeks[lesson - 1].taught_at && !(await go({ type: 'session', id: m.id, week: lesson, state: next as Attendance })).ok) return;
+                        }
+                      }} className="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
                     ) : <span className="text-xs text-slate-500">After you teach</span>}
                   </td>
                 </motion.tr>
@@ -239,7 +250,7 @@ export function Tasks(props: WeekProps) {
   const rows = tab === 'todo' ? waiting : sent.filter((m) => !waiting.includes(m));
   return (
     <>
-      <PageHead label={`Week ${number} · Feedback`} title="Help them see it">Say what landed, then one thing to change. Aim to answer within 48 hours.</PageHead>
+      <PageHead label={`Lesson ${number} · Feedback`} title="Help them see it">Say what landed, then one thing to change. Aim to answer within 48 hours.</PageHead>
       <Switch label="Show" value={tab} onChange={setTab} options={[{ id: 'todo', label: `To review (${waiting.length})` }, { id: 'done', label: `Reviewed (${sent.length - waiting.length})` }]} />
       {rows.length === 0 && (
         <section className="mission" role="status">
@@ -272,7 +283,7 @@ export function Squad(props: WeekProps) {
   };
   return (
     <>
-      <PageHead label={`Squad ${state.squad.number} · Week ${number}`} title="My squad">{state.squad.size} people, one next step each.</PageHead>
+      <PageHead label={`Squad ${state.squad.number} · Lesson ${number}`} title="My squad">{state.squad.size} people, one next step each.</PageHead>
       <div className="grid sm:grid-cols-2 gap-4">
         {(state.squad.members ?? []).map((m, i) => {
           const done = progress(m, props).filter((p) => p.done).length;
@@ -281,7 +292,7 @@ export function Squad(props: WeekProps) {
               <ProgressRing done={done} total={4} size={48} />
               <div className="min-w-0">
                 <h2 className="m-0 text-base font-display font-bold text-dssg-blue">Associate {m.number}</h2>
-                <p className="m-0 text-xs text-slate-500 mt-1">{done} of 4 done this week</p>
+                <p className="m-0 text-xs text-slate-500 mt-1">{done} of 4 done this lesson</p>
                 <p className="m-0 text-sm text-slate-700 mt-3 leading-relaxed"><strong className="text-slate-900">Next:</strong> {next(m)}</p>
               </div>
             </motion.article>
