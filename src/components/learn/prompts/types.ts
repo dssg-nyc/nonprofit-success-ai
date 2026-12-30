@@ -18,3 +18,9 @@ export interface LibraryPrompt {
   /** What a person checks before using the answer. */
   check: string;
 }
+
+/**
+ * The category the volunteer sprint page links to (#140). It lives here, not beside the
+ * prompts, so that page does not load the whole library for one id.
+ */
+export const BUILD_CATEGORY_ID = 'build';

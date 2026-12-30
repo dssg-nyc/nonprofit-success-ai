@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BookOpen, Check, Clipboard, Search, ShieldCheck } from 'lucide-react';
-import { CATEGORIES, PROMPTS, filterPrompts } from './prompts/library';
+import { CATEGORIES, PROMPTS, categoryFromParam, filterPrompts } from './prompts/library';
 
 /**
  * /learn — the prompt library (#82): ready-to-copy prompts for everyday nonprofit work,
@@ -9,7 +9,9 @@ import { CATEGORIES, PROMPTS, filterPrompts } from './prompts/library';
  */
 export default function PromptLibrary() {
   const [query, setQuery] = useState('');
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  // `/learn?category=build` opens on one category: the volunteer sprint page links here (#140).
+  const [params] = useSearchParams();
+  const [categoryId, setCategoryId] = useState<string | null>(() => categoryFromParam(params.get('category')));
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const shown = filterPrompts(PROMPTS, query, categoryId);
   const categoryTitle = new Map(CATEGORIES.map((c) => [c.id, c.title]));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORIES, PROMPTS, filterPrompts, promptsIn } from '../prompts/library';
+import { BUILD_CATEGORY_ID, CATEGORIES, PROMPTS, categoryFromParam, filterPrompts, promptsIn } from '../prompts/library';
 import { givebutterUrl, isActiveMembership } from '../membership/membership';
 
 describe('prompt library (#82)', () => {
@@ -27,6 +27,34 @@ describe('prompt library (#82)', () => {
     expect(hits.length).toBeGreaterThan(0);
     expect(filterPrompts(PROMPTS, '', 'grants').every((p) => p.category === 'grants')).toBe(true);
     expect(filterPrompts(PROMPTS, 'zzzz-nothing', null)).toHaveLength(0);
+  });
+});
+
+describe('Build category (#140)', () => {
+  const build = promptsIn(BUILD_CATEGORY_ID);
+
+  it('is a listed category with a prompt for each part of the sprint', () => {
+    expect(CATEGORIES.some((c) => c.id === BUILD_CATEGORY_ID)).toBe(true);
+    expect(build).toHaveLength(12);
+    for (const stage of ['Kickoff', 'Set up', 'Build', 'Test', 'Ship']) {
+      expect(build.some((p) => p.useWhen.startsWith(`${stage}:`))).toBe(true);
+    }
+  });
+
+  it('never asks a volunteer to paste data, and names the secrets rule where code ships', () => {
+    for (const p of build) expect(p.prompt).not.toMatch(/\[paste (the |your )?(data|rows|records)/i);
+    expect(build.find((p) => p.id === 'profile-dataset')?.prompt).toContain('Do not ask me to paste rows');
+    for (const id of ['review-change', 'demo-ready', 'handoff-note']) {
+      expect(build.find((p) => p.id === id)?.prompt).toMatch(/key/);
+    }
+  });
+
+  it('opens from the address bar only for a real category', () => {
+    expect(categoryFromParam(BUILD_CATEGORY_ID)).toBe(BUILD_CATEGORY_ID);
+    expect(categoryFromParam('grants')).toBe('grants');
+    expect(categoryFromParam('nope')).toBeNull();
+    expect(categoryFromParam('')).toBeNull();
+    expect(categoryFromParam(null)).toBeNull();
   });
 });
 
