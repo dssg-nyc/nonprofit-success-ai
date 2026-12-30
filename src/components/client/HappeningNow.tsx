@@ -30,7 +30,7 @@ export default function HappeningNow({
   const { done, total } = questProgress(step, checked);
 
   return (
-    <section className="bg-white border-2 border-dssg-blue rounded-2xl p-5 space-y-3" aria-label="What's happening now">
+    <section className="t-card bg-white border-2 border-dssg-blue rounded-2xl p-5 space-y-3" aria-label="What's happening now">
       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-dssg-blue">What’s happening now · {step.title}</p>
       <p className="text-slate-800 leading-relaxed">{step.happeningNow}</p>
       <dl className="grid sm:grid-cols-2 gap-2 text-sm">

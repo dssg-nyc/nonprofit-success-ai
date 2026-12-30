@@ -1041,6 +1041,29 @@ export type Database = {
         };
         Relationships: [];
       };
+      feedback_responses: {
+        Row: {
+          created_at: string;
+          id: string;
+          improve: string | null;
+          month: string;
+          rating: number | null;
+          role: string;
+          skipped: boolean;
+          user_id: string;
+          working: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          improve?: string | null;
+          rating?: number | null;
+          role: string;
+          skipped?: boolean;
+          working?: string | null;
+        };
+        Update: { [_ in never]: never };
+        Relationships: [];
+      };
       journey_quests: {
         Row: {
           completed_at: string;
@@ -1486,6 +1509,20 @@ export type Database = {
           },
         ];
       };
+      volunteer_team_members: {
+        Row: { joined_at: string; team_id: string; user_id: string };
+        ComputedFields: never;
+        Insert: { joined_at?: string; team_id: string; user_id: string };
+        Update: { joined_at?: string; team_id?: string; user_id?: string };
+        Relationships: [];
+      };
+      volunteer_teams: {
+        Row: { created_at: string; id: string; invite_code: string };
+        ComputedFields: never;
+        Insert: { created_at?: string; id?: string; invite_code?: string };
+        Update: { created_at?: string; id?: string; invite_code?: string };
+        Relationships: [];
+      };
       users: {
         Row: {
           created_at: string;
@@ -1671,6 +1708,7 @@ export type Database = {
         Returns: Json;
       };
       check_model_budget: { Args: { p_limit?: number }; Returns: number };
+      create_volunteer_team: { Args: Record<PropertyKey, never>; Returns: Json };
       current_engagement_stage: {
         Args: { p_business_id: string };
         Returns: {
@@ -1682,6 +1720,37 @@ export type Database = {
         Args: { p_business_id: string; p_engagement_id: string };
         Returns: string;
       };
+      my_volunteer_mission: { Args: Record<PropertyKey, never>; Returns: Json };
+      start_volunteer_mission: { Args: Record<PropertyKey, never>; Returns: Json };
+      assign_volunteer_mission: { Args: { p_invite_code: string; p_nonprofit: string; p_objective: string; p_effort?: string }; Returns: undefined };
+      // 0017_training: staged, not applied to any hosted database yet.
+      my_training_role: { Args: Record<PropertyKey, never>; Returns: string | null };
+      my_training: { Args: Record<PropertyKey, never>; Returns: Json };
+      claim_training_invite: { Args: { p_token: string }; Returns: string };
+      set_training_availability: { Args: { p_region: string; p_time_zone: string; p_windows: string[] }; Returns: undefined };
+      set_training_item: { Args: { p_item: string; p_done: boolean }; Returns: undefined };
+      submit_training_work: { Args: { p_week: number; p_body: string }; Returns: undefined };
+      ask_training_help: { Args: { p_topic: string; p_note?: string }; Returns: undefined };
+      submit_training_quiz: { Args: { p_week: number; p_answers: Json }; Returns: Json };
+      schedule_training_session: { Args: { p_week: number; p_starts_at: string }; Returns: undefined };
+      record_training_session: { Args: { p_week: number; p_present: string[] }; Returns: undefined };
+      mark_training_session: { Args: { p_enrollment: string; p_week: number; p_state: string }; Returns: undefined };
+      review_training_work: { Args: { p_enrollment: string; p_week: number; p_accept: boolean; p_feedback: string }; Returns: undefined };
+      create_training_cohort: { Args: { p_label: string }; Returns: string };
+      open_training_week: { Args: { p_cohort: string; p_week: number }; Returns: undefined };
+      add_training_person: { Args: { p_cohort: string; p_role: string; p_email: string; p_region: string; p_time_zone: string; p_windows: string[] }; Returns: string };
+      issue_training_invite: { Args: { p_enrollment: string }; Returns: string };
+      remove_training_person: { Args: { p_enrollment: string }; Returns: undefined };
+      mark_training_workshop: { Args: { p_enrollment: string; p_week: number; p_state: string }; Returns: undefined };
+      save_training_match: { Args: { p_cohort: string; p_proposal: Json }; Returns: string };
+      decide_training_match: { Args: { p_match: string; p_approve: boolean }; Returns: undefined };
+      reassign_training_squad: { Args: { p_squad: string; p_fellow: string }; Returns: undefined };
+      move_training_associate: { Args: { p_enrollment: string; p_squad: string }; Returns: undefined };
+      resolve_training_help: { Args: { p_help: string }; Returns: undefined };
+      set_training_quiz_key: { Args: { p_question: string; p_answer: number; p_hint?: string }; Returns: undefined };
+      training_staff_view: { Args: { p_cohort?: string }; Returns: Json };
+      join_volunteer_team: { Args: { p_invite_code: string }; Returns: Json };
+      my_volunteer_team: { Args: Record<PropertyKey, never>; Returns: Json };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       promote_lesson: { Args: { p_lesson_id: string; p_notes?: string }; Returns: Json };
       submit_architect_draft: {

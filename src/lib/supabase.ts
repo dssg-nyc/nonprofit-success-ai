@@ -2,7 +2,7 @@ import {createClient} from '@supabase/supabase-js';
 
 import type {Database} from './database.types';
 import {rowToDomain} from './rows';
-import {TEAM_EMAIL_DOMAIN, clearLoginIntent, writeLoginIntent} from './loginIntent';
+import {TEAM_EMAIL_DOMAIN, clearLoginIntent, writeLoginIntent, type LoginIntent} from './loginIntent';
 
 // Supabase client, following this repo's fail-fast env convention: a missing variable
 // fails at import with a named error.
@@ -115,7 +115,7 @@ export async function fetchRole(): Promise<AppRole | null> {
  * Starts the real Google sign-in. Google's own account chooser picks the account, and the
  * session comes back to /login (App.tsx checks the tab's intent against the profile role).
  */
-export async function signInWithGoogle(intent: 'nonprofit' | 'diplomat'): Promise<void> {
+export async function signInWithGoogle(intent: LoginIntent): Promise<void> {
   writeLoginIntent(intent);
   const {error} = await supabase.auth.signInWithOAuth({
     provider: 'google',

@@ -16,12 +16,16 @@ export default function ReadinessQuests({
   onToggle,
   celebrate,
   error,
+  heading = 'Get ready while you wait',
+  savedNote = 'Saved to your account.',
 }: {
   step: Pick<ClientJourneyStep, 'quests' | 'title'>;
   checked: ReadonlySet<string>;
   onToggle: (id: string) => Promise<boolean>;
   celebrate: (e: CelebrationEvent) => void;
   error?: string | null;
+  heading?: string;
+  savedNote?: string;
 }) {
   const reduce = useReducedMotion();
   const quests = step.quests ?? [];
@@ -39,11 +43,11 @@ export default function ReadinessQuests({
   };
 
   return (
-    <section className="bg-white border border-slate-200 rounded-2xl p-5" aria-label="Readiness quests">
+    <section className="t-card bg-white border border-slate-200 rounded-2xl p-5" aria-label="Readiness quests">
       <div className="flex items-center gap-3 mb-3">
         <ProgressRing done={done} total={total} />
         <div>
-          <h2 className="text-base font-bold text-slate-900">Get ready while you wait</h2>
+          <h2 className="text-base font-bold text-slate-900">{heading}</h2>
           <p className="text-xs text-slate-500">
             {done === total ? 'All done. Your team is ready for this step.' : `${done} of ${total} done. Each one makes the next meeting faster.`}
           </p>
@@ -97,7 +101,7 @@ export default function ReadinessQuests({
         })}
       </ul>
       {error && <p className="text-xs text-red-600 mt-3">{error}</p>}
-      <p className="text-[11px] text-slate-400 mt-3">Saved to your account.</p>
+      <p className="text-[11px] text-slate-400 mt-3">{savedNote}</p>
     </section>
   );
 }

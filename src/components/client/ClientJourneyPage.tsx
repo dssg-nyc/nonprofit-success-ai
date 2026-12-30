@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MotionConfig, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
+import Lively from '../motion/Lively';
+import StageWire from '../motion/StageWire';
 import { BookOpen, Building2, FileText, GraduationCap } from 'lucide-react';
-import { nextClientStep } from '../../lib/clientJourney';
+import { clientStepPagePath, nextClientStep } from '../../lib/clientJourney';
 import { isClosedDecision, isJourneyComplete } from '../../lib/journeyProgress';
 import NextLessonCard from '../learn/NextLessonCard';
 import { earnedBadges, recommend } from '../learn/path';
@@ -55,7 +57,7 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
   const complete = isJourneyComplete(steps);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <Lively>
       <div className="bg-bg-base min-h-screen">
         <div className="max-w-5xl mx-auto px-4 py-6 sm:py-10 space-y-8">
           <QuestHero
@@ -80,10 +82,14 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
             <DecisionPanel status={status} />
           ) : (
             <>
+              <StageWire
+                label="Where you are"
+                stops={steps.map((s) => ({ id: s.id, label: s.title, state: s.status === 'completed' ? 'done' : s.id === current?.id ? 'current' : 'ahead', to: clientStepPagePath(s) }))}
+              />
               <HappeningNow step={current} checked={quests.checked} status={status} />
               {/* Switching map style cross-fades the map; with reduce motion it swaps at once. */}
               <motion.div key={theme} initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
-                <QuestTrail steps={steps} checked={quests.checked} theme={theme} />
+                <QuestTrail steps={steps.map((s) => ({ ...s, path: clientStepPagePath(s) }))} checked={quests.checked} theme={theme} />
               </motion.div>
               {complete && <WrapUp engagements={engagements} />}
               {current && <StagePrompts stepId={current.id} />}
@@ -93,7 +99,7 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
           <div className="grid sm:grid-cols-2 gap-3">
             {!closed && (
               <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-                <Link to="/journey/brief" className="h-full flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-dssg-blue">
+                <Link to="/journey/brief" className="t-card h-full flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-dssg-blue">
                   <FileText className="text-dssg-blue shrink-0" size={22} aria-hidden="true" />
                   <span className="text-sm text-slate-600 leading-relaxed">
                     <strong className="block text-slate-900">Your project brief</strong>
@@ -110,7 +116,7 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
                   minutesSaved={learning.minutesSaved}
                 />
               ) : (
-                <Link to="/learn" className="h-full flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-dssg-blue">
+                <Link to="/learn" className="t-card h-full flex items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 hover:border-dssg-blue">
                   <BookOpen className="text-dssg-orange shrink-0" size={22} aria-hidden="true" />
                   <span className="text-sm text-slate-600 leading-relaxed">
                     <strong className="block text-slate-900">Prompt Library: AI for the work you already do</strong>
@@ -141,6 +147,6 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
         </div>
       </div>
       {celebration}
-    </MotionConfig>
+    </Lively>
   );
 }

@@ -47,6 +47,8 @@ export default function QuestHero({
   currentTitle,
   theme,
   onThemeChange,
+  heading,
+  kicker,
 }: {
   orgName: string | null;
   stageNumber: number | null;
@@ -54,6 +56,9 @@ export default function QuestHero({
   currentTitle: string | null;
   theme: MapTheme;
   onThemeChange: (theme: MapTheme) => void;
+  /** Replaces the client's title and line name, for the training journey (#124). */
+  heading?: string;
+  kicker?: string;
 }) {
   const reduce = useReducedMotion();
   const info = mapThemeInfo(theme);
@@ -66,22 +71,22 @@ export default function QuestHero({
   const s = (v: typeof sky) => (reduce ? undefined : v);
   const subway = theme === 'subway';
 
-  const title = subway
+  const title = heading ?? (subway
     ? orgName
       ? `${orgName}: your ride on the Pro Bono Line`
       : 'Your ride on the Pro Bono Line'
     : orgName
       ? `${orgName}: your voyage with DSSG NYC`
-      : 'Your voyage with DSSG NYC';
+      : 'Your voyage with DSSG NYC');
 
   return (
     <div ref={ref} className="relative h-[440px] sm:h-[470px] rounded-3xl bg-gradient-to-b from-[#00163A] via-[#002D72] to-[#0A3A8A]">
       {/* Scenery, clipped to the rounded hero. The picker menu stays outside the clip. */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl" aria-hidden="true">
         {!subway && <motion.div style={{ ...STARS, y: s(floor) }} className="absolute inset-0 opacity-90" />}
-        <motion.div style={{ y: s(sky) }} className="absolute -right-8 top-[285px] opacity-75 sm:opacity-100 sm:right-[10%] sm:top-[120px]">
+        <motion.div style={{ y: s(sky) }} className="absolute -right-5 top-[192px] opacity-90 sm:opacity-100 sm:right-[10%] sm:top-[120px]">
           {subway ? (
-            <div className="w-28 h-28 sm:w-44 sm:h-44 rounded-full" style={SUN} />
+            <div className="w-24 h-24 sm:w-44 sm:h-44 rounded-full" style={SUN} />
           ) : (
             <div className="relative w-24 h-24 sm:w-40 sm:h-40">
               <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#FDD5B1,#F47E2D_55%,#C9530E)] shadow-[0_0_60px_rgba(244,126,45,0.55)]" />
@@ -116,14 +121,14 @@ export default function QuestHero({
               className="w-10 h-10 rounded-full bg-dssg-orange text-neon-night font-arcade font-extrabold text-xl flex items-center justify-center shadow-[0_0_14px_#F47E2D]"
               aria-hidden="true"
             >
-              P
+              {kicker?.[0] ?? 'P'}
             </span>
           ) : (
             <span className="w-10 h-10 rounded-full border-2 border-dssg-orange text-dssg-orange flex items-center justify-center shadow-[0_0_14px_#F47E2D]" aria-hidden="true">
               <Rocket size={20} />
             </span>
           )}
-          <span className="font-pixel text-xl uppercase tracking-wider text-neon-sand">{info.kicker}</span>
+          <span className="font-pixel text-xl uppercase tracking-wider text-neon-sand">{kicker ?? info.kicker}</span>
         </motion.div>
         <motion.h1
           initial={reduce ? false : { opacity: 0, y: 20 }}

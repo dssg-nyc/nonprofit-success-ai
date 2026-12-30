@@ -1,6 +1,7 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import './index.css';
+import './neon.css';
 
 const root = document.getElementById('root')!;
 
@@ -16,6 +17,20 @@ const showFatal = (error: unknown) => {
 
   root.appendChild(pre);
 };
+
+// A screen's file can be gone after a new deploy. Reload once to pick up the new build;
+// the timestamp stops a reload loop if the file is missing for another reason.
+window.addEventListener('vite:preloadError', (event) => {
+  try {
+    const key = 'dssg_reloaded_at';
+    if (Date.now() - Number(sessionStorage.getItem(key)) < 60_000) return;
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {
+    return;
+  }
+  event.preventDefault();
+  window.location.reload();
+});
 
 // `App` is imported dynamically, not statically, and that is load-bearing: static imports
 // are hoisted and evaluated before any statement in this file, so a config error thrown

@@ -21,8 +21,15 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run type-check
-      - run: npm run test
-      - run: npm run build
+      # Performance budgets (budgets.json, docs/performance-budgets.md): going over fails CI.
+      - run: node budgets.mjs time testSeconds npm run test
+      # The Supabase values are placeholders, and they matter: without them the build drops most
+      # of the app as unreachable code and the size check measures less than half of it.
+      - run: node budgets.mjs time buildSeconds npm run build -- --manifest
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: budget-check
+      - run: node budgets.mjs size
 
   eval-heuristics:
     runs-on: ubuntu-latest
@@ -42,6 +49,9 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: latest
+      # The stack's ports sit inside Linux's ephemeral range, so an outgoing connection can
+      # hold one first ("port is already allocated"). Keep the kernel off them.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: supabase db start
       - run: |
           # pipefail: without it `tee` swallows a failing suite's exit status and the
@@ -66,5 +76,8 @@ jobs:
         with:
           version: latest
       - run: npm ci
+      # The stack's ports sit inside Linux's ephemeral range, so an outgoing connection can
+      # hold one first ("port is already allocated"). Keep the kernel off them.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: supabase start
       - run: make api-test

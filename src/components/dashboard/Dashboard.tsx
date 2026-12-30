@@ -98,7 +98,7 @@ export default function Dashboard() {
       </div>
 
       {/* Stats Summary Pattern */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16 px-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mb-16 px-4">
         <div className="flex flex-col border-l-2 border-slate-100 pl-6">
           <span className="text-3xl font-display font-bold text-dssg-blue leading-none mb-2">{businesses.length}</span>
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Partnerships</span>
@@ -110,10 +110,6 @@ export default function Dashboard() {
         <div className="flex flex-col border-l-2 border-slate-100 pl-6">
           <span className="text-3xl font-display font-bold text-dssg-blue leading-none mb-2">{businesses.filter(b => b.type === 'nonprofit').length}</span>
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Active Nonprofits</span>
-        </div>
-        <div className="flex flex-col border-l-2 border-slate-100 pl-6">
-          <span className="text-3xl font-display font-bold text-emerald-600 leading-none mb-2">92%</span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Success Rate</span>
         </div>
       </div>
 

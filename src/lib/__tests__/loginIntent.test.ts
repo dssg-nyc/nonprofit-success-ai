@@ -30,7 +30,7 @@ describe('admitSignIn: Data Diplomats door', () => {
   it('turns away a team-domain account that is not an admin', () => {
     const verdict = admitSignIn('diplomat', 'client', TEAM);
     expect(verdict.allowed).toBe(false);
-    expect(verdict.notice).toMatch(/not a Data Diplomats team account/);
+    expect(verdict.notice).toMatch(/does not have team access yet/);
   });
 });
 

@@ -10,10 +10,13 @@ interface SiteHeaderProps {
   user: AppUser | null;
   isAdmin: boolean;
   isGoogle?: boolean;
+  isVolunteer?: boolean;
+  /** Set for a cohort learner (#124): their role name and home. */
+  training?: { label: string; home: string } | null | false;
   onLogout: () => void;
 }
 
-export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHeaderProps) {
+export default function SiteHeader({ user, isAdmin, isGoogle, isVolunteer, training, onLogout }: SiteHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -30,7 +33,7 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
       <div className="header-container">
         <div className="logo-section">
           <Link to="/" className="logo-link" onClick={closeMenu}>
-            <img src="/images/logo3.png" alt="" className="logo-img" />
+            <img src="/images/logo-circle.webp" alt="" className="logo-img" />
             <span className="logo-text">
               <span className="logo-title">NYC-DSSG</span>
               <span className="logo-subtitle">Success Portal</span>
@@ -54,9 +57,14 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
         <nav id="primary-nav" className={`nav-menu ${isMenuOpen ? "is-open" : ""}`} aria-label="Main navigation">
           {user ? (
             <>
-              <NavLink to="/dashboard" className="nav-link" onClick={closeMenu}>
-                Overview
+              <NavLink to={training ? training.home : isVolunteer ? "/volunteer" : "/dashboard"} className="nav-link" onClick={closeMenu}>
+                {training ? "My Training" : isVolunteer ? "My Sprint" : "Overview"}
               </NavLink>
+              {isAdmin && (
+                <NavLink to="/training?preview=fellow" className="nav-link" onClick={closeMenu}>
+                  My Training
+                </NavLink>
+              )}
               {isAdmin && (
                 <NavLink to="/admin" className="nav-link" onClick={closeMenu}>
                   Admin Review
@@ -77,7 +85,7 @@ export default function SiteHeader({ user, isAdmin, isGoogle, onLogout }: SiteHe
                 <div className="nav-user-meta">
                   <span className="nav-user-email">{user.email}</span>
                   <span className="nav-user-role">
-                    {isAdmin ? "DSSG Admin" : "Active Client"}
+                    {training ? training.label : isAdmin ? "DSSG Admin" : isVolunteer ? "Volunteer" : "Active Client"}
                     {isGoogle && (
                       <>
                         {" "}

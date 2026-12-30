@@ -1,0 +1,20 @@
+/* Movement only the training screens use (#124). The shared part is motion/lively.css. */
+@media (hover: hover) {
+  .training .t-nav a:hover { transform: translateX(4px); }
+  .training .t-nav a:hover svg { color: #ff9c54; }
+}
+
+/* Badges turn over when earned. */
+.t-badge { perspective: 700px; }
+.t-badge > div { transition: transform 700ms cubic-bezier(0.3, 1.5, 0.5, 1); transform-style: preserve-3d; }
+.t-badge:hover > div { transform: rotateY(18deg) rotateX(-8deg); }
+.t-badge[data-earned='true'] > div { animation: t-badge 900ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes t-badge { from { transform: rotateY(-180deg) scale(0.7); } to { transform: none; } }
+
+/* The section the tour is talking about. */
+.training [data-tour-on='true'] { outline: 2px solid #ff9c54; outline-offset: -2px; box-shadow: 0 0 18px rgba(255, 156, 84, 0.6); }
+
+/* neon.css gives text its own margins, so these screens clear them with m-0; give stacked blocks their gap back. */
+.training .space-y-3 > .m-0:not(:last-child) { margin-bottom: 0.75rem; }
+.training .space-y-4 > .m-0:not(:last-child) { margin-bottom: 1rem; }
+.training .space-y-5 > .m-0:not(:last-child) { margin-bottom: 1.25rem; }

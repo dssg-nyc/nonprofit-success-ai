@@ -1,0 +1,7 @@
+{
+  "firstLoadJsBytes": 920000,
+  "firstLoadJsGzipBytes": 283000,
+  "firstLoadCssBytes": 95000,
+  "testSeconds": 45,
+  "buildSeconds": 15
+}

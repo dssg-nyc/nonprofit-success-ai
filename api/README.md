@@ -21,6 +21,7 @@ This file explains what the routes *do* and how to operate them.
 | `POST /api/envoy-draft` | Envoy | yes, with fallback | `submit_envoy_draft()` | 30s |
 | `POST /api/chronicle-draft` | Chronicle | yes, with fallback | `submit_chronicle_draft()` | 30s |
 | `GET /api/pulse-health` | Pulse | no | nothing | 10s |
+| `POST /api/volunteer-lead` | — | no | Salesforce Lead (Web-to-Lead) | 15s |
 | `POST /api/engagement-transition` | — | no | `transition_engagement()` | 10s |
 | `POST /api/scout-approve` | — | no | `approve_scout_intake()` | 10s |
 | `GET /api/nonprofits/search` | — | no (ProPublica) | nothing | 10s |
@@ -39,6 +40,12 @@ dependency, not only the function. The body says nothing about the model key: th
 is unauthenticated, and whether a deployment can call a model is not a fact to hand to
 anyone who asks. A deployment without one serves every route from the fallbacks and logs
 `model_key_missing` on each call.
+
+**`volunteer-lead`** — a friend who joined a team by invite link finishes the volunteer intake
+(same fields as datadiplomats.org/volunteer) and it is filed as a Salesforce Lead, Lead Source
+`Volunteer`. The email is the signed-in account's. No Salesforce credential: Web-to-Lead,
+with Salesforce checking the reCAPTCHA, whose key must list the serving hostname. Web-to-Lead
+answers 200 even when it discards a post, so `ok` means handed over, not saved.
 
 **`route-intake`** — Scout, end to end. Takes the whole public form
 (`ScoutIntakeRequest`), routes it — the model for bucket and rationale, else the

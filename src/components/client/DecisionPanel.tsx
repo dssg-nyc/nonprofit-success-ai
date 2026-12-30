@@ -17,7 +17,7 @@ export default function DecisionPanel({ status }: { status: JourneyStatusView })
     <motion.section
       initial={reduce ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-5"
+      className="t-card bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-5"
       aria-label="Your application decision"
     >
       <div className="flex items-center gap-3">

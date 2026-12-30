@@ -905,11 +905,17 @@ select results_eq(
       order by 1 $$,
   $$ values
        ('approve_scout_intake'),       -- 0008: explicit grant
+       ('assign_volunteer_mission'),   -- 0016_volunteer_missions: explicit grant (staff check inside)
        ('check_model_budget'),         -- 0007: explicit grant
+       ('create_volunteer_team'),      -- 0014_volunteer_teams: explicit grant
        ('current_engagement_stage'),   -- 0005_lifecycle: explicit grant
        ('derive_engagement_outcome'),  -- 0004_drafts: explicit grant
        ('is_admin'),                   -- 0001_core: explicit grant
+       ('join_volunteer_team'),        -- 0014_volunteer_teams: explicit grant
+       ('my_volunteer_mission'),       -- 0016_volunteer_missions: explicit grant
+       ('my_volunteer_team'),          -- 0014_volunteer_teams: explicit grant
        ('promote_lesson'),             -- 0004_drafts: explicit grant
+       ('start_volunteer_mission'),    -- 0016_volunteer_missions: explicit grant
        ('submit_architect_draft'),     -- 0004_drafts/0004_drafts: explicit grant
        ('submit_chronicle_draft'),     -- 0004_drafts/0004_drafts: explicit grant
        ('submit_envoy_draft'),         -- 0004_drafts: explicit grant

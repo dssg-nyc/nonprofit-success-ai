@@ -1,25 +1,38 @@
 import React, { useState } from 'react';
 import { supabase, signInWithGoogle, requestPasswordReset } from '../../lib/supabase';
-import { takeLoginNotice, type LoginIntent } from '../../lib/loginIntent';
+import {
+  clearLoginIntent,
+  hasPasswordSignIn,
+  takeLoginNotice,
+  volunteersEnabled,
+  writeLoginIntent,
+  type LoginIntent,
+} from '../../lib/loginIntent';
+import { pendingInvite } from '../../lib/volunteerInvite';
 import { motion } from 'motion/react';
 import { Mail, Lock } from 'lucide-react';
 import { GoogleLogo } from './GoogleLogo';
+import AuthBrand from './AuthBrand';
 
 const TABS: { id: LoginIntent; label: string }[] = [
   { id: 'nonprofit', label: 'For Nonprofits' },
   { id: 'diplomat', label: 'For Data Diplomats' },
+  ...(volunteersEnabled() ? [{ id: 'volunteer' as const, label: 'Volunteers' }] : []),
 ];
 
 export default function Login() {
-  const [tab, setTab] = useState<LoginIntent>('nonprofit');
+  // Someone who opened a friend's invite link starts on the Volunteers tab.
+  const [invited] = useState(() => volunteersEnabled() && pendingInvite() !== null);
+  // A sign-in refused by App.tsx (for example, a non-team account on the Data Diplomats tab).
+  const [refused] = useState(takeLoginNotice);
+  const [tab, setTab] = useState<LoginIntent>(refused?.tab ?? (invited ? 'volunteer' : 'nonprofit'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   // Non-error outcomes: "check your email" after sign-up or a reset request.
   const [info, setInfo] = useState('');
-  // A sign-in refused by App.tsx (for example, a non-team account on the Data Diplomats tab).
-  const [error, setError] = useState(() => takeLoginNotice() ?? '');
+  const [error, setError] = useState(refused?.message ?? '');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,12 +51,16 @@ export default function Login() {
 
       // No profile write here. The public.users row is created by the on_auth_user_created
       // trigger (0001_core.sql), so it cannot be skipped by a signup path that forgets it.
+      // Written before the call: App.tsx reads it as soon as the session arrives, to pick the home.
+      writeLoginIntent(tab);
+
       if (isRegistering) {
         const { data, error: authError } = await supabase.auth.signUp({ email, password });
         if (authError) throw authError;
         // With email confirmation on, sign-up returns no session and the auth listener
         // never fires, so say what happens next instead of leaving the button idle.
         if (!data.session) {
+          clearLoginIntent();
           setInfo('Check your email to confirm your account, then sign in.');
           setIsRegistering(false);
         }
@@ -53,6 +70,7 @@ export default function Login() {
       const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
       if (authError) throw authError;
     } catch (err: unknown) {
+      clearLoginIntent();
       setError(err instanceof Error ? err.message : 'Sign-in failed.');
     } finally {
       setLoading(false);
@@ -72,27 +90,32 @@ export default function Login() {
   };
 
   const isDiplomat = tab === 'diplomat';
+  const hasForm = hasPasswordSignIn(tab);
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-slate-50">
+    <div className="flex items-center justify-center min-h-[calc(100vh-64px)] p-4 bg-slate-50 auth-split">
+      <AuthBrand />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200"
+        className="auth-card w-full max-w-md bg-white p-8 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200"
       >
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white border border-slate-100 rounded-2xl mb-4 shadow-xl shadow-slate-200/50 p-2">
-            <img src="/images/logo3.png" alt="DSSG NYC" className="w-full h-full object-contain" />
-          </div>
           <h2 className="text-3xl font-display font-bold text-dssg-blue tracking-tight">
-            {isResetting ? 'Reset Password' : isRegistering ? 'Join the Mission' : 'Partner Portal'}
+            {hasForm && isResetting
+              ? 'Reset Password'
+              : hasForm && isRegistering
+                ? 'Join the Mission'
+                : tab === 'volunteer'
+                  ? 'Volunteer Portal'
+                  : 'Partner Portal'}
           </h2>
           <p className="text-slate-500 mt-2 text-xs font-medium">
-            DSSG NYC's Success Portal for Partner Org and Project Managers
+            DSSG NYC's Success Portal for {TABS.length > 2 ? 'Partner Orgs, Project Managers and Volunteers' : 'Partner Org and Project Managers'}
           </p>
         </div>
 
-        <div role="tablist" aria-label="Who is signing in" className="grid grid-cols-2 gap-1 p-1 mb-6 bg-slate-100 rounded-xl">
+        <div role="tablist" aria-label="Who is signing in" className={`grid ${TABS.length > 2 ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 mb-6 bg-slate-100 rounded-xl`}>
           {TABS.map((item) => (
             <button
               key={item.id}
@@ -117,15 +140,24 @@ export default function Login() {
         </div>
 
         <div id="login-panel" role="tabpanel" aria-labelledby={`login-tab-${tab}`} className="space-y-4">
-          {isDiplomat ? (
+          {tab === 'volunteer' ? (
+            <p className="text-sm text-slate-600 leading-relaxed">
+              {invited
+                ? 'A friend invited you to hack with them. Sign in or create an account to join their team.'
+                : 'For tech volunteers. Sign in with Google or your email to see the 48-hour sprint and your assignment.'}
+            </p>
+          ) : isDiplomat ? (
             <p className="text-sm text-slate-600 leading-relaxed">
               For DSSG and Data Diplomats team members. Sign in with your @datadiplomats.org Google
               account. Other email domains are turned away, and DSSG grants team access.
             </p>
           ) : (
             <p className="text-sm text-slate-600 leading-relaxed">
-              For partner organizations. Sign in to track your engagement, or start with the
-              first-time applicant survey.
+              For partner organizations. Sign in to track your engagement, or{' '}
+              <a href="https://www.nyc-dssg.org/apply" className="font-bold underline">
+                apply for the in-kind tech grant
+              </a>
+              .
             </p>
           )}
 
@@ -139,7 +171,7 @@ export default function Login() {
             <span>{isDiplomat ? 'Sign in with Google' : 'Continue with Google'}</span>
           </button>
 
-          {!isDiplomat && (
+          {hasForm && (
             <>
               <div className="relative py-4">
                 <div className="absolute inset-0 flex items-center">
@@ -232,7 +264,7 @@ export default function Login() {
             </>
           )}
 
-          {isDiplomat && error && (
+          {!hasForm && error && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -243,7 +275,7 @@ export default function Login() {
           )}
         </div>
 
-        {!isDiplomat && (
+        {hasForm && (
           <div className="mt-8 pt-6 border-t border-slate-100 text-center">
             <button
               onClick={() => {
