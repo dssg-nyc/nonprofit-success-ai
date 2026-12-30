@@ -3,11 +3,12 @@ import { AlertTriangle, Check, Copy, Mail, Shuffle } from 'lucide-react';
 import type { Json } from '../../lib/database.types';
 import { supabase } from '../../lib/supabase';
 import { TRAINING_WEEKS } from '../../lib/trainingContent';
+import { openLessons, workshopOf } from '../../lib/trainingWorkshops';
 import { trainingInviteUrl } from '../../lib/trainingInvite';
 import { REGIONS, ZONES, firstHour, freeSlots, proposeSquads, slotLabel, type Group, type Person, type Proposal } from '../../lib/trainingMatch';
 import { NOT_LOADED, trainingError, type Attendance, type WeekRecord } from '../../lib/trainingState';
 import { Badge } from '../architect/ui';
-import { WeekGrid } from '../training/Profile';
+import { WeekGrid } from '../training/Availability';
 import TouchFx from '../motion/TouchFx';
 import '../motion/lively.css';
 import { FIELD, Note, Panel, PickAndSave, PRIMARY, SELECT, SMALL, Stat, Switch } from '../training/ui';
@@ -248,14 +249,26 @@ function ThisWeek({ view, act, busy }: TabProps) {
   const associates = here.filter((p) => p.role === 'associate');
   const rec = (p: Row) => p.weeks[week - 1];
   const reviews = fellows.filter((p) => rec(p).work?.status === 'submitted');
-  const mark = (p: Row, state: Attendance) => act(supabase.rpc('mark_training_workshop', { p_enrollment: p.id, p_week: week, p_state: state }));
+  const workshop = workshopOf(week);
+  // One Sunday covers all of a workshop's lessons. An absence ends the Fellow's place, so it is sent once.
+  const mark = async (p: Row, state: Attendance) => {
+    for (const lesson of state === 'absent' ? [week] : openLessons(week, open)) {
+      if ((await act(supabase.rpc('mark_training_workshop', { p_enrollment: p.id, p_week: lesson, p_state: state }))) === null) return;
+    }
+  };
+  const next = workshopOf(open + 1);
+  const openNext = async () => {
+    for (const lesson of next.lessons.filter((n) => n > open)) {
+      if ((await act(supabase.rpc('open_training_week', { p_cohort: view.cohort.id, p_week: lesson }))) === null) return;
+    }
+  };
   const missing = kit.quiz.filter((q) => !view.quiz_ready.includes(q.id));
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Switch label="Week" value={String(week)} onChange={(w) => setWeek(Number(w))} options={TRAINING_WEEKS.map((_, i) => ({ id: String(i + 1), label: `Week ${i + 1}` }))} />
-        {week === open + 1 && <button type="button" disabled={busy} className={PRIMARY} onClick={() => void act(supabase.rpc('open_training_week', { p_cohort: view.cohort.id, p_week: week }))}>Open week {week} for everyone</button>}
-        {week > open + 1 && <Note>Open week {open + 1} first.</Note>}
+        <Switch label="Lesson" value={String(week)} onChange={(w) => setWeek(Number(w))} options={TRAINING_WEEKS.map((_, i) => ({ id: String(i + 1), label: `Lesson ${i + 1}` }))} />
+        {week > open && workshop.number === next.number && <button type="button" disabled={busy} className={PRIMARY} onClick={() => void openNext()}>Open workshop {next.number} for everyone (lesson{next.lessons.length > 1 ? 's' : ''} {next.lessons.join(' and ')})</button>}
+        {week > open && workshop.number !== next.number && <Note>Open workshop {next.number} first.</Note>}
       </div>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         <Stat label="Fellows here" value={fellows.filter((p) => rec(p).workshop === 'present').length} of={fellows.length} />
@@ -263,7 +276,7 @@ function ThisWeek({ view, act, busy }: TabProps) {
         <Stat label="Work sent" value={associates.filter((p) => rec(p).work).length} of={associates.length} />
         <Stat label="Quiz taken" value={associates.filter((p) => rec(p).quiz.attempts > 0).length} of={associates.length} />
       </div>
-      <Panel title={`Sunday workshop: ${kit.title}`}>
+      <Panel title={`Workshop ${workshop.number}, ${workshop.sunday}: ${workshop.title}`}>
         <p className="m-0 text-sm text-slate-600">A Fellow can teach only once marked present. Marking someone absent ends their place and leaves their squad waiting for a new Fellow.</p>
         <ul className="space-y-2">
           {fellows.map((p) => {
@@ -349,7 +362,8 @@ export default function TrainingAdmin() {
     if (failed) setError(trainingError(failed));
     await load();
     setBusy(false);
-    return failed ? null : data;
+    // null for a refusal, so a caller that sends several can stop at the first.
+    return (failed ? null : (data ?? true)) as typeof data | null;
   };
 
   const alert = error && <p role="alert" className="text-sm font-bold text-red-600">{error}</p>;
@@ -366,7 +380,7 @@ export default function TrainingAdmin() {
     <div className="lively training space-y-6">
       <TouchFx />
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Switch label="Training admin" value={tab} onChange={setTab} options={[{ id: 'people', label: 'People' }, { id: 'squads', label: view.draft ? 'Squads (1 to approve)' : 'Squads' }, { id: 'week', label: `Week ${view.cohort.open_week}` }, { id: 'requests', label: `Requests (${view.help.length})` }]} />
+        <Switch label="Training admin" value={tab} onChange={setTab} options={[{ id: 'people', label: 'People' }, { id: 'squads', label: view.draft ? 'Squads (1 to approve)' : 'Squads' }, { id: 'week', label: `Workshop ${workshopOf(view.cohort.open_week).number}` }, { id: 'requests', label: `Requests (${view.help.length})` }]} />
         {view.cohorts.length > 1
           ? <select aria-label="Cohort" className={SELECT} value={view.cohort.id} onChange={(e) => setCohort(e.target.value)}>{view.cohorts.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
           : <span className="text-sm text-slate-600">{view.cohort.label}</span>}
