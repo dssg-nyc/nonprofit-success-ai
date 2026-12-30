@@ -24,6 +24,8 @@ import SiteHeader from "../components/layout/SiteHeader";
 import MarginRain from "../components/layout/MarginRain";
 import RevealOnScroll from "../components/layout/RevealOnScroll";
 import SiteFooter from "../components/layout/SiteFooter";
+import { RouteErrorBoundary } from "../components/RouteErrorBoundary";
+import { PageViews } from "../components/PageViews";
 
 import type { AppUser, AppRole } from "../lib/supabase";
 
@@ -55,6 +57,7 @@ const OngoingProjects = lazy(() => import("../components/architect/OngoingProjec
 export default function App() {
   return (
     <BrowserRouter>
+      <PageViews />
       <Portal />
     </BrowserRouter>
   );
@@ -219,6 +222,9 @@ function Portal() {
             <MonthlyFeedback key={user.uid} uid={user.uid} role={feedbackRole(isAdmin, isVolunteer)} />
           </Suspense>
         )}
+        {/* A screen that throws, or whose file is gone after a deploy, shows a message here
+            and leaves the header and footer in place (#145). */}
+        <RouteErrorBoundary resetKey={pathname}>
         <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
         <Routes>
           <Route
@@ -421,6 +427,7 @@ function Portal() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
+        </RouteErrorBoundary>
       </main>
 
       <SiteFooter />

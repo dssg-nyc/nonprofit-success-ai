@@ -36,6 +36,7 @@ Nothing in this table keeps the data.
 | Website mission read (no caller) | Nothing personal is sent. The applicant's site is fetched | The applicant's own website | `api/_website.ts` |
 | Nonprofit lookup | Organization name or EIN | ProPublica Nonprofit Explorer | `api/_propublica.ts` |
 | DSSG website application form | The whole application | Salesforce Web-to-Lead. Outside this repo | n/a |
+| Page views (#145) | No name, email, user id or role. The route with ids and invite codes replaced by their names (`/business/:id`), no query string and no fragment; the site a visitor came from, when it is another site; and what every web request carries: IP address and browser | Vercel Web Analytics, same host as the portal. No cookie. Vercel says it counts a visitor by a hash it discards within a day and does not keep the IP address; how long the counts are kept depends on the Vercel plan. Neither is confirmed for our project yet | `src/lib/pageView.ts`, `src/components/PageViews.tsx` |
 
 ## What the portal tables hold
 
