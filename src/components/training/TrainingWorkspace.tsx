@@ -1,8 +1,7 @@
-import { useEffect, useRef } from 'react';
-import { MotionConfig } from 'motion/react';
-import { Link, NavLink, Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Navigate, useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom';
 import {
-  BookOpen, Calendar, ClipboardCheck, FileText, LifeBuoy, ListChecks, Lock, Map as MapIcon, MessageSquare, Network, PlayCircle,
+  BookOpen, Calendar, ClipboardCheck, Compass, FileText, LifeBuoy, ListChecks, Lock, Map as MapIcon, MessageSquare, Network, NotebookPen, PlayCircle,
   Presentation, User, Users, type LucideIcon,
 } from 'lucide-react';
 import { TRAINING_MENU, openSection, trainingPath, trainingSections, weekFromSearch, type TrainingSectionId } from '../../lib/training';
@@ -16,7 +15,10 @@ import { Help, Quiz, Readings, Session, Submission, Videos, type WeekProps } fro
 import { CheckIns, Squad, Tasks, Teach } from './Lead';
 import NetworkView, { NetworkTable } from './NetworkView';
 import Profile from './Profile';
-import TouchFx from './TouchFx';
+import Lively from '../motion/Lively';
+import { tourStops } from '../../lib/trainingTour';
+import Homework from './Homework';
+import Tour from './Tour';
 import { useTraining } from './useTraining';
 import { PageHead } from './ui';
 import '../mission/mission.css';
@@ -30,12 +32,13 @@ import './training.css';
  */
 
 const ICONS: Record<TrainingSectionId, LucideIcon> = {
-  home: MapIcon, readings: BookOpen, videos: PlayCircle, teach: Presentation, quiz: ListChecks, checkins: ClipboardCheck,
+  home: MapIcon, homework: NotebookPen, readings: BookOpen, videos: PlayCircle, teach: Presentation, quiz: ListChecks, checkins: ClipboardCheck,
   tasks: MessageSquare, squad: Users, session: Calendar, submission: FileText, help: LifeBuoy, network: Network, profile: User,
 };
 const MENU_ICONS = { workspace: MapIcon, network: Network, profile: User } as const;
 /** Sections whose content is the same whatever the week. */
-const NO_WEEK: ReadonlySet<TrainingSectionId> = new Set(['home', 'help', 'network', 'profile']);
+const NO_WEEK: ReadonlySet<TrainingSectionId> = new Set(['home', 'homework', 'help', 'network', 'profile']);
+const TOUR_SEEN = 'dssg.training.tour';
 
 export default function TrainingWorkspace({ preview, userId }: { preview: TrainingRole | null; userId: string }) {
   const { section: slug } = useParams();
@@ -56,6 +59,21 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
     // Back and Forward keep the browser's own position.
     if (moved && (arrival !== 'POP' || was === (slug ?? ''))) window.scrollTo({ top: 0, behavior: 'instant' });
   }, [place, slug, arrival]);
+
+  // The tour guide (#132). It opens by itself the first time, on the home page.
+  const navigate = useNavigate();
+  const [stop, setStop] = useState<number | null>(null);
+  const offered = useRef(false);
+  const ready = !!state;
+  useEffect(() => {
+    if (!ready || offered.current || slug) return;
+    offered.current = true;
+    try {
+      if (!localStorage.getItem(`${TOUR_SEEN}.${userId}`)) setStop(0);
+    } catch {
+      // Storage blocked: the button still starts it.
+    }
+  }, [ready, slug, userId]);
 
   if (!state) {
     return (
@@ -79,12 +97,25 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
   const view = section === 'network' || section === 'profile' ? section : 'workspace';
   const weekly = !NO_WEEK.has(section);
   const closed = weekly && number > state.cohort.open_week;
+  const stops = tourStops(role);
+  const goStop = (at: number) => {
+    setStop(at);
+    navigate(trainingPath(stops[at].section, search), { preventScrollReset: true });
+  };
+  const endTour = () => {
+    setStop(null);
+    try {
+      localStorage.setItem(`${TOUR_SEEN}.${userId}`, '1');
+    } catch {
+      // Storage blocked: it may offer itself again.
+    }
+  };
+  const touring = stop === null ? null : stops[stop].section;
   const props: WeekProps = { state, week, record: state.weeks[number - 1], number, preview: !!preview, run, celebrate };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <TouchFx />
-      <div className="training max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <Lively>
+      <div className={`lively training max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10${stop === null ? '' : ' pb-80 sm:pb-72'}`}>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 sm:mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-dssg-blue rounded-full text-[10px] font-bold uppercase tracking-widest w-fit">
@@ -95,6 +126,9 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
                 See the {role === 'fellow' ? 'Associate' : 'Fellow'} view
               </Link>
             )}
+            <button type="button" onClick={() => goStop(0)} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-dssg-orange text-xs font-bold text-dssg-orange whitespace-nowrap">
+              <Compass size={16} aria-hidden="true" /> Take the tour
+            </button>
             {section !== 'home' && <SoundToggle />}
           </div>
           <nav aria-label="Training menu" className="flex gap-1 sm:gap-2 border-b border-slate-200">
@@ -105,6 +139,7 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
                   key={m.id}
                   to={trainingPath(m.id === 'workspace' ? 'home' : m.id, search)}
                   aria-current={view === m.id ? 'page' : undefined}
+                  data-tour-on={touring === m.id}
                   className={`px-3 sm:px-4 py-3 -mb-px border-b-2 text-xs font-bold uppercase tracking-widest flex items-center gap-2 transition-colors ${
                     view === m.id ? 'border-dssg-blue text-dssg-blue' : 'border-transparent text-slate-400 hover:text-slate-600'
                   }`}
@@ -135,6 +170,7 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
                             ref={s.id === section ? (el) => el?.parentElement?.closest('nav')?.scrollTo({ left: el.offsetLeft - 60 }) : undefined}
                             to={trainingPath(s.id, search)}
                             end
+                            data-tour-on={touring === s.id}
                             className={({ isActive }) =>
                               `flex items-center gap-2.5 rounded-xl px-3 py-2.5 min-h-11 text-sm whitespace-nowrap no-underline hover:no-underline ${
                                 isActive ? 'bg-slate-100 font-bold text-slate-900' : 'text-slate-600 hover:bg-slate-50'
@@ -170,6 +206,7 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
                 </nav>
               )}
               {section === 'home' && <Home state={state} userId={userId} celebrate={celebrate} />}
+              {section === 'homework' && <Homework />}
               {section === 'help' && <Help state={state} preview={!!preview} run={run} />}
               {closed && (
                 <>
@@ -203,7 +240,8 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
           </div>
         )}
       </div>
+      {stop !== null && <Tour stops={stops} at={stop} onGo={goStop} onEnd={endTour} />}
       {celebration}
-    </MotionConfig>
+    </Lively>
   );
 }
