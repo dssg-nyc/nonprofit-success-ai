@@ -202,6 +202,7 @@ out of the schema; the originals are in `reference/archived/`.
 | `0019_idempotency_claims.sql` | `idempotency_claims` + `claim_idempotency_key()` / `release_idempotency_key()` (`authenticated`): one request per key at a time, a claim lapses after 60 s. `scout_intakes.idempotency_key` (unique when set), `submit_scout_intake_keyed()` and `scout_intake_by_key()` (`service_role`-only, called by `api/_intakeWriter.ts`) |
 | `0020_agent_alert.sql` | `agent_alert_status()` (`service_role`-only): over the last 24 hours, which agents with at least five runs are over 10% errors or 30% fallbacks. Returns a status and names; read by `/api/keepalive` for the daily alert workflow (#137) |
 | `0021_training_consent.sql` | Training consent (#132): `claim_training_invite` now needs the current notice version and records it with the time on `training_enrollments`. Needs 0017 only. |
+| `0022_training_squad_times.sql` | Meeting time suggestions (#132): `training_squad_times(week, monday)` gives a Fellow counts for their own squad, never anyone's own free times. Read only. Needs 0017 only. |
 
 Twenty-two tables, RLS enabled and forced on every one; every id defaults to
 `gen_random_uuid()`. Every `organization_id` references `organizations`, and admin reads
