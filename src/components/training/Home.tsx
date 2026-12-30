@@ -133,8 +133,8 @@ export default function Home({ state, userId, celebrate }: { state: TrainingStat
   const news = useMemo(() => newsSince(state, seen), [state, seen]);
   const stops = useMemo(() => {
     const finished = new Set(state.weeks.filter((w) => weekSteps(state, w.week).every((s) => s.done)).map((w) => w.week));
-    return trainingStops(open, search, finished);
-  }, [state, open, search]);
+    return trainingStops(focusWeek(state), search, finished);
+  }, [state, search]);
   const focus = focusWeek(state);
   const checked = useMemo(() => new Set(state.weeks.flatMap((w) => w.done)), [state]);
   const fellow = state.role === 'fellow';
@@ -157,9 +157,9 @@ export default function Home({ state, userId, celebrate }: { state: TrainingStat
     <>
       <QuestHero
         orgName={null}
-        stageNumber={open}
+        stageNumber={focus}
         stageCount={stops.length}
-        currentTitle={stops[open - 1].title}
+        currentTitle={stops[focus - 1].title}
         theme={theme}
         onThemeChange={(next) => { setTheme(next); saveMapTheme(userId, next); }}
         kicker={fellow ? 'Fellow Line' : 'Society Line'}

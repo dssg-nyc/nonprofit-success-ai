@@ -8,11 +8,11 @@ import type { Run } from './useTraining';
 import { Note, PageHead, SMALL, Switch } from './ui';
 
 /** One workshop's team exercises. A tick is the learner's own note that they did it. */
-export function ExerciseCards({ state, workshop, run }: { state: TrainingState; workshop: Workshop; run: Run }) {
+export function ExerciseCards({ state, workshop, run, titled = true }: { state: TrainingState; workshop: Workshop; run: Run; titled?: boolean }) {
   const { go, busy, error } = useRun(run);
   return (
     <section aria-label={`Team exercises for workshop ${workshop.number}`} className="space-y-3">
-      <h2 className="m-0 flex items-center gap-2 text-base font-bold text-dssg-blue"><Users size={18} aria-hidden="true" /> Team exercises</h2>
+      {titled && <h2 className="m-0 flex items-center gap-2 text-base font-bold text-dssg-blue"><Users size={18} aria-hidden="true" /> Team exercises</h2>}
       <div className="grid md:grid-cols-2 gap-3">
         {workshopExercises(workshop).map((x) => {
           const open = x.lesson <= state.cohort.open_week;
@@ -24,6 +24,7 @@ export function ExerciseCards({ state, workshop, run }: { state: TrainingState; 
                 {x.steps.map((s) => <li key={s}>{s}</li>)}
               </ol>
               <p className="m-0"><a href={handbookLink(x.heading)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 min-h-11 text-xs font-bold underline">{x.from} <ExternalLink size={13} aria-hidden="true" /></a></p>
+              {x.ours && <Note>Added by us: {x.ours}</Note>}
               <button
                 type="button"
                 aria-pressed={done}
@@ -54,9 +55,9 @@ export default function Exercises({ state, run }: { state: TrainingState; run: R
   const when = state.role === 'fellow' ? `${workshop.sunday} in class, then with your squad ${workshop.squadWeek}.` : `With your squad, ${workshop.squadWeek}.`;
   return (
     <>
-      <PageHead label="Training" title="Team exercises">From the Fellowship Handbook. {when}</PageHead>
+      <PageHead label="Training" title="Team exercises">Built on the Fellowship Handbook. Each card says where it comes from. {when}</PageHead>
       <WorkshopSwitch value={number} onChange={setNumber} />
-      <ExerciseCards state={state} workshop={workshop} run={run} />
+      <ExerciseCards state={state} workshop={workshop} run={run} titled={false} />
     </>
   );
 }
