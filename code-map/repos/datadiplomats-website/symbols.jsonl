@@ -10,7 +10,7 @@
 {"file": "src/components/ApplicantDataCharts.jsx", "name": "p", "kind": "function", "exported": false, "signature": "p(a, n)", "doc": null, "start_line": 5, "end_line": 5}
 {"file": "src/components/ApplicantDataCharts.jsx", "name": "VolumeChart", "kind": "function", "exported": true, "signature": "VolumeChart()", "doc": null, "start_line": 7, "end_line": 27}
 {"file": "src/components/ApplicantDataCharts.jsx", "name": "ThemeChart", "kind": "function", "exported": true, "signature": "ThemeChart()", "doc": null, "start_line": 29, "end_line": 51}
-{"file": "src/components/ApplicantEditorial.jsx", "name": "ApplicantEditorial", "kind": "function", "exported": true, "signature": "ApplicantEditorial({ story })", "doc": null, "start_line": 26, "end_line": 80}
+{"file": "src/components/ApplicantEditorial.jsx", "name": "ApplicantEditorial", "kind": "function", "exported": true, "signature": "ApplicantEditorial({ story })", "doc": null, "start_line": 22, "end_line": 75}
 {"file": "src/components/ApplicantReel.jsx", "name": "deck", "kind": "function", "exported": false, "signature": "deck(key)", "doc": null, "start_line": 20, "end_line": 20}
 {"file": "src/components/ApplicantReel.jsx", "name": "fmt", "kind": "function", "exported": false, "signature": "fmt(n)", "doc": null, "start_line": 21, "end_line": 21}
 {"file": "src/components/ApplicantReel.jsx", "name": "pct", "kind": "function", "exported": false, "signature": "pct(n, d)", "doc": null, "start_line": 22, "end_line": 22}
@@ -46,8 +46,8 @@
 {"file": "src/components/Header.jsx", "name": "Header", "kind": "function", "exported": true, "signature": "Header()", "doc": null, "start_line": 47, "end_line": 245}
 {"file": "src/components/ImpactArticle.jsx", "name": "impactArticleSchema", "kind": "function", "exported": false, "signature": "impactArticleSchema(story)", "doc": null, "start_line": 14, "end_line": 42}
 {"file": "src/components/ImpactArticle.jsx", "name": "trackClick", "kind": "function", "exported": false, "signature": "trackClick(slug, destination)", "doc": null, "start_line": 57, "end_line": 62}
-{"file": "src/components/ImpactArticle.jsx", "name": "ArticleActions", "kind": "function", "exported": false, "signature": "ArticleActions({ slug })", "doc": null, "start_line": 64, "end_line": 80}
-{"file": "src/components/ImpactArticle.jsx", "name": "ImpactArticle", "kind": "function", "exported": true, "signature": "ImpactArticle()", "doc": null, "start_line": 83, "end_line": 144}
+{"file": "src/components/ImpactArticle.jsx", "name": "ArticleActions", "kind": "function", "exported": false, "signature": "ArticleActions({ slug, titleCase })", "doc": null, "start_line": 64, "end_line": 82}
+{"file": "src/components/ImpactArticle.jsx", "name": "ImpactArticle", "kind": "function", "exported": true, "signature": "ImpactArticle()", "doc": null, "start_line": 85, "end_line": 146}
 {"file": "src/components/ImpactStories.jsx", "name": "StoryCover", "kind": "function", "exported": false, "signature": "StoryCover({ story })", "doc": null, "start_line": 50, "end_line": 60}
 {"file": "src/components/ImpactStories.jsx", "name": "ImpactStories", "kind": "function", "exported": true, "signature": "ImpactStories()", "doc": null, "start_line": 65, "end_line": 172}
 {"file": "src/components/LogoCloud.jsx", "name": "LogoCloud", "kind": "function", "exported": true, "signature": "LogoCloud({ title, logos })", "doc": null, "start_line": 8, "end_line": 44}

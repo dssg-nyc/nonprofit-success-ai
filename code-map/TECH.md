@@ -2,7 +2,7 @@
 
 Which repositories use which technology, for the 12 repositories that have a code map. Generated from `inventory.json` in this directory; do not edit by hand. [INDEX.md](INDEX.md) lists every repository and what it is.
 
-A repository uses a technology when one of its files imports the package, or when a file that only that technology needs is present (a workflow file, a `vercel.json`). The count is the number of files that show it, so a large count means the technology is central and a count of one may be a single script. An import is not proof of use: a file can set a client up and never call it, and the repository's profile says so where it was noticed. The names and the packages behind them are set in `tools/code-map/rules/tech.yaml`. A package that file does not name is not here: search `edges.jsonl` across `repos/` for its `to_package`.
+A repository uses a technology when one of its files imports the package, or when a file that only that technology needs is present (a workflow file, a `vercel.json`). The count is the number of files that show it, so a large count means the technology is central and a count of one may be a single script. An import is not proof of use: a file can set a client up and never call it, and the repository's profile says so where it was noticed. The reverse also holds: a library loaded from a script address, or a service called over plain HTTP with no package, does not appear here, so for open data and maps also search the profiles. The names and the packages behind them are set in `tools/code-map/rules/tech.yaml`. A package that file does not name is not here: search `edges.jsonl` across `repos/` for its `to_package`.
 
 To see how a repository uses a technology, open its directory and search `edges.jsonl` for the package, or read its profile where [INDEX.md](INDEX.md) links one.
 
@@ -17,6 +17,7 @@ To see how a repository uses a technology, open its directory and search `edges.
 | Firecrawl | [grantpilot-ai](repos/grantpilot-ai/) (1 file) |
 | Tavily search | [FOIA-Fluent](repos/FOIA-Fluent/) (7 files) |
 | Vercel AI SDK | [nonprofit-success-ai](repos/nonprofit-success-ai/) (3 files) |
+| Voyage embeddings | [grantpilot-ai](repos/grantpilot-ai/) (1 file) |
 
 ### Data stores and auth
 
@@ -112,7 +113,7 @@ To see how a repository uses a technology, open its directory and search `edges.
 | [FOIA-Fluent](repos/FOIA-Fluent/) | active | Anthropic SDK, Tavily search, Supabase, Next.js, FastAPI, React, react-simple-maps, D3, Recharts, RSS feeds, Vercel, Pydantic |
 | [fss-superspeeder-policy-tracker](repos/fss-superspeeder-policy-tracker/) | active | Google Gen AI SDK, Vite, Express, React, Tailwind CSS |
 | [grant-fundraising-ai](repos/grant-fundraising-ai/) | active |  |
-| [grantpilot-ai](repos/grantpilot-ai/) | active | Anthropic SDK, Firecrawl, Supabase, Upstash Redis, Next.js, React, Tailwind CSS, TanStack Query, Zustand, RSS feeds, Stripe, Resend email, Inngest, Sentry, Vercel, GitHub Actions, Vitest, Playwright, Zod |
+| [grantpilot-ai](repos/grantpilot-ai/) | active | Anthropic SDK, Voyage embeddings, Firecrawl, Supabase, Upstash Redis, Next.js, React, Tailwind CSS, TanStack Query, Zustand, RSS feeds, Stripe, Resend email, Inngest, Sentry, Vercel, GitHub Actions, Vitest, Playwright, Zod |
 | [nonprofit-success-ai](repos/nonprofit-success-ai/) | active | Vercel AI SDK, Supabase, Vite, React, React Router, Tailwind CSS, Vercel, GitHub Actions, Vitest, Zod |
 | [DSSG-nyc-zaptracker](repos/DSSG-nyc-zaptracker/) | hackathon | Google Gen AI SDK, Vite, Express, React, Tailwind CSS, PDF reading, Vercel |
 | [KAVI-datathon](repos/KAVI-datathon/) | hackathon | Supabase, Matplotlib, pandas, NumPy, PDF reading, Vercel, GitHub Actions |

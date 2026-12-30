@@ -154,7 +154,11 @@ paths:
     match: ['(^|/)(agents?|prompts?|evals?|llm|guardrails|model|anthropic|openai|gemini|voyage|embeddings?)/']
   - id: path:data-pipeline
     label: data_prep
-    match: ['(^|/)(pipelines?|etl|ingest|scrapers?|analysis|notebooks?|supplement|data-prep|data_prep)/']
+    # `pipeline` under a web app's routes, pages or components is a product screen (a grant
+    # or sales pipeline), not data preparation, so it is not matched there.
+    match:
+      - '(^|/)(etl|ingest|scrapers?|analysis|notebooks?|supplement|data-prep|data_prep)/'
+      - '^(?!(src/)?(app|pages|components)/)(.*/)?pipelines?/'
   - id: path:server
     label: backend
     match:

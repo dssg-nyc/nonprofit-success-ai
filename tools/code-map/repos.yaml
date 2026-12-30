@@ -52,12 +52,15 @@ nonprofit-success-portal:
 
 lescc-hackathon:
   status: hackathon
+  partner: Lower East Side Cultural Center   # named in the repository's README
 
 KAVI-datathon:
   status: hackathon
+  partner: KAVI Brooklyn   # named in the repository's README
 
 stop-super-speeders-hackathon:
   status: hackathon
+  partner: Families for Safe Streets   # named in the repository's README
 
 DSSG-nyc-zaptracker:
   status: hackathon

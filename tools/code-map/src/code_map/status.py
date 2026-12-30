@@ -38,8 +38,11 @@ def resolve(
     has_commits: bool,
     has_code: bool,
     readme_only: bool,
+    source: str = "repos.yaml",
 ) -> Resolved:
-    """Work out one repository's status. Never guesses: a gap is reported as a problem."""
+    """Work out one repository's status. Never guesses: a gap is reported as a problem.
+
+    `source` is what set the status in `entry`: repos.yaml, or the repository's manifest."""
     entry = entry or {}
     problems = [f"{name}: unknown key '{key}' in repos.yaml" for key in sorted(set(entry) - YAML_KEYS)]
     status = entry.get("status")
@@ -56,7 +59,7 @@ def resolve(
 
     if status not in STATUSES:
         problems.append(f"{name}: status '{status}' is not one of {', '.join(STATUSES)}")
-        return Resolved(None, None, "repos.yaml", None, problems)
+        return Resolved(None, None, source, None, problems)
 
     reason = None
     if status == "inactive":
@@ -74,4 +77,4 @@ def resolve(
         problems.append(f"{name}: kind is only for active repositories")
         kind = None
 
-    return Resolved(status, kind, "repos.yaml", reason, problems)
+    return Resolved(status, kind, source, reason, problems)

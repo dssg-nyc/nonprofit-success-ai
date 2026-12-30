@@ -128,3 +128,14 @@ def test_check_flags_a_repository_that_is_mostly_unclassified(tmp_path, rules, c
     assert _check_repo(entry | {"work": {"infra": 1.0}}, tmp_path / "out") == [
         "demo: work shares do not match files.jsonl; run `make code-map`"
     ]
+
+
+def test_a_product_screen_called_pipeline_is_not_data_preparation(classifier):
+    files = [
+        {"path": path, "language": "typescript", "loc": 10}
+        for path in ("app/api/pipeline/route.ts", "src/app/dashboard/pipeline/page.tsx", "core/pipeline/clean.ts", "pipelines/load.ts")
+    ]
+    classify(files, [], classifier)
+    got = {f["path"]: f["rule"] for f in files}
+    assert got["core/pipeline/clean.ts"] == got["pipelines/load.ts"] == "path:data-pipeline"
+    assert "path:data-pipeline" not in (got["app/api/pipeline/route.ts"], got["src/app/dashboard/pipeline/page.tsx"])

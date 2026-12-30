@@ -137,7 +137,10 @@ def render_tech(inventory: dict[str, Any]) -> str:
         "that only that technology needs is present (a workflow file, a `vercel.json`). The count is "
         "the number of files that show it, so a large count means the technology is central and a "
         "count of one may be a single script. An import is not proof of use: a file can set a "
-        "client up and never call it, and the repository's profile says so where it was noticed. The names and the packages behind them are set in "
+        "client up and never call it, and the repository's profile says so where it was noticed. "
+        "The reverse also holds: a library loaded from a script address, or a service called over plain "
+        "HTTP with no package, does not appear here, so for open data and maps also search the "
+        "profiles. The names and the packages behind them are set in "
         "`tools/code-map/rules/tech.yaml`. A package that file does not name is not here: search "
         "`edges.jsonl` across `repos/` for its `to_package`.",
         "",

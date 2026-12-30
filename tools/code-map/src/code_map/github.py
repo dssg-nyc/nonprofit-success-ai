@@ -1,11 +1,13 @@
-"""The four GitHub REST calls the inventory needs. Nothing else is read from GitHub.
+"""The five GitHub REST calls the inventory needs. Nothing else is read from GitHub.
 
-Repository list, languages, the default branch's head commit and that commit's file listing.
-No commit authors, no issues, no pull requests, no file contents.
+Repository list, languages, the default branch's head commit, that commit's file listing,
+and the contents of one fixed path, the manifest (`.dssg/project.yaml`), when the listing
+shows it. No commit authors, no issues, no pull requests, no other file contents.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import urllib.error
 import urllib.parse
@@ -21,6 +23,7 @@ class Source(Protocol):
     def languages(self, name: str) -> dict[str, int]: ...
     def head(self, name: str, branch: str) -> str | None: ...
     def tree(self, name: str, sha: str) -> tuple[list[dict[str, Any]], bool]: ...
+    def manifest(self, name: str, sha: str) -> str | None: ...
 
 
 class GitHubError(RuntimeError):
@@ -88,3 +91,17 @@ class GitHub:
             if item["type"] == "blob"
         ]
         return files, bool(body.get("truncated"))
+
+    def manifest(self, name: str, sha: str) -> str | None:
+        """The text of the manifest at that commit, or None when it cannot be read as text."""
+        from code_map.manifest import MAX_BYTES, PATH
+
+        status, body = self._get(f"/repos/{self.org}/{name}/contents/{PATH}", ref=sha)
+        if status != 200 or not isinstance(body, dict) or body.get("encoding") != "base64":
+            return None
+        if (body.get("size") or 0) > MAX_BYTES:
+            return "x" * (MAX_BYTES + 1)  # too large: read() ignores it and says why
+        try:
+            return base64.b64decode(body.get("content") or "").decode("utf-8")
+        except (ValueError, UnicodeDecodeError):
+            return None

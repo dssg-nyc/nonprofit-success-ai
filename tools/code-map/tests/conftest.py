@@ -18,9 +18,18 @@ def rules() -> SkipRules:
 class FakeSource:
     """Stands in for GitHub. `trees` maps a repository to its file paths; absent = no commits."""
 
-    def __init__(self, trees: dict[str, list[str] | None], private: tuple[str, ...] = ()) -> None:
+    def __init__(
+        self,
+        trees: dict[str, list[str] | None],
+        private: tuple[str, ...] = (),
+        manifests: dict[str, str] | None = None,
+    ) -> None:
         self.trees = trees
         self.private = private
+        self.manifests = manifests or {}
+
+    def manifest(self, name: str, sha: str) -> str | None:
+        return self.manifests.get(name)
 
     def list_repos(self) -> list[dict[str, Any]]:
         return [

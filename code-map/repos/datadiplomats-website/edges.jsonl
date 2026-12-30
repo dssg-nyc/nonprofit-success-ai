@@ -205,7 +205,6 @@
 {"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/components/ApplicantPreviewArticle.css", "to_package": null}
 {"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/components/ApplicantReel.jsx", "to_package": null}
 {"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/components/ApplicantReelExtra.jsx", "to_package": null}
-{"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/data/applicantPool2026.json", "to_package": null}
 {"type": "import", "from_file": "src/components/ApplicantEditorial.jsx", "to_file": "src/data/impactRoutes.js", "to_package": null}
 {"type": "import", "from_file": "src/components/ApplicantReel.jsx", "to_file": null, "to_package": "prop-types"}
 {"type": "import", "from_file": "src/components/ApplicantReel.jsx", "to_file": null, "to_package": "react"}

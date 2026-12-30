@@ -8,7 +8,10 @@ start at [`code-map/INDEX.md`](../../code-map/INDEX.md). Issue #141.
 Phase 1 (the inventory), Phase 2 (files, symbols and edges per repository) and Phase 3 (the
 kind of work each file is) are built. Phase 4 (a written profile per repository) is built
 and in progress: the public active and hackathon repositories have a draft, the private ones
-wait on a decision (see [Profiles](#profiles)).
+wait on a decision (see [Profiles](#profiles)). Of Phases 5 to 7, the technology table, the
+manifest reader, the maintenance proposals, the weekly run and the reader for outside
+references are built; what waits on a decision is listed in section 9 of
+[`docs/code-map-design.md`](../../docs/code-map-design.md).
 
 ## Run it
 
@@ -17,6 +20,8 @@ make code-map         # rebuild code-map/ from GitHub: the inventory, then each 
 make code-map-check   # the tool's tests, then an offline check of code-map/ (what CI runs)
 make code-map-profiles  # link every profile.md from the inventory and INDEX.md, offline
 make code-map-tech    # rewrite TECH.md (which repository uses which technology), offline
+make code-map-maintain  # rewrite MAINTENANCE.md (what each repository lacks), offline
+make code-map-references  # check references.yaml and rewrite REFERENCES.md, offline
 ```
 
 `make code-map` needs `uv` and GitHub access that can see the organization's private
@@ -34,7 +39,8 @@ To rebuild one repository's map: `cd tools/code-map && uv run code-map index --o
 
 The inventory makes four GitHub API calls per repository: the repository list, the language
 byte counts, the default branch's head commit, and that commit's file listing (paths and
-sizes). It opens no file.
+sizes). It opens one file, and only when the listing shows it: the manifest
+`.dssg/project.yaml` (see [The manifest](#the-manifest)).
 
 The index step then fetches each active and hackathon repository at the recorded commit,
 with no history, into `~/.cache/code-map/checkouts/`, and parses the code there. A repository
@@ -167,11 +173,112 @@ that list differs from what the rules give, or when `TECH.md` differs from the i
 Three limits, also stated on the page:
 
 - An import is not proof of use. A file can set a client up and never call it.
+- A library loaded from a script address, or a service called over plain HTTP with no package, is not found. `KAVI-datathon`'s map library and the open-data calls in three repositories are missed this way; the profiles name them.
 - A package the rule file does not name is not in the table. `code-map tech` prints the
   packages two or more repositories import that no rule names; add one when a volunteer
   would look for it by name.
 - Python records the top-level module only, so the `google` module is left out: it does
   not say which Google library was used.
+
+## The manifest
+
+A repository can say what it is, so nobody has to add it to `repos.yaml`. The file is
+`.dssg/project.yaml`; [`template/.dssg/project.yaml`](template/.dssg/project.yaml) is a
+commented copy.
+
+```yaml
+schema: 1
+kind: hackathon        # or service, website, learning_material, template
+partner: Name of the partner organization
+event: Name of the hackathon, Month Year
+stack: [React, Supabase]   # what the team planned to use
+```
+
+- `kind: hackathon` gives the status `hackathon`; any other kind gives `active` with that
+  kind. The entry's `status_source` is `manifest`.
+- A line in `repos.yaml` wins, key by key, so a maintainer can correct a repository
+  without a pull request to it.
+- `stack` is shown in `INDEX.md` as "Stack as the team stated it" and kept as
+  `stack_stated`. It never replaces what the code shows in `TECH.md`.
+- The file is text from a repository, so it is data. It is ignored whole, and the run says
+  why, when it is over 4 KB, is not valid YAML, has a key not listed above, a kind not
+  listed above, a partner or event that is not one plain line of at most 80 characters, or
+  contains an email address or a key pattern. It names no people.
+
+[`template/`](template/) holds the contents of the organization's project template, kept
+here until an organization owner creates that repository;
+[`template/TEMPLATE.md`](template/TEMPLATE.md) says how.
+
+## Maintenance proposals
+
+`code-map/MAINTENANCE.md` lists what each mapped repository lacks, with the title and text
+an issue for it would carry. **Nothing is filed anywhere**: the page is the list a person
+approves from, and whether anything is ever filed in another repository is not decided
+(design doc, decision 10).
+
+| Id | Found when | Asked of |
+|---|---|---|
+| `readme` | no README at the top level | every mapped repository |
+| `description` | GitHub's description is empty | every mapped repository |
+| `license` | GitHub names no license and no license file is listed | every mapped repository |
+| `ci` | no file under `.github/workflows/` | active repositories |
+| `tests` | no file the classification labels `tests` | services |
+| `quiet` | no push in six months | services and websites |
+
+"Six months" counts back from the newest push anywhere in the organization, not from
+today, so the output stays the same until something is pushed. Each entry carries
+`maintenance`, the list of ids; `code-map check` fails when it or the page is stale. The
+checks are in [`src/code_map/maintain.py`](src/code_map/maintain.py). Failing CI and
+vulnerable dependencies are not checked: both need GitHub endpoints this tool does not call.
+
+The page ends with the upkeep of the map itself: statuses nobody confirmed, mapped
+repositories with no profile, hackathon repositories with no event or partner.
+
+## Outside references
+
+[`references.yaml`](references.yaml) is a hand-written list of open-source projects outside
+the organization that a team could learn from, at most ten. An entry must name at least one
+of our repositories with a one-sentence reason, and may use only the technology names of
+`rules/tech.yaml` and the kinds of work above. The tool never opens an outside project.
+
+The list is empty: which projects belong on it and who approves one is not decided. While
+it is empty there is no `code-map/REFERENCES.md` and `INDEX.md` does not link one. The file
+itself shows the shape of an entry.
+
+## The weekly run
+
+[`.github/workflows/code-map.yml`](../../.github/workflows/code-map.yml) runs on Mondays
+and by hand. It runs the tool's tests, refreshes `code-map/`, and when something changed
+opens one pull request from the branch `code-map/weekly`, replacing last week's if nobody
+merged it. A person merges it. It writes no profile and files nothing in another repository.
+
+- **It sees public repositories only.** Its token cannot read the private ones, so their
+  entries are carried over exactly as the last maintainer's run left them
+  (`code-map inventory --carry-over`), and the pull request names them. `make code-map` on
+  a maintainer's machine is what refreshes those. An entry that was public and is gone is
+  not carried over.
+- **The pull request's text is the to-do list** (`code-map report --base <old inventory>`):
+  whether the check passes, repositories that need a status, new and removed repositories,
+  changed status or partner, a repository that became inactive and is due a retrospective,
+  profiles to write or refresh, and maintenance proposals that are new or no longer apply.
+- **A failing check still opens the pull request** and fails the run. The usual cause is a
+  profile that cites a file its repository no longer has, and the fix is made on that branch.
+- **One setting, once, by a repository admin:** Settings > Actions > General > "Allow
+  GitHub Actions to create and approve pull requests". Without it the last step fails.
+- A pull request opened by the workflow's token does not start `ci.yml`. The workflow runs
+  the tool's tests and the check itself; to run the rest, close and reopen the pull request.
+
+To see what the run would do, on a copy:
+
+```sh
+cp -R code-map /tmp/cm && cp code-map/inventory.json /tmp/before.json
+cd tools/code-map
+uv run code-map inventory --out /tmp/cm --public-only --carry-over --carried-out /tmp/carried.txt
+uv run code-map index --out /tmp/cm --carried /tmp/carried.txt
+uv run code-map report --out /tmp/cm --base /tmp/before.json --carried /tmp/carried.txt --with-check
+```
+
+Without a token GitHub allows 60 requests an hour, which is about one such run.
 
 ## Answer files
 
@@ -182,7 +289,10 @@ upstream: read it again and correct the answer.
 
 ## Status and kind
 
-Set by hand in [`repos.yaml`](repos.yaml), changed by pull request.
+Set by hand in [`repos.yaml`](repos.yaml), changed by pull request, or by the repository's
+own [manifest](#the-manifest) when `repos.yaml` has no line for it. `partner` and `event` are
+set the same way. A hackathon repository's profile repeats its event on its second line, so
+after setting an event, add ` Event: <the same text>.` there or the check fails.
 
 - `active`: someone runs it or is still building it. Needs a `kind`: `service`, `website`,
   `learning_material` or `template`.
@@ -195,5 +305,6 @@ A repository that has code and no status fails the run: the tool does not guess.
 
 ## Adding a repository
 
-Create it in the organization, run `make code-map`, and if it has code add its status to
-`repos.yaml` when the run asks for it.
+Create it in the organization, from the template once that exists, and its manifest places
+it on the next run. Without a manifest, run `make code-map` (or wait for the weekly pull
+request, which lists it under "Needs a status") and add its status to `repos.yaml`.

@@ -43,10 +43,10 @@
 {"path": "app/api/opportunities/[id]/route.ts", "language": "typescript", "loc": 18, "role": null, "work": "backend", "rule": "path:server", "also": []}
 {"path": "app/api/opportunities/route.ts", "language": "typescript", "loc": 64, "role": null, "work": "backend", "rule": "path:server", "also": []}
 {"path": "app/api/opportunities/submit/route.ts", "language": "typescript", "loc": 50, "role": null, "work": "backend", "rule": "path:server", "also": []}
-{"path": "app/api/pipeline/[id]/draft/route.ts", "language": "typescript", "loc": 134, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
-{"path": "app/api/pipeline/[id]/grant-draft/route.ts", "language": "typescript", "loc": 81, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
-{"path": "app/api/pipeline/[id]/route.ts", "language": "typescript", "loc": 59, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
-{"path": "app/api/pipeline/route.ts", "language": "typescript", "loc": 96, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "app/api/pipeline/[id]/draft/route.ts", "language": "typescript", "loc": 134, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "app/api/pipeline/[id]/grant-draft/route.ts", "language": "typescript", "loc": 81, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "app/api/pipeline/[id]/route.ts", "language": "typescript", "loc": 59, "role": null, "work": "backend", "rule": "path:server", "also": []}
+{"path": "app/api/pipeline/route.ts", "language": "typescript", "loc": 96, "role": null, "work": "backend", "rule": "path:server", "also": []}
 {"path": "app/api/profile/ai-extract/route.ts", "language": "typescript", "loc": 64, "role": null, "work": "ai", "rule": "import:@anthropic-ai/sdk", "also": []}
 {"path": "app/api/profile/from-website/route.ts", "language": "typescript", "loc": 183, "role": null, "work": "backend", "rule": "path:server", "also": []}
 {"path": "app/api/profile/route.ts", "language": "typescript", "loc": 204, "role": null, "work": "backend", "rule": "path:server", "also": []}
@@ -65,7 +65,7 @@
 {"path": "app/dashboard/matches/page.tsx", "language": "typescript", "loc": 548, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
 {"path": "app/dashboard/opportunities/page.tsx", "language": "typescript", "loc": 4, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
 {"path": "app/dashboard/page.tsx", "language": "typescript", "loc": 14, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
-{"path": "app/dashboard/pipeline/page.tsx", "language": "typescript", "loc": 4, "role": null, "work": "data_prep", "rule": "path:data-pipeline", "also": []}
+{"path": "app/dashboard/pipeline/page.tsx", "language": "typescript", "loc": 4, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
 {"path": "app/dashboard/profile/edit/page.tsx", "language": "typescript", "loc": 27, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
 {"path": "app/dashboard/profile/page.tsx", "language": "typescript", "loc": 152, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
 {"path": "app/dashboard/scout/page.tsx", "language": "typescript", "loc": 161, "role": null, "work": "frontend", "rule": "import:lucide-react", "also": []}
@@ -171,7 +171,7 @@
 {"path": "lib/anthropic/scout/run-scout.ts", "language": "typescript", "loc": 205, "role": null, "work": "ai", "rule": "import:@anthropic-ai/sdk", "also": []}
 {"path": "lib/anthropic/scout/system-prompt.ts", "language": "typescript", "loc": 102, "role": null, "work": "ai", "rule": "path:agents", "also": []}
 {"path": "lib/anthropic/scout/tools.ts", "language": "typescript", "loc": 103, "role": null, "work": "ai", "rule": "import:@anthropic-ai/sdk", "also": []}
-{"path": "lib/billing/plans.ts", "language": "typescript", "loc": 12, "role": null, "work": "data_prep", "rule": "used-by:data_prep", "also": []}
+{"path": "lib/billing/plans.ts", "language": "typescript", "loc": 12, "role": null, "work": "backend", "rule": "used-by:backend", "also": []}
 {"path": "lib/data-sources/grants-gov.ts", "language": "typescript", "loc": 64, "role": null, "work": "infra", "rule": "used-by:infra", "also": []}
 {"path": "lib/data-sources/rss-monitor.ts", "language": "typescript", "loc": 118, "role": null, "work": "data_prep", "rule": "import:rss-parser", "also": []}
 {"path": "lib/data-sources/sam-gov.ts", "language": "typescript", "loc": 71, "role": null, "work": "ai", "rule": "used-by:ai", "also": []}

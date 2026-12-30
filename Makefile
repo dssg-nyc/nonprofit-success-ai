@@ -214,7 +214,7 @@ metrics:  ## Q5 metrics from the local stack: agent_run_metrics, newest day firs
 # The code map of the dssg-nyc repositories (tools/code-map/README.md, #141). Python + uv,
 # apart from the node toolchain above and not part of `gate`; CI runs code-map-check.
 # .PHONY because a directory named code-map exists; without it make calls the target up to date.
-.PHONY: code-map code-map-check code-map-profiles code-map-tech
+.PHONY: code-map code-map-check code-map-profiles code-map-tech code-map-maintain code-map-references
 code-map:  ## Rebuild code-map/ from GitHub: the inventory, then files, symbols and edges per repository (needs gh signed in, or GITHUB_TOKEN)
 	cd tools/code-map && uv run --locked code-map inventory && uv run --locked code-map index
 
@@ -223,6 +223,12 @@ code-map-profiles:  ## Link every code-map/repos/<name>/profile.md from the inve
 
 code-map-tech:  ## Rewrite code-map/TECH.md (which repository uses which technology) from the committed map, offline (run after editing rules/tech.yaml)
 	cd tools/code-map && uv run --locked code-map tech
+
+code-map-maintain:  ## Rewrite code-map/MAINTENANCE.md (what each mapped repository lacks: README, license, CI, tests) from the committed map, offline
+	cd tools/code-map && uv run --locked code-map maintain
+
+code-map-references:  ## Check tools/code-map/references.yaml and rewrite code-map/REFERENCES.md (outside projects worth reading; no page while the list is empty), offline
+	cd tools/code-map && uv run --locked code-map references
 
 code-map-check:  ## Test the code-map tool and check the committed code-map/ output, offline (what CI runs)
 	cd tools/code-map && uv run --locked pytest -q && uv run --locked code-map check

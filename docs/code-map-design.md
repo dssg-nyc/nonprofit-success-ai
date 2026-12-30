@@ -542,7 +542,7 @@ The issue's rules stand as written. This section says how they are enforced.
 | Data files are listed by path and format only | `rules/skip.yaml` names data extensions and directories (`.csv`, `.parquet`, `.xlsx`, `.sqlite`, dumps, `data/`, `seeds/`, `fixtures/`). A matching file is never opened; its record has no line count and no symbols |
 | Notebook outputs are never read | The notebook reader takes the source of code cells and discards the rest before parsing |
 | Environment files and keys are skipped, not read | Secret patterns (`.env*`, `*.pem`, `*credentials*`, `*.key`) are in the same skip list and are checked before a file is opened. Skipped secret files are not listed at all |
-| No commit authors, no issue or pull request text | The indexer calls only the repository-list, languages, head-commit (for its id only) and file-listing endpoints, and from Phase 2 reads a checkout made without history (depth 1) |
+| No commit authors, no issue or pull request text | The indexer calls only the repository-list, languages, head-commit (for its id only) and file-listing endpoints, plus the contents endpoint for the one fixed path `.dssg/project.yaml` when the listing shows it (Phase 6), and from Phase 2 reads a checkout made without history (depth 1) |
 | Nothing about the people a service serves | Follows from the rules above: only code structure is read. Table and column names are recorded, rows never are |
 | Private repositories publish structure only | The same skip list and leak test apply to every repository. Nothing from a private repository is published beyond what this table allows for a public one |
 
@@ -574,20 +574,24 @@ When a portal page is built (decision 8, its own issue), these constraints apply
 
 ## 9. Phases 5 to 7
 
-Written 2026-12-30, after Phase 4. Each phase is split into what a maintainer can build
-without anyone else and what waits on a decision, because the second list is longer than the
-first. Nothing here changes the format of `files.jsonl`, `symbols.jsonl` or `edges.jsonl`.
+Written 2026-12-30, after Phase 4, and updated the same day when everything that needs
+nobody's decision was built. Each phase is split into what a maintainer can build without
+anyone else and what waits on a decision. Nothing here changes the format of `files.jsonl`,
+`symbols.jsonl` or `edges.jsonl`.
 
 | Phase | Part | State | Waits on |
 |---|---|---|---|
 | 5 | Technology table | Built | Nobody |
-| 5 | Event and partner of each repository | Not started | Someone who knows; @jyr-ai confirms |
-| 5 | Outside references | Planned | @jyr-ai: which projects, who approves |
-| 6 | Manifest and the reader for it | Planned | Nobody |
-| 6 | The template repository itself | Planned | An organization owner creates it |
-| 7 | Weekly run that opens a pull request | Planned | Nobody for public repositories; decision 3 for private ones |
-| 7 | Maintenance proposals | Planned, first version only lists them | @jyr-ai: which checks, who approves |
-| 7 | Retrospective for an inactive repository | Planned, first version only flags it | @jyr-ai |
+| 5 | Event and partner of each repository | Three partners set from the repositories' READMEs; no event set | Someone who knows the events; @jyr-ai confirms |
+| 5 | Outside references | Reader, check and page built; the list is empty | @jyr-ai: which projects, who approves |
+| 6 | Manifest and the reader for it | Built | Nobody |
+| 6 | The template repository itself | Contents written in `tools/code-map/template/`; the repository does not exist | An organization owner creates it and chooses a license |
+| 7 | Weekly run that opens a pull request | Built, not yet run on GitHub (a scheduled workflow runs only from the default branch) | A repository admin allows Actions to open pull requests; decision 3 for private repositories |
+| 7 | Maintenance proposals | Built as a list, `code-map/MAINTENANCE.md`; nothing is filed | @jyr-ai: which checks, who approves, whether anything is ever filed |
+| 7 | Retrospective for an inactive repository | Flagged in the weekly pull request; none written by the tool | @jyr-ai |
+
+How each built part works, command by command, is in `tools/code-map/README.md`. Where the
+build differs from the plan below, a line marked **As built** says so.
 
 ### Phase 5: the table
 
@@ -623,9 +627,10 @@ rewrites it, and every run of `inventory`, `index` and `profiles` does the same.
   SDK or an API client. It is left out, and a Python repository that calls Gemini through
   it is found by its profile, not by the table.
 
-**Events and partners.** `repos.yaml` has fields for both. One partner is set and no events,
-so question 7 of section 1 cannot be answered for most repositories. This is a few lines of
-hand-set data, not code. When a hackathon repository gains an event, its profile's second
+**Events and partners.** `repos.yaml` has fields for both. **As built:** four partners are
+set, three of them on 2026-12-30 from what each hackathon repository's own README says, and
+no events, because no repository states its event's name and date. Question 7 of section 1
+is answered for partners and not for events. This is a few lines of hand-set data, not code. When a hackathon repository gains an event, its profile's second
 line must gain it too, or the check fails; that is intended, so the two cannot disagree.
 
 **Outside references.** A short list of open-source civic-tech projects a team could learn
@@ -640,6 +645,9 @@ from, starting from the profiles librarian already holds.
 - No outside repository is checked out or indexed, and no model reads one in a run. An
   entry is written by a person, or drafted in a session and reviewed like a profile.
 - At most ten entries to start. A list nobody curates is worse than none.
+- **As built:** the reader, the check and `make code-map-references` exist, and the list
+  is empty. While it is empty there is no `REFERENCES.md` and no link to one. An entry
+  that names none of our repositories is refused.
 - **Open, for @jyr-ai:** which projects, and who approves an addition.
 
 **Done when:** the eight questions in section 1 are answered from `INDEX.md`, `TECH.md` and
@@ -667,6 +675,10 @@ so the map does not have to be told about it by hand.
 - A `hackathon` kind sets the status to hackathon. A line in `repos.yaml` still wins over
   the manifest, so an organization owner can correct a repository without a pull request
   to it (decision 4). The entry's `status_source` says which one set it.
+- **As built:** `tools/code-map/src/code_map/manifest.py`. Free text that is too long is
+  not cut: the whole file is ignored, with the reason printed, so a team sees one clear
+  rule. A file over 4 KB or with an unknown key is ignored the same way. No repository in
+  the organization carries a manifest yet, so the reader is proven by tests only.
 
 **The template repository** is a convenience for teams and is not needed by the map or by
 the prompts.
@@ -681,8 +693,13 @@ the prompts.
 - This is not librarian's or galactus's project template. Those are for long-lived
   repositories and need a tool installed. A 48-hour repository needs "Use this template"
   and nothing else.
-- **Open, for an organization owner:** creating the repository and marking it a template.
-  Its contents are reviewed there, not here.
+- **As built:** the contents are in `tools/code-map/template/` and are reviewed here, so
+  they exist before the repository does. Two differences from the list above: the Build
+  prompts are not copied (its `CLAUDE.md` points to the portal's prompt library, the one
+  copy), and there is no license file, because which license the organization's projects
+  carry is not decided.
+- **Open, for an organization owner:** creating the repository, copying the contents in,
+  choosing the license and marking it a template.
 
 **Done when:** a repository created from the template appears in the next run with the
 right status, kind and event and no edit to `repos.yaml`.
@@ -699,6 +716,12 @@ merges it. No webhook, no server function.
   ones is an optimisation to add only if the run gets slow.
 - A pull request opened with the workflow's own token does not start this repository's CI.
   The workflow therefore runs the tool's tests and the check itself before it opens one.
+- **As built:** the pull request is opened even when the check fails, and the run then
+  fails, because the usual fix (a profile citing a file that is gone) is made on that
+  branch. The pull request's text is written by `code-map report`. The workflow needs the
+  repository setting "Allow GitHub Actions to create and approve pull requests". It was
+  rehearsed on a maintainer's machine with no token (ten public repositories mapped, eight
+  private entries carried over, check passing) and has not run on GitHub.
 
 **Access.** Without the GitHub App of decision 3 the run sees only public repositories.
 Today a run that cannot see a repository named in `repos.yaml` writes nothing, which is
@@ -723,6 +746,11 @@ request. It files nothing in any other repository.
 
 - From data the map already has: no README, no license, no workflow file, no test files,
   a deployed service with no push in six months.
+- **As built:** also "no description", and the list is a committed page,
+  `code-map/MAINTENANCE.md`, as well as a section of the pull request, so it can be read
+  between runs. Hackathon repositories are asked only for a README, a description and a
+  license: they are frozen, and those three are what a borrower needs. First run,
+  2026-12-30: 21 proposals across 9 of 12 mapped repositories, 8 of them a missing license.
 - Not in the first version: failing CI on the default branch and dependencies with known
   vulnerabilities. Both need endpoints the indexer does not call, and the second needs
   wider access than read-only contents.
@@ -742,11 +770,20 @@ in none; and a repository created during that time shows up as "needs a status".
 
 ### What closes the issue
 
-The issue can close when the three parts marked "Nobody" above are merged, the events and
-partners are filled in, and the eight questions have been asked of the finished map. Each
-part that waits on @jyr-ai becomes an issue of its own if it is still open then: the
-private profiles (decision 6), the GitHub App (decision 3), the outside references, the
-template repository, and maintenance proposals.
+The parts that needed nobody are built, and the eight questions were asked on 2026-12-30:
+three answered, five partly. What is left is not code:
+
+- the events of the four hackathon repositories, and confirmation of the partners;
+- the four statuses nobody has confirmed (decision 4);
+- profiles for the private repositories (decision 6);
+- the GitHub App, so the weekly run sees private repositories (decision 3);
+- the template repository and its license, by an organization owner;
+- the list of outside references, and what happens to maintenance proposals (decision 10);
+- where volunteers see the map (decision 8);
+- two weekly runs in a row that end in a mergeable pull request or in none.
+
+Whether the issue closes with these open, or stays open until they are answered, is for
+the maintainers of the issue to say.
 
 ## 10. The roadmap entry
 
@@ -804,8 +841,8 @@ Proposed change, made only if this doc is approved:
 4. Phase 3: rules, shares, maintainer check.
 5. Stop. Reviewers read the output of Phases 1 to 3.
 6. Phase 4: profiles in session, hackathon repositories first, each reviewed.
-7. Phase 5: the technology table (built), then events and partners in `repos.yaml`, then
-   the eight questions of section 1 asked of the finished map.
-8. Phase 7's weekly run for public repositories, with private entries carried over.
-9. Phase 6's manifest and its reader.
+7. Phase 5: the technology table (built), then events and partners in `repos.yaml`
+   (partners set, events open), then the eight questions of section 1 asked of the map (done).
+8. Phase 7's weekly run for public repositories, with private entries carried over (built).
+9. Phase 6's manifest and its reader (built).
 10. The parts of section 9 that wait on @jyr-ai, each as its answer arrives.

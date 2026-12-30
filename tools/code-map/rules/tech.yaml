@@ -27,7 +27,10 @@ technologies:
   - {name: Google Gen AI SDK, group: Model SDKs and AI services, packages: ["@google/genai", "@google/generative-ai"]}
   - {name: OpenAI SDK, group: Model SDKs and AI services, packages: [openai]}
   - {name: LangChain, group: Model SDKs and AI services, packages: ["langchain*", "@langchain/*"]}
-  - {name: Voyage embeddings, group: Model SDKs and AI services, packages: [voyageai]}
+  - name: Voyage embeddings
+    group: Model SDKs and AI services
+    packages: [voyageai]
+    paths: ['(^|/)voyage/']   # called over HTTP with no package in grantpilot-ai
   - {name: Tavily search, group: Model SDKs and AI services, packages: [tavily, "@tavily/*"]}
   - {name: Firecrawl, group: Model SDKs and AI services, packages: ["@mendable/firecrawl-js", firecrawl]}
 

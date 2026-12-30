@@ -12,7 +12,9 @@ from code_map.classify import SET_ASIDE, UNCLASSIFIED, UNCLASSIFIED_LIMIT, WORK,
 from code_map.index import FILE_NAMES, code_line_shares, dumps_jsonl, loads_jsonl
 from code_map.inventory import dumps
 from code_map.leak import scan_dir
+from code_map.maintain import MAINTENANCE_FILE, as_of, proposals, render_maintenance
 from code_map.profile import PROFILE, check_profile
+from code_map.references import REFERENCES_FILE, load as load_references, render_references
 from code_map.render import render
 from code_map.status import KINDS, STATUSES
 from code_map.tech import TECH_FILE, TechRules, render_tech
@@ -37,7 +39,9 @@ def indexed(repo: dict[str, Any]) -> bool:
     return repo.get("status") in ("active", "hackathon") and not repo.get("pushed_from")
 
 
-def _check_repo(repo: dict[str, Any], directory: Path, tech: TechRules | None = None) -> list[str]:
+def _check_repo(
+    repo: dict[str, Any], directory: Path, tech: TechRules | None = None, today: str | None = None, maintenance: bool = False
+) -> list[str]:
     name = repo["name"]
     records: dict[str, list[dict[str, Any]]] = {}
     for file_name in FILE_NAMES:
@@ -81,6 +85,8 @@ def _check_repo(repo: dict[str, Any], directory: Path, tech: TechRules | None = 
         )
     if tech is not None and repo.get("technologies") != tech.used(files, records["edges.jsonl"]):
         problems.append(f"{name}: technologies do not match edges.jsonl and tech.yaml; run `make code-map-tech`")
+    if maintenance and repo.get("maintenance") != proposals(repo, files, today):
+        problems.append(f"{name}: maintenance proposals do not match the code map; run `make code-map-maintain`")
     profile = directory / PROFILE
     if profile.exists():
         problems.extend(check_profile(repo, profile.read_text(encoding="utf-8"), files))
@@ -122,8 +128,16 @@ def _check_golden(out_dir: Path, golden_dir: Path) -> list[str]:
     return problems
 
 
-def check(out_dir: Path, golden_dir: Path | None = None, tech_rules: Path | None = None) -> list[str]:
-    """`tech_rules` is rules/tech.yaml; without it the technologies and TECH.md are not checked."""
+def check(
+    out_dir: Path,
+    golden_dir: Path | None = None,
+    tech_rules: Path | None = None,
+    maintenance: bool = False,
+    references: Path | None = None,
+) -> list[str]:
+    """`tech_rules` is rules/tech.yaml; without it the technologies and TECH.md are not checked.
+    `maintenance` also checks each entry's proposals and MAINTENANCE.md. `references` is
+    references.yaml; it needs `tech_rules`, whose names an entry may use."""
     tech = TechRules.load(tech_rules) if tech_rules is not None else None
     problems: list[str] = []
     inventory_path = out_dir / "inventory.json"
@@ -163,7 +177,7 @@ def check(out_dir: Path, golden_dir: Path | None = None, tech_rules: Path | None
     repos_dir = out_dir / "repos"
     wanted = {repo["name"]: repo for repo in inventory.get("repos", []) if indexed(repo)}
     for name, repo in wanted.items():
-        problems.extend(_check_repo(repo, repos_dir / name, tech))
+        problems.extend(_check_repo(repo, repos_dir / name, tech, as_of(inventory), maintenance))
     for extra in sorted(p.name for p in repos_dir.iterdir() if p.is_dir()) if repos_dir.exists() else []:
         if extra not in wanted:
             problems.append(f"{extra}: has a directory under repos/ but is not an active or hackathon repository")
@@ -172,6 +186,8 @@ def check(out_dir: Path, golden_dir: Path | None = None, tech_rules: Path | None
             problems.append(f"{repo['name']}: carries code-line shares but has no code map")
         if repo.get("name") not in wanted and "technologies" in repo:
             problems.append(f"{repo['name']}: carries technologies but has no code map")
+        if repo.get("name") not in wanted and "maintenance" in repo:
+            problems.append(f"{repo['name']}: carries maintenance proposals but has no code map")
         if repo.get("name") not in wanted and "profile" in repo:
             problems.append(f"{repo['name']}: carries a profile but has no code map")
     if golden_dir is not None:
@@ -191,6 +207,26 @@ def check(out_dir: Path, golden_dir: Path | None = None, tech_rules: Path | None
             problems.append(f"{TECH_FILE} does not exist; run `make code-map-tech`")
         elif tech_path.read_text(encoding="utf-8") != render_tech(inventory):
             problems.append(f"{TECH_FILE} does not match inventory.json; run `make code-map-tech`")
+
+    if maintenance:
+        page = out_dir / MAINTENANCE_FILE
+        if not page.exists():
+            problems.append(f"{MAINTENANCE_FILE} does not exist; run `make code-map-maintain`")
+        elif page.read_text(encoding="utf-8") != render_maintenance(inventory):
+            problems.append(f"{MAINTENANCE_FILE} does not match inventory.json; run `make code-map-maintain`")
+
+    if references is not None and tech is not None:
+        entries, wrong = load_references(
+            references, {repo.get("name", "") for repo in inventory.get("repos", [])}, {t.name for t in tech.technologies}
+        )
+        problems.extend(wrong)
+        page = out_dir / REFERENCES_FILE
+        if inventory.get("references", []) != entries or ("references" in inventory and not entries):
+            problems.append("inventory.json: references do not match references.yaml; run `make code-map-references`")
+        elif not entries and page.exists():
+            problems.append(f"{REFERENCES_FILE} exists but references.yaml has no entries; run `make code-map-references`")
+        elif entries and (not page.exists() or page.read_text(encoding="utf-8") != render_references(inventory)):
+            problems.append(f"{REFERENCES_FILE} does not match inventory.json; run `make code-map-references`")
 
     for finding in scan_dir(out_dir):
         problems.append(f"leak test: {finding.what} in {finding.file}, line {finding.line}")

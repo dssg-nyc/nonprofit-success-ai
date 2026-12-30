@@ -81,13 +81,39 @@
       "event": null
     },
     {
+      "name": "data-journalism",
+      "url": "https://github.com/dssg-nyc/data-journalism",
+      "visibility": "private",
+      "description": "principles, design, and app",
+      "homepage": null,
+      "default_branch": "main",
+      "indexed_commit": "e458bb34b3366a8d0f974d8cacbfbd50032cea92",
+      "pushed_at": "2026-12-30",
+      "archived": false,
+      "is_template": false,
+      "license": "AGPL-3.0",
+      "has_code": false,
+      "code_files": 0,
+      "data_files": 0,
+      "languages_github": {},
+      "status": "inactive",
+      "kind": null,
+      "status_source": "rule",
+      "status_confirmed": true,
+      "pushed_from": null,
+      "inactive_reason": "README only",
+      "replaced_by": null,
+      "partner": null,
+      "event": null
+    },
+    {
       "name": "datadiplomats-website",
       "url": "https://github.com/dssg-nyc/datadiplomats-website",
       "visibility": "public",
       "description": "website for datadiplomats.org",
       "homepage": "https://www.datadiplomats.org/",
       "default_branch": "main",
-      "indexed_commit": "79b233e30633c1b0b6699033f9860b326ec64537",
+      "indexed_commit": "6af18f317566f14962d818e2d63f9209b2ecb82e",
       "pushed_at": "2026-12-30",
       "archived": false,
       "is_template": false,
@@ -145,7 +171,8 @@
           "group": "Hosting and CI",
           "files": 1
         }
-      ]
+      ],
+      "maintenance": []
     },
     {
       "name": "DSSG-nyc-zaptracker",
@@ -228,6 +255,9 @@
           "group": "Hosting and CI",
           "files": 1
         }
+      ],
+      "maintenance": [
+        "license"
       ]
     },
     {
@@ -305,6 +335,9 @@
           "group": "Hosting and CI",
           "files": 1
         }
+      ],
+      "maintenance": [
+        "description"
       ]
     },
     {
@@ -366,6 +399,12 @@
           "group": "Data preparation",
           "files": 1
         }
+      ],
+      "maintenance": [
+        "license",
+        "ci",
+        "tests",
+        "quiet"
       ]
     },
     {
@@ -499,6 +538,11 @@
           "group": "Testing and validation",
           "files": 11
         }
+      ],
+      "maintenance": [
+        "license",
+        "ci",
+        "tests"
       ]
     },
     {
@@ -567,6 +611,12 @@
           "group": "Interface",
           "files": 1
         }
+      ],
+      "maintenance": [
+        "readme",
+        "license",
+        "ci",
+        "tests"
       ]
     },
     {
@@ -629,7 +679,13 @@
         "ai": 0.819,
         "infra": 0.181
       },
-      "technologies": []
+      "technologies": [],
+      "maintenance": [
+        "description",
+        "license",
+        "ci",
+        "tests"
+      ]
     },
     {
       "name": "grantpilot-ai",
@@ -668,11 +724,11 @@
         "javascript": 0.003
       },
       "work": {
-        "frontend": 0.487,
-        "backend": 0.258,
+        "frontend": 0.488,
+        "backend": 0.279,
         "ai": 0.147,
         "infra": 0.069,
-        "data_prep": 0.034,
+        "data_prep": 0.013,
         "unclassified": 0.004
       },
       "profile": "repos/grantpilot-ai/profile.md",
@@ -681,6 +737,11 @@
           "name": "Anthropic SDK",
           "group": "Model SDKs and AI services",
           "files": 15
+        },
+        {
+          "name": "Voyage embeddings",
+          "group": "Model SDKs and AI services",
+          "files": 1
         },
         {
           "name": "Firecrawl",
@@ -772,6 +833,9 @@
           "group": "Testing and validation",
           "files": 1
         }
+      ],
+      "maintenance": [
+        "license"
       ]
     },
     {
@@ -803,7 +867,7 @@
       "pushed_from": null,
       "inactive_reason": null,
       "replaced_by": null,
-      "partner": null,
+      "partner": "KAVI Brooklyn",
       "event": null,
       "languages_code_lines": {
         "python": 0.602,
@@ -857,7 +921,8 @@
           "group": "Hosting and CI",
           "files": 1
         }
-      ]
+      ],
+      "maintenance": []
     },
     {
       "name": "leadership-onboarding",
@@ -913,7 +978,7 @@
       "pushed_from": null,
       "inactive_reason": null,
       "replaced_by": null,
-      "partner": null,
+      "partner": "Lower East Side Cultural Center",
       "event": null,
       "languages_code_lines": {
         "typescript": 0.463,
@@ -999,6 +1064,10 @@
           "group": "Testing and validation",
           "files": 1
         }
+      ],
+      "maintenance": [
+        "description",
+        "license"
       ]
     },
     {
@@ -1098,6 +1167,9 @@
           "group": "Testing and validation",
           "files": 41
         }
+      ],
+      "maintenance": [
+        "license"
       ]
     },
     {
@@ -1181,7 +1253,7 @@
       "pushed_from": null,
       "inactive_reason": null,
       "replaced_by": null,
-      "partner": null,
+      "partner": "Families for Safe Streets",
       "event": null,
       "languages_code_lines": {
         "notebook": 0.993,
@@ -1203,7 +1275,8 @@
           "group": "Data preparation",
           "files": 1
         }
-      ]
+      ],
+      "maintenance": []
     },
     {
       "name": "task-tracker",

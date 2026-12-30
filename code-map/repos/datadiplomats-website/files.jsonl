@@ -88,9 +88,9 @@
 {"path": "src/components/ApplicantAffiliationPack.jsx", "language": "javascript", "loc": 46, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
 {"path": "src/components/ApplicantAffiliationSankey.jsx", "language": "javascript", "loc": 50, "role": null, "work": "frontend", "rule": "import:react", "also": []}
 {"path": "src/components/ApplicantDataCharts.jsx", "language": "javascript", "loc": 48, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
-{"path": "src/components/ApplicantEditorial.jsx", "language": "javascript", "loc": 94, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/ApplicantEditorial.jsx", "language": "javascript", "loc": 92, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
 {"path": "src/components/ApplicantPoolStory.css", "language": "css", "loc": 114, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
-{"path": "src/components/ApplicantPreviewArticle.css", "language": "css", "loc": 143, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
+{"path": "src/components/ApplicantPreviewArticle.css", "language": "css", "loc": 144, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
 {"path": "src/components/ApplicantReel.css", "language": "css", "loc": 142, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
 {"path": "src/components/ApplicantReel.jsx", "language": "javascript", "loc": 177, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
 {"path": "src/components/ApplicantReelExtra.jsx", "language": "javascript", "loc": 64, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
@@ -109,7 +109,7 @@
 {"path": "src/components/GiveThankYou.jsx", "language": "javascript", "loc": 39, "role": null, "work": "frontend", "rule": "import:react", "also": []}
 {"path": "src/components/Header.css", "language": "css", "loc": 375, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
 {"path": "src/components/Header.jsx", "language": "javascript", "loc": 221, "role": null, "work": "frontend", "rule": "import:react", "also": []}
-{"path": "src/components/ImpactArticle.jsx", "language": "javascript", "loc": 137, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
+{"path": "src/components/ImpactArticle.jsx", "language": "javascript", "loc": 139, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
 {"path": "src/components/ImpactStories.css", "language": "css", "loc": 200, "role": null, "work": "frontend", "rule": "path:ui", "also": []}
 {"path": "src/components/ImpactStories.jsx", "language": "javascript", "loc": 164, "role": null, "work": "frontend", "rule": "import:prop-types", "also": []}
 {"path": "src/components/LogoCloud.css", "language": "css", "loc": 87, "role": null, "work": "frontend", "rule": "path:ui", "also": []}

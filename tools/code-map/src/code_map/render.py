@@ -47,6 +47,8 @@ def _what(repo: dict[str, Any]) -> str:
         parts.append(f"Built for {_cell(repo['partner'])}.")
     if repo.get("event"):
         parts.append(f"Event: {_cell(repo['event'])}.")
+    if repo.get("stack_stated"):
+        parts.append(f"Stack as the team stated it: {_cell(', '.join(repo['stack_stated']))}.")
     if repo.get("pushed_from"):
         parts.append(f"Receives its code from `{repo['pushed_from']}`; see that entry.")
     if "languages_code_lines" in repo:
@@ -124,7 +126,13 @@ def render(inventory: dict[str, Any]) -> str:
         "Which repositories use Supabase, Streamlit, a map library or a model SDK is in "
         "[TECH.md](TECH.md), one row per technology. For a package it does not name, search "
         "`edges.jsonl` across `repos/` for its `to_package`. To see how a route or function is "
-        "built, find it in `symbols.jsonl` and follow its `call` edges.",
+        "built, find it in `symbols.jsonl` and follow its `call` edges. What each repository "
+        "lacks (a README, a license, a CI check, a test) is in [MAINTENANCE.md](MAINTENANCE.md)."
+        + (
+            " Projects outside the organization that are worth reading are in [REFERENCES.md](REFERENCES.md)."
+            if inventory.get("references")
+            else ""
+        ),
         "",
     ]
 
