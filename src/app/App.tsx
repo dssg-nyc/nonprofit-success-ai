@@ -318,7 +318,7 @@ function Portal() {
             path="/business/:id"
             element={
               user ? (
-                <BusinessPortal />
+                <BusinessPortal isAdmin={isAdmin} />
               ) : (
                 <Navigate to="/login" />
               )

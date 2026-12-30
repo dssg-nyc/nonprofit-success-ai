@@ -7,10 +7,15 @@ import { ArchitectAssessment } from '../../types';
 import { DIMENSION_LABELS, LEVEL_NAMES } from '../../agents/architect/scoring';
 import { approvalBadge } from '../../agents/architect/draft';
 import type { ApprovalBadge } from '../../agents/architect/draft';
+import { businessIdForAssessment } from '../../lib/graduation';
+import { ApprovalControl } from '../approvals/ApprovalControl';
+import { APPROVAL_COLUMNS } from '../approvals/decision';
+import type { ApprovalRow } from '../approvals/decision';
+import { MaturityRadar } from './MaturityRadar';
 import { motion } from 'motion/react';
 import {
   DraftingCompass, ChevronLeft, AlertTriangle, ShieldAlert, Flag,
-  CalendarRange, FileText, FileSignature, Presentation, Pencil, CheckCircle2,
+  CalendarRange, FileText, FileSignature, Presentation, Pencil, CheckCircle2, Activity,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -30,8 +35,10 @@ export default function ArchitectPlan() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>('plan');
   const [error, setError] = useState<string | null>(null);
-  // null until loaded.
+  // null until loaded. The badge carries the draft's source and submit time; the approval
+  // row is what the control decides, and it replaces the badge's status once resolved.
   const [badge, setBadge] = useState<ApprovalBadge | null>(null);
+  const [approval, setApproval] = useState<ApprovalRow | null>(null);
 
   useEffect(() => {
     if (!intakeId) return;
@@ -61,7 +68,7 @@ export default function ArchitectPlan() {
     const loadApproval = async () => {
       const { data: approval, error: approvalErr } = await supabase
         .from('approvals')
-        .select('id, status, created_at')
+        .select(APPROVAL_COLUMNS)
         .eq('entity_type', 'charter')
         .eq('entity_id', intakeId)
         .order('created_at', { ascending: false })
@@ -82,6 +89,7 @@ export default function ArchitectPlan() {
           .maybeSingle();
         source = (event?.detail as { source?: unknown } | null)?.source ?? null;
       }
+      setApproval(approval);
       setBadge(approvalBadge(approval, source));
     };
     void loadApproval();
@@ -118,12 +126,20 @@ export default function ArchitectPlan() {
         >
           <ChevronLeft size={14} /> Admin Review
         </button>
-        <Link
-          to={`/architect/assess/${a.id}`}
-          className="flex items-center gap-2 text-slate-400 hover:text-dssg-blue transition-all font-bold text-[10px] uppercase tracking-[0.2em]"
-        >
-          <Pencil size={12} /> Re-conduct Assessment
-        </Link>
+        <div className="flex items-center gap-6">
+          <Link
+            to={`/business/${businessIdForAssessment(a.id)}`}
+            className="flex items-center gap-2 text-slate-400 hover:text-dssg-blue transition-all font-bold text-[10px] uppercase tracking-[0.2em]"
+          >
+            <Activity size={12} /> Engagement
+          </Link>
+          <Link
+            to={`/architect/assess/${a.id}`}
+            className="flex items-center gap-2 text-slate-400 hover:text-dssg-blue transition-all font-bold text-[10px] uppercase tracking-[0.2em]"
+          >
+            <Pencil size={12} /> Re-conduct Assessment
+          </Link>
+        </div>
       </div>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
@@ -147,6 +163,20 @@ export default function ArchitectPlan() {
           {badge && <ApprovalStatus badge={badge} />}
         </div>
 
+        {/* Staff decision on the drafted charter and plan (L3). */}
+        {badge && (
+          <div className="bento-card p-6 mb-10">
+            <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-3">Staff decision</h2>
+            {approval ? (
+              <ApprovalControl approval={approval} subject="charter" onResolved={setApproval} />
+            ) : (
+              <p className="text-xs text-slate-500">
+                This plan has no approval on record, so there is nothing to decide. Re-conduct the assessment to submit it for approval.
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Warning banners */}
         <div className="space-y-3 mb-10">
           {a.crossCheckFlag && (
@@ -161,6 +191,12 @@ export default function ArchitectPlan() {
           {!a.remediationOnly && a.flaggedDimensions.length === 1 && (
             <Banner icon={Flag} tone="amber" title="Required workstream flagged" body={`${a.flaggedDimensions[0] === 'data_infrastructure' ? 'Data Integration & Hygiene' : 'Reporting Automation'} is a required, named workstream in this plan — never folded into generic "areas to improve."`} />
           )}
+        </div>
+
+        {/* Maturity radar: the same five scores as the scorecard below. */}
+        <div className="bento-card p-6 mb-6">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">Maturity profile</h2>
+          <MaturityRadar dimensions={DIMENSION_LABELS.map(dim => ({ label: dim.label, score: scores[dim.key as keyof typeof scores] }))} />
         </div>
 
         {/* Maturity scorecard */}
@@ -286,6 +322,11 @@ export default function ArchitectPlan() {
                 ))}
               </ul>
             </CharterSection>
+            <CharterSection title="Signatures">
+              <p className="text-sm text-slate-500 leading-relaxed bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4">
+                Not built. Signing the charter is part of contract consent, which this portal does not have yet. Nothing on this page records a signature; staff approval above is a review decision, not a signature.
+              </p>
+            </CharterSection>
           </div>
         )}
 
@@ -347,13 +388,7 @@ function PlaceholderDoc({ name }: { name: string }) {
   );
 }
 
-const BADGE_TONE: Record<ApprovalBadge['tone'], string> = {
-  pending: 'bg-amber-50 text-amber-700 border-amber-200',
-  approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  rejected: 'bg-rose-50 text-rose-700 border-rose-200',
-  none: 'bg-slate-50 text-slate-600 border-slate-200',
-};
-
+/** Where the draft came from and when. Its review state is the "Staff decision" card's to show. */
 function ApprovalStatus({ badge }: { badge: ApprovalBadge }) {
   const details = [
     badge.sourceLabel,
@@ -361,9 +396,6 @@ function ApprovalStatus({ badge }: { badge: ApprovalBadge }) {
   ].filter(Boolean);
   return (
     <div className="flex flex-wrap items-center gap-2 mt-3">
-      <span className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-[0.1em] border ${BADGE_TONE[badge.tone]}`}>
-        {badge.label}
-      </span>
       {details.length > 0 && <span className="text-xs text-slate-400">{details.join(' · ')}</span>}
     </div>
   );

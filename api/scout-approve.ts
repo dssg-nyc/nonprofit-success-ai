@@ -6,7 +6,7 @@ import { parseJsonBody } from "./_http.js";
 import { handler } from "./_request.js";
 
 /**
- * POST /api/scout-approve — the Scout-approve command (crm/lifecycle.md §4 row 1): the
+ * POST /api/scout-approve — the Scout-approve command (db/lifecycle.md §4 row 1): the
  * "System" transition that opens the pipeline. One call to `approve_scout_intake()`
  * (0008_scout_approve, reopen and `needs_info` in 0010): it reviews a pending or parked
  * intake (or takes one the review queue already approved/edited; a declined one only

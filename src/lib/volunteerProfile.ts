@@ -10,7 +10,7 @@ export const WEB_TO_LEAD = {
   action: 'https://webto.salesforce.com/servlet/servlet.WebToLead?encoding=UTF-8&orgId=00Di8000003g51Z',
   orgId: '00Di8000003g51Z',
   recaptchaKeyName: 'nyc_dssg_org',
-  recaptchaSiteKey: '6LczA1EuAAAAAINNGkXjRRXxL9OwR-I6gS0nRnRF',
+  recaptchaSiteKey: '6LczA1EuAAAAAINNGkXjRRXxL9OwR-I6gS0nRnRF', // gitleaks:allow (a reCAPTCHA site key is public; the browser widget is given it)
   customFieldIds: {
     expertise: '00NiE000000dy4L',
     experience: '00NiE000000dy5x',

@@ -23,10 +23,13 @@ select is(my_volunteer_mission() ->> 'effort', 'test data cleanup', 'the effort 
 select isnt(start_volunteer_mission() ->> 'started_at', null, 'accepting starts the clock');
 select is(my_volunteer_mission() ->> 'certificate_id', null, 'no certificate while the clock runs');
 
--- Move the start back past 48 hours, as the table owner.
+-- Move the start back past 48 hours, as the table owner. Alice's joining moves back with
+-- it: now() is fixed inside this transaction, so she would otherwise read as having joined
+-- after the 48 hours ended, and get no certificate.
 select tests.logout();
 reset role;
 update volunteer_missions set started_at = now() - interval '49 hours';
+update volunteer_team_members set joined_at = now() - interval '50 hours';
 
 select tests.login_as(:alice_id);
 select isnt(my_volunteer_mission() ->> 'certificate_id', null, 'a certificate once 48 hours are over');

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { BookOpen, Check, Copy } from 'lucide-react';
 import type { ClientJourneyStepId } from '../../lib/clientJourney';
-import { promptsForStep } from './stagePrompts';
+import { promptsForStep } from './stagePromptMap';
 
 /** "Learn while you wait" (#90): two free prompts that fit this stage, ready to copy. */
 export default function StagePrompts({ stepId }: { stepId: ClientJourneyStepId }) {

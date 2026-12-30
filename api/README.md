@@ -1,9 +1,9 @@
 # `api/` — Vercel Functions
 
-The server side of the portal: ten routes under `/api`, deployed as Vercel
+The server side of the portal: eleven routes under `/api`, deployed as Vercel
 serverless functions by filesystem convention (this is a Vite SPA, not Next.js).
 Each `.ts` file without a leading underscore is a route; `_env.ts`, `_http.ts`,
-`_auth.ts`, `_request.ts`, `_budget.ts`, `_propublica.ts`, `_scoutRegistry.ts` and `_salesforce.ts` are shared helpers. Tests live in
+`_auth.ts`, `_request.ts`, `_budget.ts`, `_engagement.ts`, `_propublica.ts`, `_scoutRegistry.ts`, `_salesforce.ts` and `_website.ts` are shared helpers. Tests live in
 `__tests__/`: `*.test.ts` are unit tests (`npm test`), `*.int.test.ts` run against the
 local Supabase stack (`make api-test`) — see Testing.
 

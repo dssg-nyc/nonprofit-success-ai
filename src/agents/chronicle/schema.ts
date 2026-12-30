@@ -19,10 +19,9 @@ export const chronicleModelSchema = chronicleDraftSchema
     engagementId: true,
     readiness: true,
     hitlTier: true,
-    // Not asked for: nothing in `ChronicleInput` records an achievement (roadmap D46), so
-    // every outcome a model listed was invented or a criterion restated. `model.ts` sets
-    // `outcomes: []`, as the template does, until achieved outcomes are read from
-    // `engagement_events`.
+    // Not asked for: a model's outcomes were invented or a criterion restated (R17).
+    // `model.ts` sets them in code from `ChronicleInput.achievedOutcomes` (roadmap D46),
+    // as the template does; `[]` when the record states none.
     outcomes: true,
   })
   .extend({
@@ -38,6 +37,9 @@ export const chronicleModelSchema = chronicleDraftSchema
  * provisional marker in the first two sentences (3 more failures were thin stories that
  * never said so). Recorded activity, when the caller supplies `eventSummaries`, is listed
  * inside the partner-data block for the model to quote, not embellish.
+ * 0.08 (D46): `achievedOutcomes`, when the record has them, are listed in the partner-data
+ * block and are the only thing the narrative may call achieved; the `outcomes` list itself
+ * is still stamped in code. With none, the ready branch says nothing is achieved, as before.
  * 0.06 stops asking for outcomes at all: the input holds no achievement (D46), so the
  * list was either empty or invented, and `model.ts` now sets it to `[]` in code (run 2,
  * 2026-10-08: the judge's `grounded` still failed the ready branch on restated criteria).
@@ -56,9 +58,11 @@ export function buildChroniclePrompt(input: {
   successCriteria?: string[];
   eventCount: number;
   eventSummaries?: string[];
+  achievedOutcomes?: string[];
   readiness: "thin" | "ready";
 }): string {
   const summaries = input.eventSummaries?.filter((s) => s.trim().length > 0) ?? [];
+  const achieved = input.achievedOutcomes?.filter((s) => s.trim().length > 0) ?? [];
   return [
     'You are Chronicle, writing a short impact story about a completed volunteer data-science engagement with a nonprofit.',
     'A human reviews this before anything is published.',
@@ -76,8 +80,10 @@ export function buildChroniclePrompt(input: {
         ].join('\n')
       : [
           'The record is complete enough to describe what happened. Claim only what the objectives,',
-          'success criteria and activity support. The record states no achieved outcome, so do not',
-          'present a success criterion, or anything else, as achieved.',
+          'success criteria and activity support. A success criterion is a definition of success,',
+          'never an achievement. Describe something as achieved only if it is listed under',
+          '"Achieved outcomes"; when that field is absent the record states none, so present',
+          'nothing as achieved.',
         ].join('\n'),
     '',
     PARTNER_DATA_NOTICE,
@@ -88,6 +94,7 @@ export function buildChroniclePrompt(input: {
       field('Success criteria', input.successCriteria?.length ? input.successCriteria.join('; ') : '(none recorded)'),
       `Recorded activity: ${input.eventCount} events`,
       ...(summaries.length > 0 ? [field('Recorded activity, in order', summaries.join('; '))] : []),
+      ...(achieved.length > 0 ? [field('Achieved outcomes', achieved.join('; '))] : []),
     ]),
     '',
     ...(summaries.length > 0

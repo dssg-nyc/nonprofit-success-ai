@@ -289,7 +289,7 @@ is the verdict; where a source conflicts with a row below, this row wins.
 | Model gateway | — | `/platform/` shared runtime | LiteLLM, "when the second agent ships" | **In-repo** `src/model/`. No second consumer exists; LiteLLM is a deployment concern we do not have. |
 | Agent telemetry table | — | `agent_runs` | `ai_invocations` | **`agent_runs`** — the PRD's vocabulary, since that is what a collaborator will read. |
 | Repo topology | — | `/platform/*` at root, shared package | Three repos incl. `platform-api` | **Single repo.** `platform-api` is backlog; this repo owns its platform layer. |
-| Tenancy | — | Organization-scoped | — | **Open, recommendation = organization.** [crm/data-model.md](crm/data-model.md) §1. |
+| Tenancy | — | Organization-scoped | — | **Open, recommendation = organization.** [db/data-model.md](db/data-model.md) §1. |
 | Framework | Vercel AI SDK | — | Per-surface (LangGraph, PydanticAI, ADK) | **Vercel AI SDK** for this repo. |
 
 ### The roster: five agents
@@ -319,7 +319,7 @@ is the verdict; where a source conflicts with a row below, this row wins.
   treats drafting as L3. Resolve when the send path is designed — nothing sends today, so
   nothing is blocked. See `envoy.md` Open questions.
 - **Envoy must not become a second system of record.** Communications history lives in the
-  canonical `communications` table (`crm/data-model.md` §3), never inside the agent that
+  canonical `communications` table (`db/data-model.md` §3), never inside the agent that
   drafts.
 
 ---
@@ -330,7 +330,7 @@ These are decided-to-be-undecided. Each is tracked; none blocks the platform wor
 
 - **`engagements.stage` writer (U5) — resolved 2026-08-21.** A single server-side domain
   command, `POST /api/engagement-transition`, is the only writer, for every stage and every
-  actor — no agent owns lifecycle writes. See [crm/lifecycle.md](crm/lifecycle.md) §2, which
+  actor — no agent owns lifecycle writes. See [db/lifecycle.md](db/lifecycle.md) §2, which
   also records that `stage` is not a cursor: `unique (business_id, stage)` makes it one row
   *per* stage, so a transition inserts rather than updates. Pulse still only reads
   `stage` and `daysInStage`; that boundary is unchanged.
@@ -343,7 +343,7 @@ These are decided-to-be-undecided. Each is tracked; none blocks the platform wor
   `membership`) — the enum at `0001_core.sql`, matching `src/types.ts:15`,
   `firestore.rules:62`, and the portal's `STAGES` array. Earlier docs describing five predate
   the schema and are superseded. Rationale and per-stage exit conditions:
-  [crm/lifecycle.md](crm/lifecycle.md) §1. Team confirmation of stage *names* is still welcome,
+  [db/lifecycle.md](db/lifecycle.md) §1. Team confirmation of stage *names* is still welcome,
   but the engineering question is closed — downstream work may depend on six.
 - **Scout extraction depth (U4) — resolved.** The two-type model (`decisions` /
   `action_items`) is the baseline, per [platform/agents/scout.md](platform/agents/scout.md) §2. The
@@ -425,7 +425,7 @@ system should have done?
 | 3 | `approvals` + `audit_events` + one approval queue | L3/L4 derive correctly but have nowhere to land outside Scout's own queue. |
 | 4 | `tasks` + `milestones` as rows | Architect emits milestones as prose. Until they are rows, Pulse has nothing to measure. |
 | 5 | Wire Pulse, Envoy, Chronicle into the UI | All three are built and unreachable (§2). Closest thing to free value in the repo. |
-| 6 | `documents` with provenance | Cheap now, expensive to retrofit. [crm/data-model.md](crm/data-model.md) §5. |
+| 6 | `documents` with provenance | Cheap now, expensive to retrofit. [db/data-model.md](db/data-model.md) §5. |
 | 7 | Turn on eval thresholds | The harness runs and gates nothing — `evals/targets.yaml` is entirely commented out. |
 
 **Items 1 and 2 ship together** — the gateway writes to `agent_runs`, so building them
@@ -449,7 +449,7 @@ about, not before.
 
 ### Docs still to be written
 
-[crm/lifecycle.md](crm/lifecycle.md) landed 2026-08-21 and is no longer on this list —
+[db/lifecycle.md](db/lifecycle.md) landed 2026-08-21 and is no longer on this list —
 it closed U5 and U7.
 
 | Doc | Lane | Satisfies |
@@ -500,7 +500,7 @@ Every existing rule in this repo is an instance of that one:
 - Architect's maturity band is a deterministic rubric; the model enriches the narrative
   around it and never moves the band.
 - The lifecycle transition derives `fromStage` server-side rather than accepting it from
-  the caller (`crm/lifecycle.md` §2).
+  the caller (`db/lifecycle.md` §2).
 
 Stated as one invariant, so the next component inherits it instead of re-deriving it:
 
@@ -516,7 +516,7 @@ none of them owns these, which is why they went unstated until a design review a
 Every row below is either **specified** or **explicitly deferred** — silence is not an
 answer, because silence reads as "handled".
 
-`crm/lifecycle.md` §2 and §7 state these for the transition command specifically. This
+`db/lifecycle.md` §2 and §7 state these for the transition command specifically. This
 section generalizes them to every consequential command.
 
 ### What counts as a consequential command
@@ -537,7 +537,7 @@ produces two approvals, two transitions, and possibly two emails.
 The key is client-generated per user action, not per request, so a retry after a timeout
 carries the same key as the attempt that may already have succeeded.
 
-`crm/lifecycle.md` §2 states the concrete instance; `crm/data-model.md` §6 states it as a
+`db/lifecycle.md` §2 states the concrete instance; `db/data-model.md` §6 states it as a
 standing requirement for workflow writes and external side effects.
 
 ### 2. Concurrency — deliberately deferred

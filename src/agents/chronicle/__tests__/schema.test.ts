@@ -47,6 +47,15 @@ describe("chronicleInputSchema", () => {
     expect(chronicleInputSchema.parse(FACTS)).not.toHaveProperty("eventSummaries");
   });
 
+  it("accepts up to ten achieved outcomes of 1-300 characters, and rejects more (D46)", () => {
+    const ten = Array.from({ length: 10 }, (_, i) => `outcome ${i}`);
+    expect(chronicleInputSchema.safeParse({ ...FACTS, achievedOutcomes: ten }).success).toBe(true);
+    expect(chronicleInputSchema.safeParse({ ...FACTS, achievedOutcomes: [...ten, "one more"] }).success).toBe(false);
+    expect(chronicleInputSchema.safeParse({ ...FACTS, achievedOutcomes: [""] }).success).toBe(false);
+    expect(chronicleInputSchema.safeParse({ ...FACTS, achievedOutcomes: ["x".repeat(301)] }).success).toBe(false);
+    expect(chronicleInputSchema.parse(FACTS)).not.toHaveProperty("achievedOutcomes");
+  });
+
   it("rejects a negative or fractional event count", () => {
     expect(chronicleInputSchema.safeParse({ ...FACTS, eventCount: -1 }).success).toBe(false);
     expect(chronicleInputSchema.safeParse({ ...FACTS, eventCount: 1.5 }).success).toBe(false);

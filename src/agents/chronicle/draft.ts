@@ -9,6 +9,25 @@ export const THIN_EVENT_THRESHOLD = 3;
 const lowerFirst = (s: string): string =>
   `${s.charAt(0).toLowerCase()}${s.slice(1)}`;
 
+/**
+ * The draft's `outcomes`: only what the record states was achieved (`achievedOutcomes`,
+ * D46), trimmed and de-duplicated. A success criterion or objective is a definition, not
+ * a result, so a line that merely restates one is dropped even if it reached the input.
+ */
+export function achievedOutcomesOf(input: ChronicleInput): string[] {
+  const norm = (s: string): string => s.trim().replace(/\s+/g, " ").toLowerCase();
+  const definitions = new Set([...(input.successCriteria ?? []), ...(input.objectives ?? [])].map(norm));
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of input.achievedOutcomes ?? []) {
+    const key = norm(raw);
+    if (key === "" || definitions.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    out.push(raw.trim());
+  }
+  return out;
+}
+
 export function assessChronicleReadiness(
   input: ChronicleInput,
 ): ChronicleReadiness {
@@ -39,8 +58,8 @@ export function generateChronicleDraft(input: ChronicleInput): ChronicleDraft {
     : null;
 
   // Criteria are what success would have looked like, not what was achieved: they are
-  // stated as the definition, and `outcomes` stays empty (nothing in `ChronicleInput`
-  // records an achievement — roadmap D46).
+  // stated as the definition, and never promoted to an outcome. `outcomes` holds only
+  // `achievedOutcomes` (roadmap D46) and is empty when the record has none.
   const criteriaLine = input.successCriteria?.length
     ? `Success was defined as: ${input.successCriteria.join("; ")}.`
     : null;
@@ -83,9 +102,9 @@ export function generateChronicleDraft(input: ChronicleInput): ChronicleDraft {
         : summaries.length > 0
           ? `${opening}\n\n${activityParagraph}`
           : `${opening} ${activityParagraph}`,
-    // No achievement is recorded in the input, so none is claimed. A success criterion is
-    // a definition, not a result.
-    outcomes: [],
+    // Only a recorded achievement is claimed; none recorded, none claimed. A success
+    // criterion is a definition, not a result.
+    outcomes: achievedOutcomesOf(input),
     // No evidence to name causes from: the deterministic draft proposes none.
     successFactors: [],
     failureFactors: [],

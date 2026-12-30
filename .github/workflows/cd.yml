@@ -24,9 +24,8 @@ jobs:
     needs: ci
     # Dependabot-triggered runs get no repo secrets, so VERCEL_TOKEN would be empty.
     # Dependency bumps don't need a preview; CI alone gates them.
-    # Paused until the hosted Supabase project and the shared Vercel project exist (#27):
-    # the secrets point at a personal Vercel project with no Supabase env, so every
-    # deploy fails /api/health. Re-enable with `gh variable set DEPLOY_ENABLED --body true`.
+    # DEPLOY_ENABLED is the kill switch: `gh variable set DEPLOY_ENABLED --body false`
+    # stops deploys without touching this file (true since 2026-10-25, #27).
     if: vars.DEPLOY_ENABLED == 'true' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     env:
@@ -38,14 +37,14 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # `npm ci` installs the Vercel CLI at the version pinned in package.json
+      # (devDependency); every call below is `npx vercel`, never a global `latest` (#27).
       - run: npm ci
-      - name: Install Vercel CLI
-        run: npm install --global vercel@latest
       - name: Deploy
         id: deploy
         # The CLI prints the deployment URL alone on stdout (progress goes to stderr).
         run: |
-          url=$(vercel deploy ${{ github.ref == 'refs/heads/main' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }} --yes)
+          url=$(npx vercel deploy ${{ github.ref == 'refs/heads/main' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }} --yes)
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed: $url"
       # The deploy is not done until the functions answer. /api/health probes Supabase
@@ -67,7 +66,7 @@ jobs:
         run: |
           body=$(mktemp)
           for attempt in 1 2 3 4 5 6; do
-            status=$(vercel curl /api/health --deployment "$URL" --yes \
+            status=$(npx vercel curl /api/health --deployment "$URL" --yes \
               ${BYPASS:+--protection-bypass "$BYPASS"} \
               -- -sS -o "$body" -w '%{http_code}' || echo 000)
             echo "attempt $attempt: HTTP $status $(head -c 300 "$body")"

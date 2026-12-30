@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { ApiError, approveScoutIntake, getNonprofit, postJson, searchNonprofits, withFallback } from '../api';
+import {
+  ApiError, approveScoutIntake, getNonprofit, postJson, requestChronicleDraft, requestEnvoyDraft,
+  searchNonprofits, transitionEngagement, withFallback,
+} from '../api';
 
 // `fetch` is stubbed per test: these check the client's contract (what counts as a
 // result, what counts as "fall back"), not the server.
@@ -192,5 +195,77 @@ describe('searchNonprofits / getNonprofit', () => {
     await expect(getNonprofit('000000001')).rejects.toMatchObject({ code: 'not_found', status: 404 });
     stubFetch(async () => Response.json({ results: [summary], total: 1 }));
     await expect(searchNonprofits({ q: 'x' })).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe('transitionEngagement', () => {
+  const ID = '3f2b8c1e-5d4a-4c6b-9e7f-1a2b3c4d5e6f';
+  const body = { businessId: ID, toStage: 'scoping' as const, idempotencyKey: 'staff-key-0001' };
+
+  it('POSTs the command with the bearer token and returns the validated reply', async () => {
+    const reply = {
+      engagementId: ID, fromStage: 'data_ethics_committee', toStage: 'scoping',
+      transitionedAt: '2026-12-23T10:00:00+00:00', eventId: ID, approvalId: ID, replayed: false,
+    };
+    const fetchFn = stubFetch(async () => Response.json(reply, { status: 201 }));
+    await expect(
+      transitionEngagement(body, { headers: { Authorization: 'Bearer t.o.k' } }),
+    ).resolves.toEqual(reply);
+    const [url, init] = fetchFn.mock.calls[0];
+    expect(url).toBe('/api/engagement-transition');
+    expect(init.body).toBe(JSON.stringify(body));
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer t.o.k');
+  });
+
+  it("carries a refused guard's name in `condition`, exactly as sent", async () => {
+    stubFetch(async () => Response.json({ error: 'guard_unmet', condition: 'ethics_approved' }, { status: 422 }));
+    await expect(transitionEngagement(body)).rejects.toMatchObject({
+      code: 'guard_unmet', status: 422, condition: 'ethics_approved',
+    });
+  });
+
+  it('has a null condition when the handler sent none, or a non-string one', async () => {
+    stubFetch(async () => Response.json({ error: 'stage_skipped' }, { status: 422 }));
+    await expect(transitionEngagement(body)).rejects.toMatchObject({ code: 'stage_skipped', condition: null });
+    stubFetch(async () => Response.json({ error: 'guard_unmet', condition: { a: 1 } }, { status: 422 }));
+    await expect(transitionEngagement(body)).rejects.toMatchObject({ code: 'guard_unmet', condition: null });
+  });
+});
+
+describe('requestEnvoyDraft / requestChronicleDraft', () => {
+  const ID = '3f2b8c1e-5d4a-4c6b-9e7f-1a2b3c4d5e6f';
+
+  it('returns a validated Envoy draft with its approval and draft ids', async () => {
+    const reply = {
+      engagementId: ID, occasion: 'check_in', subject: 'Checking in', body: 'Hello', hitlTier: 'L3',
+      source: 'fallback', approvalId: ID, draftId: ID, runId: null,
+    };
+    const fetchFn = stubFetch(async () => Response.json(reply));
+    await expect(
+      requestEnvoyDraft({ engagementId: ID, occasion: 'check_in', idempotencyKey: 'staff-key-0001' }),
+    ).resolves.toEqual(reply);
+    expect(fetchFn.mock.calls[0][0]).toBe('/api/envoy-draft');
+  });
+
+  it('accepts a not_ready Chronicle reply, whose ids are all null', async () => {
+    const reply = {
+      engagementId: ID, readiness: 'not_ready', headline: '', narrative: '', outcomes: [],
+      successFactors: [], failureFactors: [], hitlTier: 'L3',
+      source: 'fallback', approvalId: null, draftId: null, lessonId: null, runId: null,
+    };
+    const fetchFn = stubFetch(async () => Response.json(reply));
+    await expect(requestChronicleDraft({ engagementId: ID, idempotencyKey: 'staff-key-0001' })).resolves.toEqual(reply);
+    expect(fetchFn.mock.calls[0][0]).toBe('/api/chronicle-draft');
+  });
+
+  it("surfaces Chronicle's membership gate and rejects a wrong-shaped 200", async () => {
+    stubFetch(async () => Response.json({ error: 'membership_stage_required' }, { status: 422 }));
+    await expect(requestChronicleDraft({ engagementId: ID, idempotencyKey: 'staff-key-0001' })).rejects.toMatchObject({
+      code: 'membership_stage_required', status: 422,
+    });
+    stubFetch(async () => Response.json({ subject: 'x' }));
+    await expect(
+      requestEnvoyDraft({ engagementId: ID, occasion: 'kickoff', idempotencyKey: 'staff-key-0001' }),
+    ).rejects.toMatchObject({ code: 'invalid_response' });
   });
 });
