@@ -11,6 +11,7 @@ import ReadinessQuests from '../client/ReadinessQuests';
 import type { CelebrationEvent } from '../client/useCelebration';
 import { useRun } from './useRun';
 import type { Run } from './useTraining';
+import TrainingNotice from './TrainingNotice';
 import { FIELD, Locked, Note, PageHead, Panel, PRIMARY } from './ui';
 
 export interface WeekProps {
@@ -422,6 +423,10 @@ export function Help({ state, preview, run }: { state: TrainingState; preview: b
       <Panel icon={<Users size={18} aria-hidden="true" />} title="Who answers">
         <p className="m-0 text-sm text-slate-700 leading-relaxed">Your Fellow helps with the lesson. Staff read these requests.{state.help_open > 0 && ` ${state.help_open} open now.`}</p>
       </Panel>
+      <details className="bento-card p-6">
+        <summary className="cursor-pointer text-sm font-bold text-dssg-blue">What Training keeps about you</summary>
+        <div className="mt-3"><TrainingNotice /></div>
+      </details>
     </>
   );
 }
