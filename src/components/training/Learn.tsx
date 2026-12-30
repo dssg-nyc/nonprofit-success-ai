@@ -388,6 +388,7 @@ const HELP = [
 
 export function Help({ state, preview, run }: { state: TrainingState; preview: boolean; run: Run }) {
   const { go, busy, error } = useRun(run);
+  const fellow = state.role === 'fellow';
   const [topic, setTopic] = useState('');
   const [note, setNote] = useState('');
   const [sent, setSent] = useState(false);
@@ -400,12 +401,12 @@ export function Help({ state, preview, run }: { state: TrainingState; preview: b
   };
   return (
     <>
-      <PageHead label="Support" title="Get help">Ask early. You keep all finished work, even if you change squads.</PageHead>
+      <PageHead label="Support" title="Get help">{fellow ? 'Ask early. You keep all finished work.' : 'Ask early. You keep all finished work, even if you change squads.'}</PageHead>
       <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="bento-card p-6 space-y-5">
         <fieldset>
           <legend className="text-sm font-bold text-slate-700">What do you need?</legend>
           <div className="flex flex-wrap gap-2 mt-2">
-            {HELP.map((h) => (
+            {HELP.filter((h) => !fellow || h.id !== 'rematch').map((h) => (
               <label key={h.id} className={`flex items-center gap-2 px-3 py-2 min-h-11 rounded-xl border text-sm text-slate-700 cursor-pointer ${topic === h.id ? 'border-dssg-orange' : 'border-slate-200'}`}>
                 <input type="radio" name="help" checked={topic === h.id} onChange={() => { setTopic(h.id); setSent(false); }} /> {h.label}
               </label>
@@ -421,7 +422,7 @@ export function Help({ state, preview, run }: { state: TrainingState; preview: b
         {error}
       </form>
       <Panel icon={<Users size={18} aria-hidden="true" />} title="Who answers">
-        <p className="m-0 text-sm text-slate-700 leading-relaxed">Your Fellow helps with the lesson. Staff read these requests.{state.help_open > 0 && ` ${state.help_open} open now.`}</p>
+        <p className="m-0 text-sm text-slate-700 leading-relaxed">{fellow ? 'Staff read these requests.' : 'Your Fellow helps with the lesson. Staff read these requests.'}{state.help_open > 0 && ` ${state.help_open} open now.`}</p>
       </Panel>
       <details className="bento-card p-6">
         <summary className="cursor-pointer text-sm font-bold text-dssg-blue">What Training keeps about you</summary>
