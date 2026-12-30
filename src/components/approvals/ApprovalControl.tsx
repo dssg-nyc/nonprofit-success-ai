@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
-  APPROVAL_COLUMNS, approvalStatusLabel, canDecide, decisionPatch,
+  approvalStatusLabel, canDecide, decidedRow, decisionArgs, decisionErrorMessage,
 } from './decision';
 import type { ApprovalDecision, ApprovalRow, ApprovalTone } from './decision';
 
@@ -14,13 +14,14 @@ const TONE: Record<ApprovalTone, string> = {
 };
 
 /**
- * The one place staff resolve a pending `approvals` row (#29): approve or reject, with the
- * signed-in admin as `reviewer_id` and the time as `reviewed_at`. Architect, Envoy and
- * Chronicle all render this, so a draft cannot be approved by a screen that forgot either
- * field. Pending only: a resolved approval shows its outcome and no buttons.
+ * The one place staff resolve a pending `approvals` row (#29): approve or reject, through
+ * `decide_approval()` (0018_hardening). The database names the reviewer and the time, moves
+ * the row only from `pending`, and stamps the draft it reviews; the browser holds no UPDATE
+ * on `approvals`. Architect, Envoy and Chronicle all render this. Pending only: a resolved
+ * approval shows its outcome and no buttons.
  *
- * The update is filtered on `status = 'pending'`, so two reviewers deciding at once cannot
- * overwrite each other: the second one changes no row and is told so.
+ * Two reviewers deciding at once cannot overwrite each other: the second is refused (55000)
+ * and is told so.
  */
 export function ApprovalControl({
   approval,
@@ -43,29 +44,22 @@ export function ApprovalControl({
     setBusy(decision);
     setError(null);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        setError('Your session has ended. Sign in again to record a decision.');
+      const { data, error: rpcError } = await supabase.rpc(
+        'decide_approval',
+        decisionArgs(approval.id, decision, notes),
+      );
+      if (rpcError) {
+        console.error(`ApprovalControl: decision on ${approval.id} failed (${rpcError.code})`);
+        setError(decisionErrorMessage(rpcError.code));
         return;
       }
-      const { data, error: updateError } = await supabase
-        .from('approvals')
-        .update(decisionPatch(decision, user.id, new Date(), notes))
-        .eq('id', approval.id)
-        .eq('status', 'pending')
-        .select(APPROVAL_COLUMNS)
-        .maybeSingle();
-      if (updateError) {
-        console.error(`ApprovalControl: decision on ${approval.id} failed (${updateError.code})`);
-        setError('The decision was not saved. Try again.');
-        return;
-      }
-      if (!data) {
-        setError('This approval was already decided, or you cannot review it. Reload to see its current state.');
+      const decided = decidedRow(data);
+      if (!decided) {
+        setError('The decision was saved, but its result could not be read. Reload to see its current state.');
         return;
       }
       setNotes('');
-      onResolved(data);
+      onResolved(decided);
     } finally {
       setBusy(null);
     }

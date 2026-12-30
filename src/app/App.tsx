@@ -68,6 +68,13 @@ function Portal() {
   // "fellow", "associate", "ended", "unknown" if it could not be read, or null for anyone never enrolled (#124).
   const [trainingRole, setTrainingRole] = useState<string | null>(null);
 
+  // True when the role lookup itself failed. The signed-in user is kept, but no role is
+  // guessed: a failed lookup read as "not admin" would silently show staff the partner view.
+  const [roleFailed, setRoleFailed] = useState(false);
+
+  // Bumped by "Try again": the listener below subscribes again, which re-reads the session.
+  const [roleAttempt, setRoleAttempt] = useState(0);
+
   useEffect(() => {
     // One sign-in arrives as several events. Once an account is refused, the rest of its events
     // must not let it in by another door while the sign-out is still on its way.
@@ -82,7 +89,16 @@ function Portal() {
         // Read before the wait, so that every event of this sign-in sees the same tab.
         const intent = readLoginIntent();
         if (!intent && refused === u.uid) return;
-        const nextRole = await fetchRole();
+        const result = await fetchRole();
+        if (result.status === "error") {
+          // The login intent is kept so a retry is checked the same way.
+          setUser(u);
+          setRole(null);
+          setRoleFailed(true);
+          setLoading(false);
+          return;
+        }
+        const nextRole = result.role;
         const verdict = admitSignIn(intent, nextRole, u.email);
         if (!verdict.allowed) {
           if (refused === u.uid && !readLoginIntent()) return;
@@ -92,6 +108,7 @@ function Portal() {
           void signOut();
           setUser(null);
           setRole(null);
+          setRoleFailed(false);
           setLoading(false);
           return;
         }
@@ -106,20 +123,28 @@ function Portal() {
         }
         setUser(u);
         setRole(nextRole);
+        setRoleFailed(false);
       } else {
         setUser(null);
         setRole(null);
+        setRoleFailed(false);
       }
       setLoading(false);
     });
     return unsubscribe;
-  }, []);
+  }, [roleAttempt]);
+
+  const retryRole = () => {
+    setLoading(true);
+    setRoleAttempt((n) => n + 1);
+  };
 
   const handleLogout = () => {
     forgetDoor();
     setUser(null);
     setRole(null);
     setTrainingRole(null);
+    setRoleFailed(false);
     void signOut();
   };
 
@@ -144,6 +169,31 @@ function Portal() {
           transition={{ repeat: Infinity, duration: 2 }}
           className="w-12 h-12 bg-dssg-blue rounded-xl"
         />
+      </div>
+    );
+  }
+
+  if (roleFailed && user) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-bg-base px-6 text-center">
+        <h1 className="text-xl font-display font-bold text-dssg-blue">We could not check your account</h1>
+        <p className="max-w-md text-sm text-slate-500">
+          Your sign-in worked, but loading your role failed. Check your connection and try again.
+        </p>
+        <div className="flex gap-3">
+          <button
+            onClick={retryRole}
+            className="bg-slate-900 text-white font-bold px-6 py-2 rounded-xl hover:bg-slate-800 transition-all"
+          >
+            Try again
+          </button>
+          <button
+            onClick={handleLogout}
+            className="border border-slate-200 text-slate-600 font-bold px-6 py-2 rounded-xl hover:bg-slate-50 transition-all"
+          >
+            Sign out
+          </button>
+        </div>
       </div>
     );
   }

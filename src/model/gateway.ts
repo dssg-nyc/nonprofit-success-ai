@@ -9,7 +9,7 @@ import type { AgentRunPayload, RecordResult } from '../observability/recorder.js
 import { GatewayError, classifyModelError, isRateLimited, providerStatusCode } from './errors.js';
 import { costCents } from './pricing.js';
 import type { GatewayErrorCode } from './errors.js';
-import type { GatewayRequest, GatewayResponse, GatewayUsage, ModelProvider } from './types.js';
+import type { AgentName, GatewayRequest, GatewayResponse, GatewayUsage, ModelProvider } from './types.js';
 
 /**
  * Each provider reads its own server-only key (never `VITE_`-prefixed). The agents run
@@ -58,6 +58,20 @@ function thinkingLevel(): ThinkingLevel {
 export const DEFAULT_TIMEOUT_MS = 25_000;
 /** Enough for every current agent schema (a routing object, a draft) with headroom. */
 export const DEFAULT_MAX_OUTPUT_TOKENS = 2_048;
+/**
+ * The most characters (`system` + `prompt`) one call may send, per agent. Output is
+ * capped by `maxOutputTokens`; without this the input side was bounded only by the wire
+ * schemas' per-field limits, which add up to far more than any real prompt. Roughly four
+ * characters a token, so the largest cap is about 16k input tokens. A request may pass
+ * its own `maxInputChars` (the eval judges batch several cases into one prompt).
+ */
+export const MAX_INPUT_CHARS: Record<AgentName, number> = {
+  scout: 24_000,
+  pulse: 24_000,
+  envoy: 48_000,
+  architect: 64_000,
+  chronicle: 64_000,
+};
 /** model-gateway.md: one retry on 429 after 2^attempt * 500ms, attempt = 1. */
 export const RATE_LIMIT_BACKOFF_MS = 1_000;
 
@@ -169,6 +183,7 @@ const FAILURE_LEVEL: Record<GatewayErrorCode, LogLevel> = {
   model_quota_exhausted: 'warn',
   model_unavailable: 'warn',
   model_parse_error: 'warn',
+  model_input_too_large: 'warn',
 };
 
 export async function callModel<T>(
@@ -231,7 +246,22 @@ export async function callModel<T>(
       abortSignal: controller.signal,
     });
 
+  // Set when the provider answered but the gateway rejects the answer, so the failure
+  // row still carries what the call cost.
+  let spent: GatewayUsage | undefined;
+
   try {
+    const inputChars = request.prompt.length + (request.system?.length ?? 0);
+    const maxInputChars = request.maxInputChars ?? MAX_INPUT_CHARS[request.agent];
+    if (inputChars > maxInputChars) {
+      // Sizes only: the message is logged as `detail` for some codes, never the prompt.
+      throw new GatewayError(
+        'model_input_too_large',
+        413,
+        `Prompt is ${inputChars} characters; the ${request.agent} cap is ${maxInputChars}`,
+      );
+    }
+
     let result: Awaited<ReturnType<typeof attempt>>;
     try {
       result = await attempt();
@@ -244,7 +274,9 @@ export async function callModel<T>(
 
     if (result.finishReason === 'length' || result.finishReason === 'content-filter') {
       // Refusal and truncation are hard failures (model-gateway.md): never return a
-      // partial object even if it happened to validate.
+      // partial object even if it happened to validate. The tokens were spent all the
+      // same (a `length` stop is the most expensive call there is), so keep the count.
+      spent = toUsage(result.usage);
       throw new GatewayError(
         result.finishReason === 'length' ? 'model_parse_error' : 'model_call_failed',
         502,
@@ -279,7 +311,7 @@ export async function callModel<T>(
     return { object, runId, model: modelId, usage, retried };
   } catch (err) {
     const gwErr = classifyModelError(err, controller.signal.aborted);
-    const usage = usageFromError(err);
+    const usage = spent ?? usageFromError(err);
     const durationMs = Date.now() - start;
     const run = await safeRecord({
       ...base,

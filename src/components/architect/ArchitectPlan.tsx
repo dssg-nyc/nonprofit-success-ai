@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { ErrorBanner } from '../ErrorBanner';
 import { reportSupabaseError } from '../supabaseErrors';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { supabase, rowToDomain, OperationType } from '../../lib/supabase';
+import { supabase, OperationType } from '../../lib/supabase';
 import { ArchitectAssessment } from '../../types';
+import { architectAssessmentFromRow } from '../../lib/domainRows';
 import { DIMENSION_LABELS, LEVEL_NAMES } from '../../agents/architect/scoring';
 import { approvalBadge } from '../../agents/architect/draft';
 import type { ApprovalBadge } from '../../agents/architect/draft';
@@ -58,7 +59,7 @@ export default function ArchitectPlan() {
             reportSupabaseError(error, OperationType.GET, `architect_assessments/${intakeId}`, 'Could not load this plan. It may exist — reload to try again.'),
           );
         } else if (data) {
-          setAssessment(rowToDomain<ArchitectAssessment>(data, ['createdAt', 'updatedAt']));
+          setAssessment(architectAssessmentFromRow(data));
         }
         setLoading(false);
       });
@@ -112,8 +113,8 @@ export default function ArchitectPlan() {
 
   const a = assessment;
   const scores = {
-    di_score: a.di_score, gov_score: a.gov_score, tooling_score: a.tooling_score,
-    dc_score: a.dc_score, tc_score: a.tc_score,
+    di_score: a.diScore, gov_score: a.govScore, tooling_score: a.toolingScore,
+    dc_score: a.dcScore, tc_score: a.tcScore,
   } as const;
 
   return (
@@ -151,7 +152,7 @@ export default function ArchitectPlan() {
           </div>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h1 className="text-4xl font-display font-bold text-dssg-blue tracking-tight leading-tight">
-              {a.org_name}
+              {a.orgName}
             </h1>
             <div className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest border ${COMPOSITE_COLOR[a.compositeLevel]}`}>
               {a.compositeLevel} · {a.points}/21 pts

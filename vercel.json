@@ -3,6 +3,7 @@
     { "source": "/((?!api/|@)(?!.*\\.[^/]*$).*)", "destination": "/index.html" }
   ],
   "crons": [
-    { "path": "/api/keepalive", "schedule": "0 9 * * 1,4" }
+    { "path": "/api/keepalive", "schedule": "0 9 * * 1,4" },
+    { "path": "/api/scout-poll", "schedule": "0 13 * * *" }
   ]
 }

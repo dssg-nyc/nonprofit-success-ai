@@ -299,7 +299,10 @@ comment on function salesforce.upsert_applicant(text, text, text, text) is
 -- submit_scout_intake(). The real adapter will hold a server-side integration credential
 -- instead; the visitor's token never reaches Salesforce.
 revoke all on function salesforce.upsert_applicant(text, text, text, text) from public;
-grant execute on function salesforce.upsert_applicant(text, text, text, text) to anon, authenticated;
+-- Not `anon`: the route's caller is always a session (an anonymous sign-in is role
+-- `authenticated`), and a bare anon key must not be able to write applicants.
+revoke execute on function salesforce.upsert_applicant(text, text, text, text) from anon;
+grant execute on function salesforce.upsert_applicant(text, text, text, text) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- salesforce.upsert_lead(p_lead jsonb) -> jsonb
@@ -364,7 +367,8 @@ comment on function salesforce.upsert_lead(jsonb) is
   'Stand-in for the Salesforce Lead upsert (#84): every Apply-form answer, keyed by Lead API names; returns the Lead id.';
 
 revoke all on function salesforce.upsert_lead(jsonb) from public;
-grant execute on function salesforce.upsert_lead(jsonb) to anon, authenticated;
+revoke execute on function salesforce.upsert_lead(jsonb) from anon;
+grant execute on function salesforce.upsert_lead(jsonb) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- salesforce.get_contacts(ids) -> setof rows

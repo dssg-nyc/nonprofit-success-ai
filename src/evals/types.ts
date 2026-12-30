@@ -187,6 +187,8 @@ export const runManifestSchema = z.object({
   promptVersions: z.record(z.string(), z.string()),
   /** Hash of each prompt's source; null on entries backfilled from before tracking. */
   promptHashes: z.record(z.string(), z.string()).nullable(),
+  /** Which source list `promptHashes` covers (`PROMPT_HASH_SCHEME`); absent = 1, `schema.ts` only. */
+  promptHashScheme: z.number().optional(),
   /** Hash per fixture file — runs are comparable on a metric only when its fixture matches. */
   fixtures: z.record(z.string(), z.string()).nullable(),
   flags: z.object({
@@ -198,6 +200,10 @@ export const runManifestSchema = z.object({
     /** `EVAL_MODEL_SAMPLES`: model-path calls per case. Absent means one. */
     samples: z.number().optional(),
   }),
+  /** The models configured for this run, recorded even when no model was called. */
+  model: z
+    .object({ agent: z.string(), judge: z.string(), thinkingLevel: z.string() })
+    .optional(),
   /** Prompts whose source changed under an unchanged version (see `versionDrift`). */
   drift: z.array(z.string()).default([]),
   backfilled: z.boolean().optional(),

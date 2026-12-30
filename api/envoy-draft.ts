@@ -11,6 +11,7 @@ import type { UserClient } from "./_auth.js";
 import { checkModelBudget } from "./_budget.js";
 import { modelKeyConfigured } from "./_env.js";
 import { parseJsonBody } from "./_http.js";
+import { withIdempotencyClaim } from "./_idempotency.js";
 import { loadEngagementFacts } from "./_engagement.js";
 import { handler } from "./_request.js";
 
@@ -149,80 +150,84 @@ export const POST = handler("envoy-draft", async (request: Request) => {
   const replayed = await replay(client, req);
   if (replayed) return replayed;
 
-  // The partner's name, the plan title and the cadence are read here, through RLS, never
-  // from the body, so a draft cannot be addressed to an organisation or a plan that is
-  // not this engagement's. `concerns` stays the caller's: staff choose what Pulse context
-  // may be paraphrased to the partner.
-  const loaded = await loadEngagementFacts(client, engagement);
-  if (!loaded.ok) return loaded.response;
-  const { orgName, planTitle, cadence } = loaded.facts;
-  const input: EnvoyInput = {
-    engagementId: req.engagementId,
-    occasion: req.occasion,
-    orgName,
-    ...(planTitle ? { planTitle } : {}),
-    ...(cadence ? { cadence } : {}),
-    ...(req.concerns ? { concerns: req.concerns } : {}),
-  };
+  // One request per key at a time (`_idempotency.ts`): a concurrent request on this key
+  // waits for the row this one saves, and both answer from it.
+  return withIdempotencyClaim(client, req.idempotencyKey, () => replay(client, req), async () => {
+    // The partner's name, the plan title and the cadence are read here, through RLS, never
+    // from the body, so a draft cannot be addressed to an organisation or a plan that is
+    // not this engagement's. `concerns` stays the caller's: staff choose what Pulse context
+    // may be paraphrased to the partner.
+    const loaded = await loadEngagementFacts(client, engagement);
+    if (!loaded.ok) return loaded.response;
+    const { orgName, planTitle, cadence } = loaded.facts;
+    const input: EnvoyInput = {
+      engagementId: req.engagementId,
+      occasion: req.occasion,
+      orgName,
+      ...(planTitle ? { planTitle } : {}),
+      ...(cadence ? { cadence } : {}),
+      ...(req.concerns ? { concerns: req.concerns } : {}),
+    };
 
-  // Before the first paid call: the caller's hourly model budget (`_budget.ts`). Only
-  // checked when a model call is actually about to be made — with no key configured the
-  // template is free, and a 429 for a call that would not have happened is noise.
-  if (modelKeyConfigured()) {
-    const budget = await checkModelBudget(client);
-    if (!budget.ok) return budget.response;
-  }
-
-  // engagementId, occasion and the HITL tier are stamped in agents/envoy/model.ts (tier
-  // via guardrails/hitl.ts) — never taken from the model. A fallback saves the template.
-  let draft: EnvoyDraft;
-  let source: EnvoyDraftResponse["source"];
-  let runId: string | null;
-  let model: string | null = null;
-  try {
-    const result = await draftEnvoyWithModel(input);
-    draft = result.draft;
-    source = "model";
-    runId = result.runId;
-    model = result.model;
-  } catch (err) {
-    // The gateway already recorded this call as one `fallback` run and put its id on the
-    // error. A non-gateway throw is a bug in the merge, not a model outcome.
-    if (!(err instanceof GatewayError)) {
-      log("error", "route_failure", { agent: "envoy", step: "draft", errorName: errorName(err) });
+    // Before the first paid call: the caller's hourly model budget (`_budget.ts`). Only
+    // checked when a model call is actually about to be made — with no key configured the
+    // template is free, and a 429 for a call that would not have happened is noise.
+    if (modelKeyConfigured()) {
+      const budget = await checkModelBudget(client);
+      if (!budget.ok) return budget.response;
     }
-    draft = generateEnvoyDraft(input);
-    source = "fallback";
-    runId = err instanceof GatewayError ? err.runId : null;
-  }
 
-  const { data: saved, error: rpcErr } = await client.rpc("submit_envoy_draft", {
-    p_payload: {
-      engagement_id: draft.engagementId,
-      occasion: draft.occasion,
-      subject: draft.subject,
-      body: draft.body,
+    // engagementId, occasion and the HITL tier are stamped in agents/envoy/model.ts (tier
+    // via guardrails/hitl.ts) — never taken from the model. A fallback saves the template.
+    let draft: EnvoyDraft;
+    let source: EnvoyDraftResponse["source"];
+    let runId: string | null;
+    let model: string | null = null;
+    try {
+      const result = await draftEnvoyWithModel(input);
+      draft = result.draft;
+      source = "model";
+      runId = result.runId;
+      model = result.model;
+    } catch (err) {
+      // The gateway already recorded this call as one `fallback` run and put its id on the
+      // error. A non-gateway throw is a bug in the merge, not a model outcome.
+      if (!(err instanceof GatewayError)) {
+        log("error", "route_failure", { agent: "envoy", step: "draft", errorName: errorName(err) });
+      }
+      draft = generateEnvoyDraft(input);
+      source = "fallback";
+      runId = err instanceof GatewayError ? err.runId : null;
+    }
+
+    const { data: saved, error: rpcErr } = await client.rpc("submit_envoy_draft", {
+      p_payload: {
+        engagement_id: draft.engagementId,
+        occasion: draft.occasion,
+        subject: draft.subject,
+        body: draft.body,
+        source,
+        prompt_version: ENVOY_DRAFT_PROMPT_VERSION,
+        // Named so a model draft whose run went unrecorded is still saved (0004_drafts).
+        ...(source === "model" && model ? { model } : {}),
+      } as Json,
+      p_idempotency_key: idempotencyKey,
+      ...(runId ? { p_agent_run_id: runId } : {}),
+    });
+    const ids = rpcResultSchema.safeParse(saved);
+    if (rpcErr || !ids.success) {
+      // The code alone: the message can carry ids, and the response carries neither.
+      log("error", "route_failure", { step: "submit_envoy_draft", code: rpcErr?.code ?? "bad_result" });
+      return rpcErrorResponse(rpcErr?.code);
+    }
+
+    const response: EnvoyDraftResponse = {
+      ...draft,
       source,
-      prompt_version: ENVOY_DRAFT_PROMPT_VERSION,
-      // Named so a model draft whose run went unrecorded is still saved (0004_drafts).
-      ...(source === "model" && model ? { model } : {}),
-    } as Json,
-    p_idempotency_key: idempotencyKey,
-    ...(runId ? { p_agent_run_id: runId } : {}),
+      approvalId: ids.data.approval_id,
+      draftId: ids.data.draft_id,
+      runId,
+    };
+    return json(response, 200);
   });
-  const ids = rpcResultSchema.safeParse(saved);
-  if (rpcErr || !ids.success) {
-    // The code alone: the message can carry ids, and the response carries neither.
-    log("error", "route_failure", { step: "submit_envoy_draft", code: rpcErr?.code ?? "bad_result" });
-    return rpcErrorResponse(rpcErr?.code);
-  }
-
-  const response: EnvoyDraftResponse = {
-    ...draft,
-    source,
-    approvalId: ids.data.approval_id,
-    draftId: ids.data.draft_id,
-    runId,
-  };
-  return json(response, 200);
 });

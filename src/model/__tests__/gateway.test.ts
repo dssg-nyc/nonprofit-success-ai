@@ -36,7 +36,7 @@ vi.mock('../../observability/recorder', () => ({
   },
 }));
 
-const { callModel, DEFAULT_MAX_OUTPUT_TOKENS, RATE_LIMIT_BACKOFF_MS, RECORD_TIMEOUT_MS, providerOf } =
+const { callModel, DEFAULT_MAX_OUTPUT_TOKENS, MAX_INPUT_CHARS, RATE_LIMIT_BACKOFF_MS, RECORD_TIMEOUT_MS, providerOf } =
   await import('../gateway');
 const { GatewayError } = await import('../errors');
 
@@ -290,6 +290,47 @@ describe('callModel', () => {
     expect(mock.doGenerateCalls).toHaveLength(1);
     // The failed parse still spent tokens; the row says so.
     expect(recorder.calls[0]).toMatchObject({ inputTokens: 42, outputTokens: 7 });
+  });
+
+  it.each([
+    ['length', 'model_parse_error'],
+    ['content-filter', 'model_call_failed'],
+  ] as const)('a %s stop is %s, and the row still records the tokens it spent', async (unified, code) => {
+    const mock = useModel(async () => ({ ...ok('{"answer":3}'), finishReason: { unified, raw: unified } }));
+
+    await expect(callModel(request)).rejects.toMatchObject({ code, httpStatus: 502 });
+
+    expect(mock.doGenerateCalls).toHaveLength(1);
+    expect(recorder.calls).toHaveLength(1);
+    expect(recorder.calls[0]).toMatchObject({ status: 'error', errorCode: code, inputTokens: 42, outputTokens: 7 });
+    expect(recorder.calls[0].costCents).toBeGreaterThan(0);
+    expect(logged().find((line) => line.event === 'model_call')).toMatchObject({ inputTokens: 42, outputTokens: 7 });
+  });
+
+  it("refuses a prompt over the agent's input cap before calling the provider", async () => {
+    const mock = useModel(async () => ok('{"answer":1}'));
+
+    const err = await callModel({ ...request, system: 'x'.repeat(10), prompt: 'y'.repeat(MAX_INPUT_CHARS.scout) }).catch(
+      (e: unknown) => e,
+    );
+
+    expect(err).toMatchObject({ code: 'model_input_too_large', httpStatus: 413 });
+    expect(mock.doGenerateCalls).toHaveLength(0);
+    expect(recorder.calls[0]).toMatchObject({ status: 'error', errorCode: 'model_input_too_large' });
+    expect(recorder.calls[0].inputTokens).toBeUndefined();
+    expect(JSON.stringify(logged())).not.toContain('yyyy');
+  });
+
+  it('allows a prompt at the cap, and a per-request maxInputChars override', async () => {
+    const mock = useModel(async () => ok('{"answer":1}'));
+
+    await callModel({ ...request, prompt: 'y'.repeat(MAX_INPUT_CHARS.scout) });
+    await callModel({ ...request, prompt: 'y'.repeat(MAX_INPUT_CHARS.scout + 1), maxInputChars: MAX_INPUT_CHARS.scout + 1 });
+    await expect(callModel({ ...request, prompt: 'long enough', maxInputChars: 5 })).rejects.toMatchObject({
+      code: 'model_input_too_large',
+    });
+
+    expect(mock.doGenerateCalls).toHaveLength(2);
   });
 
   it('returns runId null, and does not throw, when the recorder did not write', async () => {

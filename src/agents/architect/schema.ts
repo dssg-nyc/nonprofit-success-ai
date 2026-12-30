@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   PARTNER_DATA_NOTICE,
   field,
+  item,
   neutralizePartnerText,
   partnerDataBlock,
 } from "../../guardrails/partnerData.js";
@@ -125,16 +126,16 @@ export function buildArchitectPrompt(
       "",
       "Editable risks:",
       ...(editableRisks.length > 0
-        ? editableRisks.map(({ risk, index }) => neutralizePartnerText(`[${index}] ${risk}`))
+        ? editableRisks.map(({ risk, index }) => `[${index}] ${item(risk)}`)
         : ["(none)"]),
       "",
       "Success criteria:",
-      ...charter.successCriteria.map((c, i) => neutralizePartnerText(`[${i}] ${c}`)),
+      ...charter.successCriteria.map((c, i) => `[${i}] ${item(c)}`),
       "",
       "Milestones:",
       ...plan.phases.flatMap((phase, p) => [
         `Phase ${p} — ${phase.window}: ${phase.title}`,
-        ...phase.milestones.map((m, i) => neutralizePartnerText(`  [${p}.${i}] ${m}`)),
+        ...phase.milestones.map((m, i) => `  [${p}.${i}] ${item(m)}`),
       ]),
     ]),
   ].join("\n");

@@ -4,6 +4,7 @@ import { reportSupabaseError } from '../supabaseErrors';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase, rowToDomain, OperationType } from '../../lib/supabase';
 import { scoutIntakeFromRow } from '../../lib/scoutIntake';
+import { architectAssessmentFromRow } from '../../lib/domainRows';
 import { ApiError, postJson } from '../../lib/api';
 import { architectPlanResponseSchema } from '../../schemas';
 import {
@@ -102,7 +103,7 @@ export default function ArchitectAssessment() {
         if (existing) {
           setAnswers({
             ...emptyAnswers,
-            ...pickAnswers(rowToDomain<ArchitectAssessmentDoc>(existing, [])),
+            ...pickAnswers(architectAssessmentFromRow(existing)),
           });
         } else {
           startFromSuggestions(loaded);
@@ -371,17 +372,19 @@ export default function ArchitectAssessment() {
   );
 }
 
+// The row arrives camelCased (`q1OrgContext`); the form state and the /api/architect-plan
+// request keep the question keys snake_case, so this maps one to the other.
 function pickAnswers(a: ArchitectAssessmentDoc) {
   return {
-    q1_org_context: a.q1_org_context, q2_org_size: a.q2_org_size, q3_poc: a.q3_poc,
-    q4_collection_scope: a.q4_collection_scope, q5_data_locations: a.q5_data_locations,
-    q6_system_integration: a.q6_system_integration, q7_integration_familiarity: a.q7_integration_familiarity,
-    q8_quality_confidence: a.q8_quality_confidence, q9_current_decisions: a.q9_current_decisions,
-    q10_wished_decisions: a.q10_wished_decisions, q11_decision_empowerment: a.q11_decision_empowerment,
-    q12_reporting_to: a.q12_reporting_to, q13_reporting_automation: a.q13_reporting_automation,
-    q14_tools: a.q14_tools, q15_staff_confidence: a.q15_staff_confidence,
-    q16_budget_speed: a.q16_budget_speed, q17a_wish_list: a.q17a_wish_list,
-    q17b_biggest_worry: a.q17b_biggest_worry, q18_past_blockers: a.q18_past_blockers,
+    q1_org_context: a.q1OrgContext, q2_org_size: a.q2OrgSize, q3_poc: a.q3Poc,
+    q4_collection_scope: a.q4CollectionScope, q5_data_locations: a.q5DataLocations,
+    q6_system_integration: a.q6SystemIntegration, q7_integration_familiarity: a.q7IntegrationFamiliarity,
+    q8_quality_confidence: a.q8QualityConfidence, q9_current_decisions: a.q9CurrentDecisions,
+    q10_wished_decisions: a.q10WishedDecisions, q11_decision_empowerment: a.q11DecisionEmpowerment,
+    q12_reporting_to: a.q12ReportingTo, q13_reporting_automation: a.q13ReportingAutomation,
+    q14_tools: a.q14Tools, q15_staff_confidence: a.q15StaffConfidence,
+    q16_budget_speed: a.q16BudgetSpeed, q17a_wish_list: a.q17aWishList,
+    q17b_biggest_worry: a.q17bBiggestWorry, q18_past_blockers: a.q18PastBlockers,
   };
 }
 

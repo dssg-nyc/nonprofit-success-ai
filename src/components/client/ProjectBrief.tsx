@@ -22,8 +22,8 @@ export default function ProjectBrief({ userId }: { userId: string }) {
     },
     { done: 0, total: 0 },
   );
-  const budget = engagements.find((e) => e.stage === 'budget_check')?.budget_amount;
-  const project = engagements.find((e) => e.stage === 'hackathon_ready')?.hackathon_project;
+  const budget = engagements.find((e) => e.stage === 'budget_check')?.budgetAmount;
+  const project = engagements.find((e) => e.stage === 'hackathon_ready')?.hackathonProject;
   const today = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
   return (

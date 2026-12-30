@@ -15,7 +15,9 @@ export type GatewayErrorCode =
   | 'model_rate_limited'
   | 'model_quota_exhausted'
   | 'model_unavailable'
-  | 'model_parse_error';
+  | 'model_parse_error'
+  /** The prompt was over the agent's input cap; the provider was never called. */
+  | 'model_input_too_large';
 
 export class GatewayError extends Error {
   /** The `agent_runs` row for the failed call; null when the run was not recorded. */

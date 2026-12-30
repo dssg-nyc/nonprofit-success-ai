@@ -14,6 +14,13 @@ const db = vi.hoisted(() => ({
   rpcCalls: [] as Array<{ fn: string; args: Record<string, unknown> }>,
   budget: { data: 19, error: null } as Result,
   budgetCalls: [] as Array<Record<string, unknown>>,
+  // The idempotency claim (0019) is its own seam too: neither call lands in `rpcCalls`.
+  claim: { data: true, error: null } as Result,
+  claimFn: null as null | (() => Result),
+  claimCalls: [] as Array<Record<string, unknown>>,
+  releaseCalls: [] as Array<Record<string, unknown>>,
+  releaseFn: null as null | (() => void),
+  onSubmit: null as null | (() => void),
   queries: [] as Array<{ table: string; filters: Array<[string, unknown]> }>,
   clientOptions: [] as unknown[],
 }));
@@ -42,7 +49,17 @@ vi.mock('@supabase/supabase-js', () => ({
           db.budgetCalls.push(args);
           return db.budget;
         }
+        if (fn === 'claim_idempotency_key') {
+          db.claimCalls.push(args);
+          return db.claimFn ? db.claimFn() : db.claim;
+        }
+        if (fn === 'release_idempotency_key') {
+          db.releaseCalls.push(args);
+          db.releaseFn?.();
+          return { data: null, error: null };
+        }
         db.rpcCalls.push({ fn, args });
+        db.onSubmit?.();
         return db.rpc;
       },
     };
@@ -144,6 +161,12 @@ beforeEach(() => {
   db.rpcCalls = [];
   db.budget = { data: 19, error: null };
   db.budgetCalls = [];
+  db.claim = { data: true, error: null };
+  db.claimFn = null;
+  db.claimCalls = [];
+  db.releaseCalls = [];
+  db.releaseFn = null;
+  db.onSubmit = null;
   db.queries = [];
   db.clientOptions = [];
   agent.calls = [];
@@ -410,6 +433,92 @@ describe('POST /api/architect-plan — idempotent replay', () => {
   });
 });
 
+describe('POST /api/architect-plan — concurrency on one idempotency key', () => {
+  const RUN = '5c007eed-b2b0-54aa-bdd7-5df7797b2536';
+  // A stateful claim: the first caller wins, the rest lose until the winner releases. The
+  // draft RPC "saves" the rows a replay reads, as the real one would: the stored row is
+  // the template the model's charter was merged over, so the saved charter is the model's.
+  const wire = () => {
+    let held = false;
+    db.claimFn = () => {
+      if (held) return { data: false, error: null };
+      held = true;
+      return { data: true, error: null };
+    };
+    db.releaseFn = () => {
+      held = false;
+    };
+    db.onSubmit = () => {
+      const m = scoreAssessment(ANSWERS, 'Data Infrastructure');
+      const t = buildTemplate(genInput());
+      db.tables.approvals = {
+        data: {
+          id: APPROVAL_ID,
+          entity_id: INTAKE_ID,
+          agent: 'architect',
+          entity_type: 'charter',
+          agent_run_id: RUN,
+          status: 'pending',
+        },
+        error: null,
+      };
+      db.tables.architect_assessments = {
+        data: {
+          di_score: m.di_score,
+          gov_score: m.gov_score,
+          tooling_score: m.tooling_score,
+          dc_score: m.dc_score,
+          tc_score: m.tc_score,
+          points: m.points,
+          composite_level: m.compositeLevel,
+          override_applied: m.overrideApplied,
+          flagged_dimensions: m.flaggedDimensions,
+          remediation_only: m.remediationOnly,
+          cross_check_flag: m.crossCheckFlag,
+          charter: { ...t.charter, background: 'Model-written background.' },
+          ninety_day_plan: t.plan,
+        },
+        error: null,
+      };
+      db.tables.audit_events = { data: { detail: { source: 'model' } }, error: null };
+    };
+  };
+
+  it('two concurrent requests on one key: one model call, one draft RPC, identical 200 bodies', async () => {
+    wire();
+    const respond = agent.respond;
+    agent.respond = async (input) => {
+      await new Promise((r) => setTimeout(r, 20));
+      return respond(input);
+    };
+    const [a, b] = await Promise.all([post(BODY), post(BODY)]);
+    expect(a.status).toBe(200);
+    expect(b.status).toBe(200);
+    expect(await a.json()).toEqual(await b.json());
+    expect(agent.calls).toHaveLength(1);
+    expect(db.rpcCalls.map((c) => c.fn)).toEqual(['submit_architect_draft']);
+    expect(db.releaseCalls).toHaveLength(1);
+  });
+
+  it('a claim RPC error runs unclaimed: a normal 200, and nothing is released', async () => {
+    db.claim = { data: null, error: { code: '42883' } };
+    const res = await post(BODY);
+    expect(res.status).toBe(200);
+    expect(agent.calls).toHaveLength(1);
+    expect(db.rpcCalls.map((c) => c.fn)).toEqual(['submit_architect_draft']);
+    expect(db.releaseCalls).toHaveLength(0);
+  });
+
+  it('a non-200 outcome still releases the claim', async () => {
+    vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', 'test-key');
+    db.budget = { data: null, error: { code: '53400' } };
+    const res = await post(BODY);
+    expect(res.status).toBe(429);
+    expect(db.claimCalls).toEqual([{ p_key: BODY.idempotencyKey }]);
+    expect(db.releaseCalls).toEqual([{ p_key: BODY.idempotencyKey }]);
+  });
+});
+
 describe('POST /api/architect-plan — model-call budget', () => {
   beforeEach(() => {
     vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', 'test-key');
@@ -432,12 +541,14 @@ describe('POST /api/architect-plan — model-call budget', () => {
     expect(db.rpcCalls).toHaveLength(0);
   });
 
-  it('fails open when the budget RPC itself errors, so an unapplied 0007 cannot block drafts', async () => {
+  it('fails closed when the budget RPC itself errors: 503 budget_unavailable, no model call, nothing saved', async () => {
     db.budget = { data: null, error: { code: '42883' } };
     const res = await post(BODY);
-    expect(res.status).toBe(200);
-    expect(agent.calls).toHaveLength(1);
-    expect(db.rpcCalls.map((c) => c.fn)).toEqual(['submit_architect_draft']);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'budget_unavailable' });
+    expect(res.headers.get('Retry-After')).toBe('60');
+    expect(agent.calls).toHaveLength(0);
+    expect(db.rpcCalls).toHaveLength(0);
   });
 
   it('skips the budget when no model key is configured — the template costs nothing', async () => {

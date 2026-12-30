@@ -11,6 +11,7 @@ import type { UserClient } from "./_auth.js";
 import { checkModelBudget } from "./_budget.js";
 import { modelKeyConfigured } from "./_env.js";
 import { parseJsonBody } from "./_http.js";
+import { withIdempotencyClaim } from "./_idempotency.js";
 import { loadChronicleEvents, loadEngagementFacts } from "./_engagement.js";
 import { handler } from "./_request.js";
 
@@ -165,124 +166,128 @@ export const POST = handler("chronicle-draft", async (request: Request) => {
   const replayed = await replay(client, req);
   if (replayed) return replayed;
 
-  // Every fact the story is written from is read here, through RLS, never from the body:
-  // readiness is derived from status, plan and event count, and a caller who could supply
-  // them could get a "ready" story for an engagement with nothing in it.
-  const loaded = await loadEngagementFacts(client, engagement);
-  if (!loaded.ok) return loaded.response;
-  const { status, orgName, hasPlan, eventCount, objectives, successCriteria } = loaded.facts;
-  const facts: ChronicleInput = {
-    engagementId: req.engagementId,
-    status,
-    orgName,
-    hasPlan,
-    eventCount,
-    ...(objectives ? { objectives } : {}),
-    ...(successCriteria ? { successCriteria } : {}),
-  };
-
-  // Nothing to write a story from: the empty draft, no model call, nothing saved. Readiness
-  // needs only the facts above, so the event rows are not read for a draft that says nothing.
-  if (assessChronicleReadiness(facts) === "not_ready") {
-    const empty: ChronicleDraftResponse = {
-      ...generateChronicleDraft(facts),
-      source: "fallback",
-      approvalId: null,
-      draftId: null,
-      lessonId: null,
-      runId: null,
+  // One request per key at a time (`_idempotency.ts`): a concurrent request on this key
+  // waits for the row this one saves, and both answer from it.
+  return withIdempotencyClaim(client, req.idempotencyKey, () => replay(client, req), async () => {
+    // Every fact the story is written from is read here, through RLS, never from the body:
+    // readiness is derived from status, plan and event count, and a caller who could supply
+    // them could get a "ready" story for an engagement with nothing in it.
+    const loaded = await loadEngagementFacts(client, engagement);
+    if (!loaded.ok) return loaded.response;
+    const { status, orgName, hasPlan, eventCount, objectives, successCriteria } = loaded.facts;
+    const facts: ChronicleInput = {
+      engagementId: req.engagementId,
+      status,
+      orgName,
+      hasPlan,
+      eventCount,
+      ...(objectives ? { objectives } : {}),
+      ...(successCriteria ? { successCriteria } : {}),
     };
-    return json(empty, 200);
-  }
 
-  // The RPC's completion gate (55000), read here so a business with no membership stage
-  // does not spend a model call it cannot save (lifecycle.md §5).
-  const { data: membershipStage, error: stageErr } = await client
-    .from("engagements")
-    .select("id")
-    .eq("business_id", engagement.business_id)
-    .eq("stage", "membership")
-    .limit(1)
-    .maybeSingle();
-  if (stageErr) {
-    log("error", "route_failure", { step: "membership_stage_lookup", code: stageErr.code });
-    return json({ error: "engagement_lookup_failed" }, 502);
-  }
-  if (!membershipStage) return json({ error: "membership_stage_required" }, 422);
-
-  // The event rows, as one PII-free line per event (D48) and the recorded achievements
-  // (D46). Read only now that a draft will be written. A read error stops here (502):
-  // a story drafted without the record it summarises would look complete and not be.
-  const events = await loadChronicleEvents(client, req.engagementId);
-  if (!events.ok) return events.response;
-  const input: ChronicleInput = {
-    ...facts,
-    ...(events.eventSummaries ? { eventSummaries: events.eventSummaries } : {}),
-    ...(events.achievedOutcomes ? { achievedOutcomes: events.achievedOutcomes } : {}),
-  };
-
-  // readiness, engagementId and the tier are stamped in agents/chronicle/model.ts — never
-  // taken from the model. A fallback saves the deterministic draft.
-  // Before the first paid call: the caller's hourly model budget (`_budget.ts`). Only
-  // checked when a model call is actually about to be made — with no key configured the
-  // template is free, and a 429 for a call that would not have happened is noise.
-  if (modelKeyConfigured()) {
-    const budget = await checkModelBudget(client);
-    if (!budget.ok) return budget.response;
-  }
-
-  let draft: ChronicleDraft;
-  let source: ChronicleDraftResponse["source"];
-  let runId: string | null;
-  let model: string | null = null;
-  try {
-    const result = await draftChronicleWithModel(input);
-    draft = result.draft;
-    source = "model";
-    runId = result.runId;
-    model = result.model;
-  } catch (err) {
-    // The gateway already recorded this call as one `fallback` run and put its id on the
-    // error. A non-gateway throw is a bug in the merge, not a model outcome.
-    if (!(err instanceof GatewayError)) {
-      log("error", "route_failure", { agent: "chronicle", step: "draft", errorName: errorName(err) });
+    // Nothing to write a story from: the empty draft, no model call, nothing saved. Readiness
+    // needs only the facts above, so the event rows are not read for a draft that says nothing.
+    if (assessChronicleReadiness(facts) === "not_ready") {
+      const empty: ChronicleDraftResponse = {
+        ...generateChronicleDraft(facts),
+        source: "fallback",
+        approvalId: null,
+        draftId: null,
+        lessonId: null,
+        runId: null,
+      };
+      return json(empty, 200);
     }
-    draft = generateChronicleDraft(input);
-    source = "fallback";
-    runId = err instanceof GatewayError ? err.runId : null;
-  }
 
-  const { data: saved, error: rpcErr } = await client.rpc("submit_chronicle_draft", {
-    p_payload: {
-      engagement_id: draft.engagementId,
-      readiness: draft.readiness,
-      headline: draft.headline,
-      narrative: draft.narrative,
-      outcomes: draft.outcomes,
-      success_factors: draft.successFactors,
-      failure_factors: draft.failureFactors,
+    // The RPC's completion gate (55000), read here so a business with no membership stage
+    // does not spend a model call it cannot save (lifecycle.md §5).
+    const { data: membershipStage, error: stageErr } = await client
+      .from("engagements")
+      .select("id")
+      .eq("business_id", engagement.business_id)
+      .eq("stage", "membership")
+      .limit(1)
+      .maybeSingle();
+    if (stageErr) {
+      log("error", "route_failure", { step: "membership_stage_lookup", code: stageErr.code });
+      return json({ error: "engagement_lookup_failed" }, 502);
+    }
+    if (!membershipStage) return json({ error: "membership_stage_required" }, 422);
+
+    // The event rows, as one PII-free line per event (D48) and the recorded achievements
+    // (D46). Read only now that a draft will be written. A read error stops here (502):
+    // a story drafted without the record it summarises would look complete and not be.
+    const events = await loadChronicleEvents(client, req.engagementId);
+    if (!events.ok) return events.response;
+    const input: ChronicleInput = {
+      ...facts,
+      ...(events.eventSummaries ? { eventSummaries: events.eventSummaries } : {}),
+      ...(events.achievedOutcomes ? { achievedOutcomes: events.achievedOutcomes } : {}),
+    };
+
+    // readiness, engagementId and the tier are stamped in agents/chronicle/model.ts — never
+    // taken from the model. A fallback saves the deterministic draft.
+    // Before the first paid call: the caller's hourly model budget (`_budget.ts`). Only
+    // checked when a model call is actually about to be made — with no key configured the
+    // template is free, and a 429 for a call that would not have happened is noise.
+    if (modelKeyConfigured()) {
+      const budget = await checkModelBudget(client);
+      if (!budget.ok) return budget.response;
+    }
+
+    let draft: ChronicleDraft;
+    let source: ChronicleDraftResponse["source"];
+    let runId: string | null;
+    let model: string | null = null;
+    try {
+      const result = await draftChronicleWithModel(input);
+      draft = result.draft;
+      source = "model";
+      runId = result.runId;
+      model = result.model;
+    } catch (err) {
+      // The gateway already recorded this call as one `fallback` run and put its id on the
+      // error. A non-gateway throw is a bug in the merge, not a model outcome.
+      if (!(err instanceof GatewayError)) {
+        log("error", "route_failure", { agent: "chronicle", step: "draft", errorName: errorName(err) });
+      }
+      draft = generateChronicleDraft(input);
+      source = "fallback";
+      runId = err instanceof GatewayError ? err.runId : null;
+    }
+
+    const { data: saved, error: rpcErr } = await client.rpc("submit_chronicle_draft", {
+      p_payload: {
+        engagement_id: draft.engagementId,
+        readiness: draft.readiness,
+        headline: draft.headline,
+        narrative: draft.narrative,
+        outcomes: draft.outcomes,
+        success_factors: draft.successFactors,
+        failure_factors: draft.failureFactors,
+        source,
+        prompt_version: CHRONICLE_DRAFT_PROMPT_VERSION,
+        // Named so a model draft whose run went unrecorded is still saved (0004_drafts).
+        ...(source === "model" && model ? { model } : {}),
+      } as Json,
+      p_idempotency_key: idempotencyKey,
+      ...(runId ? { p_agent_run_id: runId } : {}),
+    });
+    const ids = rpcResultSchema.safeParse(saved);
+    if (rpcErr || !ids.success) {
+      // The code alone: the message can carry ids, and the response carries neither.
+      log("error", "route_failure", { step: "submit_chronicle_draft", code: rpcErr?.code ?? "bad_result" });
+      return rpcErrorResponse(rpcErr?.code);
+    }
+
+    const response: ChronicleDraftResponse = {
+      ...draft,
       source,
-      prompt_version: CHRONICLE_DRAFT_PROMPT_VERSION,
-      // Named so a model draft whose run went unrecorded is still saved (0004_drafts).
-      ...(source === "model" && model ? { model } : {}),
-    } as Json,
-    p_idempotency_key: idempotencyKey,
-    ...(runId ? { p_agent_run_id: runId } : {}),
+      approvalId: ids.data.approval_id,
+      draftId: ids.data.draft_id,
+      lessonId: ids.data.lesson_id,
+      runId,
+    };
+    return json(response, 200);
   });
-  const ids = rpcResultSchema.safeParse(saved);
-  if (rpcErr || !ids.success) {
-    // The code alone: the message can carry ids, and the response carries neither.
-    log("error", "route_failure", { step: "submit_chronicle_draft", code: rpcErr?.code ?? "bad_result" });
-    return rpcErrorResponse(rpcErr?.code);
-  }
-
-  const response: ChronicleDraftResponse = {
-    ...draft,
-    source,
-    approvalId: ids.data.approval_id,
-    draftId: ids.data.draft_id,
-    lessonId: ids.data.lesson_id,
-    runId,
-  };
-  return json(response, 200);
 });

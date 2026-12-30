@@ -2,9 +2,25 @@
 
 ## Report a problem
 
-Email **dssgnyc@gmail.com** with what you found and how to reproduce it. Please do not open a
-public issue for a security problem, and do not access or change other people's data while
-checking it. **(draft proposal)** We aim to reply within a week.
+Report security problems privately. Please do not open a public issue or pull request, and
+do not access or change other people's data while checking it.
+
+Use GitHub's **Report a vulnerability** button on this repository's Security tab
+(Security > Advisories > Report a vulnerability). That opens a private security advisory
+visible only to you and the maintainers. If you cannot use GitHub, email
+**dssgnyc@gmail.com**.
+
+Please include:
+
+- what the problem is and which part of the portal it affects (route, table, screen)
+- steps to reproduce, or a proof of concept
+- the impact you expect (for example, access to another partner's data)
+- any suggested fix
+
+Never include real partner data, credentials or tokens in a report.
+
+**(draft proposal)** We aim to reply within a week, and will keep you updated while the
+report is investigated.
 
 ## Rules for contributors
 

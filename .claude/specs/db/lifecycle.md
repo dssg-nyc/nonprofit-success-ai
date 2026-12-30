@@ -130,7 +130,7 @@ POST /api/engagement-transition
 ```
 
 Executed by `transition_engagement()` (0005_lifecycle), a `SECURITY DEFINER` function called with the
-caller's JWT through `api/engagement-transition.ts` — `api/` holds no service-role client by
+caller's JWT through `api/engagement-transition.ts` — this route holds no service-role client by
 design. The function re-derives role (`is_admin()`) and org membership itself; the handler
 only pre-checks so a 422 names the unmet guard. Its obligations, in order, in one
 transaction:
@@ -215,7 +215,7 @@ note_added`, so §8 adds `stage_advanced` and `stage_reverted`.
 | *(none)* | `initial_meeting` | Scout intake approved, `composite_signal = Ready` | System, on `POST /api/scout-approve` (`approve_scout_intake()`, 0008)² | Reviewed `scout_intakes` row with `review_status = 'reviewed'` and `review_action ∈ (approved, edited)` | Already given — the Scout review **is** the approval | `stage_advanced` | Create `businesses` row if absent; notify staff; push contact to HubSpot |
 | `initial_meeting` | `budget_check` | Charter signed¹ | System, on `POST /api/contract-sign` | Immutable `engagement_contracts` row written; `signerName` matches contact | The signature is the approval | `stage_advanced` | PDF emailed to signer + dssgnyc@gmail.com; same transaction as the contract insert |
 | `budget_check` | `data_ethics_committee` | Staff confirms budget and volunteer capacity | Staff | `engagements.budget_amount` is non-null and ≥ 0 | Staff action is the authorization (L2) | `stage_advanced` | Ethics committee queue notification |
-| `data_ethics_committee` | `scoping` | Committee approves data handling | Ethics Committee | An `approvals` row for this engagement, `entity_type = 'assessment'`, `status = 'approved'` | **Required — L3.** Recorded, not implied | `stage_advanced` | Unblock Architect assessment; notify partner |
+| `data_ethics_committee` | `scoping` | Committee approves data handling | Ethics Committee | An `approvals` row for this engagement, `entity_type = 'assessment'`, `status = 'approved'` (opened by `request_ethics_review()`, 0018; decided by `decide_approval()`; no SPA caller for `request_ethics_review()` yet) | **Required — L3.** Recorded, not implied | `stage_advanced` | Unblock Architect assessment; notify partner |
 | `scoping` | `hackathon_ready` | Partner accepts charter and 90-day plan | Staff, on recorded partner acceptance | `engagements.assessment_id` is non-null **and** its `architect_assessments` row is complete **and** ≥ 1 `milestones` row exists | **Required — L3.** Staff confirms partner acceptance | `stage_advanced` | Project brief published; volunteer team assignment opens |
 | `hackathon_ready` | `membership` | Delivery cycle complete | Staff | All `milestones` for the engagement are `completed` or explicitly waived with a reason | **Required — L3** | `stage_advanced` | Chronicle readiness check becomes available; wrap-up communication offered |
 

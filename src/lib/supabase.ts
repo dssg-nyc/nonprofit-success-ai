@@ -1,7 +1,8 @@
 import {createClient} from '@supabase/supabase-js';
 
 import type {Database} from './database.types';
-import {rowToDomain} from './rows';
+import {fetchRoleWith} from './role';
+import type {RoleResult} from './role';
 import {TEAM_EMAIL_DOMAIN, clearLoginIntent, writeLoginIntent, type LoginIntent} from './loginIntent';
 
 // Supabase client, following this repo's fail-fast env convention: a missing variable
@@ -43,7 +44,7 @@ export interface AppUser {
   provider?: string | null;
 }
 
-export type AppRole = 'client' | 'admin';
+export type {AppRole, RoleResult} from './role';
 
 // An anonymous session (ScoutIntakeForm signs a visitor in so /api/route-intake can
 // require a token) is not a signed-in member: it has no profile row and no role, and
@@ -97,18 +98,13 @@ export function onAuthChange(callback: (user: AppUser | null) => void): () => vo
 }
 
 /**
- * The signed-in user's role, from public.users. Returns null if there is no profile row —
- * which should not happen, since the user_provisioning migration creates one per signup, but a
- * null role fails closed everywhere it is checked rather than defaulting to admin.
+ * The signed-in user's role, from public.users. `{status: 'ok', role: null}` means there is no
+ * profile row (the user_provisioning migration creates one per signup, and a null role fails
+ * closed wherever it is checked); `{status: 'error'}` means the lookup failed, which callers
+ * must not treat as "not admin".
  */
-export async function fetchRole(): Promise<AppRole | null> {
-  try {
-    const {data, error} = await supabase.from('users').select('role').maybeSingle();
-    if (error || !data) return null;
-    return data.role as AppRole;
-  } catch {
-    return null;
-  }
+export function fetchRole(): Promise<RoleResult> {
+  return fetchRoleWith(() => supabase.from('users').select('role').maybeSingle());
 }
 
 /**
@@ -176,16 +172,20 @@ export async function signOut(): Promise<void> {
 // view simply does not live-update.
 // ---------------------------------------------------------------------------
 
-type QueryBuilder = {
-  then: (onfulfilled: (res: {data: unknown; error: unknown}) => void) => void;
-};
+// What a PostgREST select resolves to; `R` is inferred from the typed client's builder, so
+// the row type comes from the table (and the column list) rather than from the caller.
+type QueryBuilder<R> = PromiseLike<{data: R[] | null; error: unknown}>;
 
-export function liveQuery<T>(
+/**
+ * `adapt` turns a typed row into the domain value (see src/lib/domainRows.ts); there is no
+ * caller-named result type to cast to.
+ */
+export function liveQuery<R extends object, T>(
   table: string,
-  buildQuery: () => QueryBuilder,
+  buildQuery: () => QueryBuilder<R>,
+  adapt: (row: R) => T,
   onData: (rows: T[]) => void,
   onError: (error: unknown) => void,
-  timestampFields: readonly string[] = [],
 ): () => void {
   let active = true;
 
@@ -196,8 +196,7 @@ export function liveQuery<T>(
         onError(error);
         return;
       }
-      const rows = (data as unknown[]) ?? [];
-      onData(rows.map((row) => rowToDomain<T>(row, timestampFields)));
+      onData((data ?? []).map(adapt));
     });
   };
 

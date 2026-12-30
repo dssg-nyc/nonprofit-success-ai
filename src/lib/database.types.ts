@@ -856,6 +856,155 @@ export type Database = {
           },
         ];
       };
+      idempotency_claims: {
+        Row: {
+          claimed_at: string;
+          claimed_by: string;
+          key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          claimed_at?: string;
+          claimed_by: string;
+          key: string;
+        };
+        Update: {
+          claimed_at?: string;
+          claimed_by?: string;
+          key?: string;
+        };
+        Relationships: [];
+      };
+      journey_quests: {
+        Row: {
+          completed_at: string;
+          quest_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string;
+          quest_id: string;
+          user_id?: string;
+        };
+        Update: {
+          completed_at?: string;
+          quest_id?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      journey_status: {
+        Row: {
+          business_id: string;
+          contact_name: string | null;
+          contact_role: string | null;
+          decision: string;
+          reason: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          contact_name?: string | null;
+          contact_role?: string | null;
+          decision?: string;
+          reason?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          business_id?: string;
+          contact_name?: string | null;
+          contact_role?: string | null;
+          decision?: string;
+          reason?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "journey_status_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: true;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      learning_memberships: {
+        Row: {
+          expires_at: string | null;
+          source: string;
+          status: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          expires_at?: string | null;
+          source: string;
+          status: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          expires_at?: string | null;
+          source?: string;
+          status?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      learning_profiles: {
+        Row: {
+          role: string;
+          time_drain: string | null;
+          tools: string[];
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          role: string;
+          time_drain?: string | null;
+          tools?: string[];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          role?: string;
+          time_drain?: string | null;
+          tools?: string[];
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      lesson_progress: {
+        Row: {
+          completed_at: string;
+          lesson_id: string;
+          minutes_saved: number | null;
+          track_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string;
+          lesson_id: string;
+          minutes_saved?: number | null;
+          track_id: string;
+          user_id?: string;
+        };
+        Update: {
+          completed_at?: string;
+          lesson_id?: string;
+          minutes_saved?: number | null;
+          track_id?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       lessons: {
         Row: {
           business_id: string;
@@ -1022,25 +1171,6 @@ export type Database = {
           },
         ];
       };
-      model_call_budget: {
-        Row: {
-          calls: number;
-          user_id: string;
-          window_start: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          calls?: number;
-          user_id: string;
-          window_start: string;
-        };
-        Update: {
-          calls?: number;
-          user_id?: string;
-          window_start?: string;
-        };
-        Relationships: [];
-      };
       feedback_responses: {
         Row: {
           created_at: string;
@@ -1064,125 +1194,57 @@ export type Database = {
         Update: { [_ in never]: never };
         Relationships: [];
       };
-      journey_quests: {
+      model_budget_settings: {
         Row: {
-          completed_at: string;
-          quest_id: string;
-          user_id: string;
+          global_daily_cap: number;
+          id: boolean;
+          per_user_hourly_cap: number;
         };
         ComputedFields: never;
         Insert: {
-          completed_at?: string;
-          quest_id: string;
-          user_id?: string;
+          global_daily_cap?: number;
+          id?: boolean;
+          per_user_hourly_cap?: number;
         };
         Update: {
-          completed_at?: string;
-          quest_id?: string;
-          user_id?: string;
+          global_daily_cap?: number;
+          id?: boolean;
+          per_user_hourly_cap?: number;
         };
         Relationships: [];
       };
-      journey_status: {
+      model_call_budget: {
         Row: {
-          business_id: string;
-          contact_name: string | null;
-          contact_role: string | null;
-          decision: string;
-          reason: string | null;
-          updated_at: string;
+          calls: number;
+          user_id: string;
+          window_start: string;
         };
         ComputedFields: never;
         Insert: {
-          business_id: string;
-          contact_name?: string | null;
-          contact_role?: string | null;
-          decision?: string;
-          reason?: string | null;
-          updated_at?: string;
+          calls?: number;
+          user_id: string;
+          window_start: string;
         };
         Update: {
-          business_id?: string;
-          contact_name?: string | null;
-          contact_role?: string | null;
-          decision?: string;
-          reason?: string | null;
-          updated_at?: string;
+          calls?: number;
+          user_id?: string;
+          window_start?: string;
         };
         Relationships: [];
       };
-      learning_memberships: {
+      model_call_budget_global: {
         Row: {
-          expires_at: string | null;
-          source: string;
-          status: string;
-          updated_at: string;
-          user_id: string;
+          calls: number;
+          day: string;
         };
         ComputedFields: never;
         Insert: {
-          expires_at?: string | null;
-          source: string;
-          status: string;
-          updated_at?: string;
-          user_id: string;
+          calls?: number;
+          day: string;
         };
         Update: {
-          expires_at?: string | null;
-          source?: string;
-          status?: string;
-          updated_at?: string;
-          user_id?: string;
-        };
-        Relationships: [];
-      };
-      learning_profiles: {
-        Row: {
-          role: string;
-          time_drain: string | null;
-          tools: string[];
-          updated_at: string;
-          user_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          role: string;
-          time_drain?: string | null;
-          tools?: string[];
-          updated_at?: string;
-          user_id?: string;
-        };
-        Update: {
-          role?: string;
-          time_drain?: string | null;
-          tools?: string[];
-          updated_at?: string;
-          user_id?: string;
-        };
-        Relationships: [];
-      };
-      lesson_progress: {
-        Row: {
-          completed_at: string;
-          lesson_id: string;
-          minutes_saved: number | null;
-          track_id: string;
-          user_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          completed_at?: string;
-          lesson_id: string;
-          minutes_saved?: number | null;
-          track_id: string;
-          user_id?: string;
-        };
-        Update: {
-          completed_at?: string;
-          lesson_id?: string;
-          minutes_saved?: number | null;
-          track_id?: string;
-          user_id?: string;
+          calls?: number;
+          day?: string;
         };
         Relationships: [];
       };
@@ -1255,6 +1317,7 @@ export type Database = {
           foothold_score: number;
           hitl_tier: Database["public"]["Enums"]["scout_hitl_tier"];
           id: string;
+          idempotency_key: string | null;
           impact: string;
           mission: string;
           mission_source: string;
@@ -1305,6 +1368,7 @@ export type Database = {
           foothold_score: number;
           hitl_tier: Database["public"]["Enums"]["scout_hitl_tier"];
           id?: string;
+          idempotency_key?: string | null;
           impact?: string;
           mission: string;
           mission_source?: string;
@@ -1354,6 +1418,7 @@ export type Database = {
           foothold_score?: number;
           hitl_tier?: Database["public"]["Enums"]["scout_hitl_tier"];
           id?: string;
+          idempotency_key?: string | null;
           impact?: string;
           mission?: string;
           mission_source?: string;
@@ -1579,19 +1644,19 @@ export type Database = {
       };
       promoted_lessons: {
         Row: {
-          business_id: string | null;
-          engagement_id: string | null;
-          failure_factors: string[] | null;
-          id: string | null;
-          organization_id: string | null;
-          outcome: string | null;
+          business_id: string;
+          engagement_id: string;
+          failure_factors: string[];
+          id: string;
+          organization_id: string;
+          outcome: string;
           predicted_bucket: string | null;
           predicted_readiness: string | null;
           prediction_correct: boolean | null;
           promoted_at: string | null;
           promoted_by: string | null;
           scout_intake_id: string | null;
-          success_factors: string[] | null;
+          success_factors: string[];
         };
         ComputedFields: never;
         Insert: {
@@ -1657,9 +1722,9 @@ export type Database = {
       };
       provenance_chain: {
         Row: {
-          approval_agent: string | null;
-          approval_id: string | null;
-          approval_status: string | null;
+          approval_agent: string;
+          approval_id: string;
+          approval_status: string;
           audit_event_id: string | null;
           draft_id: string | null;
           draft_kind: string | null;
@@ -1668,7 +1733,7 @@ export type Database = {
           draft_source_type: Database["public"]["Enums"]["provenance_source"] | null;
           draft_supersedes_id: string | null;
           engagement_id: string | null;
-          entity_type: string | null;
+          entity_type: string;
           organization_id: string | null;
           reviewed_at: string | null;
           reviewer_id: string | null;
@@ -1708,6 +1773,7 @@ export type Database = {
         Returns: Json;
       };
       check_model_budget: { Args: { p_limit?: number }; Returns: number };
+      claim_idempotency_key: { Args: { p_key: string }; Returns: boolean };
       create_volunteer_team: { Args: Record<PropertyKey, never>; Returns: Json };
       current_engagement_stage: {
         Args: { p_business_id: string };
@@ -1715,6 +1781,10 @@ export type Database = {
           engagement_id: string;
           stage: Database["public"]["Enums"]["engagement_stage"];
         }[];
+      };
+      decide_approval: {
+        Args: { p_approval_id: string; p_decision: string; p_notes?: string };
+        Returns: Json;
       };
       derive_engagement_outcome: {
         Args: { p_business_id: string; p_engagement_id: string };
@@ -1751,8 +1821,16 @@ export type Database = {
       training_staff_view: { Args: { p_cohort?: string }; Returns: Json };
       join_volunteer_team: { Args: { p_invite_code: string }; Returns: Json };
       my_volunteer_team: { Args: Record<PropertyKey, never>; Returns: Json };
+      has_learning_access: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       promote_lesson: { Args: { p_lesson_id: string; p_notes?: string }; Returns: Json };
+      release_idempotency_key: { Args: { p_key: string }; Returns: undefined };
+      request_ethics_review: { Args: { p_business_id: string }; Returns: Json };
+      scout_intake_by_key: { Args: { p_key: string }; Returns: Json };
+      set_business_certification: {
+        Args: { p_business_id: string; p_certified: boolean };
+        Returns: Json;
+      };
       submit_architect_draft: {
         Args: { p_agent_run_id?: string; p_idempotency_key: string; p_payload: Json };
         Returns: string;
@@ -1766,6 +1844,10 @@ export type Database = {
         Returns: Json;
       };
       submit_scout_intake: { Args: { p_agent_run_id?: string; p_intake: Json }; Returns: Json };
+      submit_scout_intake_keyed: {
+        Args: { p_agent_run_id: string; p_idempotency_key: string; p_intake: Json };
+        Returns: Json;
+      };
       transition_engagement: {
         Args: {
           p_business_id: string;

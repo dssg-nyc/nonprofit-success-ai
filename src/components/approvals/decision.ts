@@ -16,31 +16,50 @@ export interface ApprovalRow {
 
 export const APPROVAL_COLUMNS = 'id, status, created_at, reviewed_at, notes';
 
-export interface DecisionPatch {
-  status: ApprovalDecision;
-  reviewer_id: string;
-  reviewed_at: string;
-  notes: string | null;
+export interface DecisionArgs {
+  p_approval_id: string;
+  p_decision: ApprovalDecision;
+  p_notes?: string;
 }
 
 /**
- * The update a decision writes. `approvals_update_admin` (0002_approvals) refuses a row
- * whose `reviewer_id` is not the caller or whose `reviewed_at` is null, so both are always
- * set here, from the signed-in user and the clock, never from the form.
+ * The arguments of `decide_approval()` (0018_hardening), the only way an approval leaves
+ * `pending`. The reviewer and the time are not here: the function takes them from the
+ * session and the database clock, so the form cannot name either.
  */
-export function decisionPatch(
-  decision: ApprovalDecision,
-  reviewerId: string,
-  now: Date,
-  notes: string,
-): DecisionPatch {
+export function decisionArgs(approvalId: string, decision: ApprovalDecision, notes: string): DecisionArgs {
   const trimmed = notes.trim();
   return {
-    status: decision,
-    reviewer_id: reviewerId,
-    reviewed_at: now.toISOString(),
-    notes: trimmed.length > 0 ? trimmed : null,
+    p_approval_id: approvalId,
+    p_decision: decision,
+    ...(trimmed.length > 0 ? { p_notes: trimmed } : {}),
   };
+}
+
+/** The row `decide_approval()` returns, checked: null when it is not the shape the control reads. */
+export function decidedRow(data: unknown): ApprovalRow | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const row = data as Record<string, unknown>;
+  const text = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+  if (!text(row.id) || !text(row.status) || !text(row.created_at)) return null;
+  return {
+    id: row.id,
+    status: row.status,
+    created_at: row.created_at,
+    reviewed_at: typeof row.reviewed_at === 'string' ? row.reviewed_at : null,
+    notes: typeof row.notes === 'string' ? row.notes : null,
+  };
+}
+
+/**
+ * What to tell the reviewer when `decide_approval()` refuses. 55000 is an approval someone
+ * already decided; P0002 and 42501 are one the caller cannot review.
+ */
+export function decisionErrorMessage(code: string | undefined): string {
+  if (code === '55000' || code === 'P0002' || code === '42501') {
+    return 'This approval was already decided, or you cannot review it. Reload to see its current state.';
+  }
+  return 'The decision was not saved. Try again.';
 }
 
 /** Only a pending approval can be decided. There is no un-approve. */

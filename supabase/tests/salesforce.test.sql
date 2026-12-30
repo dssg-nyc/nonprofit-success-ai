@@ -5,7 +5,7 @@
 
 \ir _shared/fixtures.psql
 
-select plan(12);
+select plan(14);
 
 -- ---------------------------------------------------------------------------
 -- No direct reads: every table is closed to the API roles
@@ -119,6 +119,15 @@ select is(
   (select email from salesforce.get_contacts(array[(select r ->> 'contact_id' from sf_first)])),
   'ana@example.org',
   'an admin reads a contact back by id'
+);
+
+select is(
+  has_function_privilege('anon', 'salesforce.upsert_applicant(text,text,text,text)', 'EXECUTE'),
+  false, 'anon cannot execute salesforce.upsert_applicant'
+);
+select is(
+  has_function_privilege('anon', 'salesforce.upsert_lead(jsonb)', 'EXECUTE'),
+  false, 'anon cannot execute salesforce.upsert_lead'
 );
 
 select * from finish();

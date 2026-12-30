@@ -19,7 +19,9 @@ This is a **Vite SPA** deployed to Vercel, not Next.js. Functions are discovered
 | `api/_http.ts` | Same — shared request-parsing utilities |
 | `api/_auth.ts` | Same — `authenticate()`, the caller's bearer token → user-scoped Supabase client |
 | `api/_request.ts` | Same — `handler()`: request id (`x-vercel-id`, else UUID) into the log context, uncaught throw → logged 500 `internal_error`, `x-request-id` on every response |
-| `api/_budget.ts` | Same — `checkModelBudget()`: the caller's hourly model-call budget (`check_model_budget()`, 0007) before a paid call |
+| `api/_budget.ts` | Same — `checkModelBudget()`: the caller's hourly and the deployment's daily model-call budget (`check_model_budget()`, 0007/0018) before a paid call |
+| `api/_idempotency.ts` | Same — `withIdempotencyClaim()`: claims the idempotency key (`claim_idempotency_key()`, 0019) before the model call, so two concurrent requests on one key make one call and the loser replays the winner's row (`409 draft_in_progress` after the wait). Wraps the three draft routes and `route-intake` |
+| `api/_intakeWriter.ts` | The intake route's service-role client (not exported); calls only `submit_scout_intake_keyed()` and `scout_intake_by_key()` |
 
 ## Function signature
 
@@ -59,7 +61,7 @@ Every agent endpoint follows the same shape. Rung 0 runs first in every route ex
 | 0. No / bad caller | `authenticate()` | `401 { error: 'unauthorized' }`; `503 auth_not_configured` (no Supabase URL/anon key) or `503 auth_unavailable` (Auth down) | Yes (`_auth.ts`) |
 | 1. Bad JSON | `parseJsonBody()` | `400 { error: 'invalid_json' }` | Yes (`_http.ts`) |
 | 2. Invalid input | Zod schema from `src/schemas/` | `400 { error: 'invalid_input' }` | No — a schema per route |
-| 3. Budget spent | `checkModelBudget()`, only with a model key configured | `429 { error: 'model_budget_exceeded' }` + `Retry-After` | Yes (`_budget.ts`) |
+| 3. Budget spent or uncountable | `checkModelBudget()`, only with a model key configured | `429 { error: 'model_budget_exceeded' }` + `Retry-After` (the caller's hour, or the deployment's day, 0018); a budget RPC error fails closed: `503 { error: 'budget_unavailable' }` + `Retry-After: 60` (`MODEL_BUDGET_FAIL_OPEN=1` overrides outside production) | Yes (`_budget.ts`) |
 | 4. Model failure | `callModel()` throws `GatewayError` | caught: the deterministic fallback is saved and answered, with the run id the gateway recorded | No — the fallback differs per agent |
 
 There is no "no model key" rung: every agent route has a deterministic fallback
@@ -97,13 +99,13 @@ a 2xx. `authenticate()` (`{ ok: true, userId, client }`) and `checkModelBudget()
 - `api/_env.ts` is the single place `/api` reads server-side env.
 - `requireModelKey()` returns the key or `null` — never throws.
 - `modelKeyConfigured()` returns a boolean: the health endpoint reports it, and the
-  routes skip the budget check when it is false (no paid call is about to happen).
-- `MODEL_CALLS_PER_HOUR` (read in `_budget.ts`) and `GATEWAY_PRICING` (read in
-  `src/model/pricing.ts`) are the two other server-only tunables; see `api/README.md`.
+  routes skip the budget check when it is false (no paid call is about to happen); `route-intake` is the exception and counts the session's budget first either way.
+- `MODEL_CALLS_PER_HOUR` and `MODEL_BUDGET_FAIL_OPEN` (read in `_budget.ts`) and `GATEWAY_PRICING` (read in
+  `src/model/pricing.ts`) are the other server-only tunables; see `api/README.md`.
 - `supabasePublicConfig()` returns `{ url, anonKey }` or `null` — `SUPABASE_URL` /
   `SUPABASE_ANON_KEY`, falling back to the public `VITE_` names. `_auth.ts` builds the
   user-scoped client from it. The service-role key is not read here; it lives only in
-  `src/observability/recorder.ts`.
+  `src/observability/recorder.ts` and `api/_intakeWriter.ts` (two server-only service-role clients, neither exported; the intake writer calls only `submit_scout_intake_keyed()` and `scout_intake_by_key()`).
 - A missing key is **supported state**: local dev has no key, fallbacks cover it.
 
 ## Security rules

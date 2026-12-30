@@ -7,11 +7,22 @@ on:
   # Lets cd.yml call this workflow and gate the deploy on it (`needs: ci`).
   workflow_call:
 
+permissions:
+  contents: read
+
+# One run per ref; a newer push cancels the older one. A workflow_call run gets the
+# caller's github.workflow/github.ref (cd.yml, "CD"), so a cd-invoked run never shares a
+# group with a standalone CI run, and cd.yml's own group (never cancelling main) governs it.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # cd.yml calls this file via workflow_call and gates the deploy on `needs: ci`, which waits
 # for every job below (ci, eval-heuristics, db-test, api-test), not just the one named `ci`.
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -20,6 +31,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run check:agents
       - run: npm run type-check
       # Performance budgets (budgets.json, docs/performance-budgets.md): going over fails CI.
       - run: node budgets.mjs time testSeconds npm run test
@@ -33,6 +45,7 @@ jobs:
 
   eval-heuristics:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -44,11 +57,12 @@ jobs:
 
   db-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: 3.7.0
       # The stack's ports sit inside Linux's ephemeral range, so an outgoing connection can
       # hold one first ("port is already allocated"). Keep the kernel off them.
       - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
@@ -66,6 +80,7 @@ jobs:
   # keys from `supabase status` and fails on zero tests, as db-test does.
   api-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -74,10 +89,39 @@ jobs:
           cache: npm
       - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: 3.7.0
       - run: npm ci
       # The stack's ports sit inside Linux's ephemeral range, so an outgoing connection can
       # hold one first ("port is already allocated"). Keep the kernel off them.
       - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: supabase start
       - run: make api-test
+
+  # Secret scan over the commits this run adds. Runs the gitleaks binary (same version as
+  # the pre-commit hook) instead of gitleaks-action, which needs a paid GITLEAKS_LICENSE on
+  # organisation repos. Not a full-history scan: history holds three known findings that
+  # are not live secrets (a public reCAPTCHA site key, a localStorage key name, the retired
+  # Firebase web config).
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks 8.24.3
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          sudo tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+      - name: Scan new commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # A push with no usable "before" (first push of a ref) scans the head commit alone.
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            range="-1 HEAD"
+          else
+            range="$BASE..HEAD"
+          fi
+          gitleaks git --redact --no-banner --log-opts="$range" .

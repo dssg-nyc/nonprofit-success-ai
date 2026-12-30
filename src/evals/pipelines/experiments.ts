@@ -28,12 +28,50 @@ import type { EvalReport, RunManifest } from '../types';
  * full run (graded rows, outputs, call log) stays in the git-ignored `runs/<id>/`.
  */
 
-/** The source files each prompt is built from, relative to `src/`. */
-const PROMPT_SOURCES: Record<string, string[]> = {
-  scout: ['agents/scout/schema.ts'],
-  architect: ['agents/architect/schema.ts'],
-  envoy: ['agents/envoy/schema.ts'],
-  chronicle: ['agents/chronicle/schema.ts'],
+/**
+ * Hash scheme of `promptHashes`. Scheme 1 (entries with no `promptHashScheme`) hashed only
+ * each agent's `schema.ts`; scheme 2 hashes every prompt input (`PROMPT_SOURCES`). Hashes
+ * from different schemes are never compared (`versionDrift`), so widening the list does not
+ * read every logged run as an unbumped edit. Bump this when `PROMPT_SOURCES` changes shape.
+ */
+export const PROMPT_HASH_SCHEME = 2;
+
+/** Shared by every agent prompt: the injection notice and `field()` / `partnerDataBlock()`. */
+const SHARED_PROMPT_SOURCES = ['guardrails/partnerData.ts'];
+
+/**
+ * The source files each prompt is built from, relative to `src/`: the agent's `schema.ts`
+ * (prompt builder), its `model.ts`, every relative module `schema.ts` imports, and the
+ * shared partner-data guardrail. A test asserts the schema imports stay covered.
+ */
+export const PROMPT_SOURCES: Record<string, string[]> = {
+  scout: [
+    'agents/scout/schema.ts',
+    'agents/scout/model.ts',
+    'agents/scout/routing.ts',
+    'schemas/scout.ts',
+    'types/index.ts',
+    ...SHARED_PROMPT_SOURCES,
+  ],
+  architect: [
+    'agents/architect/schema.ts',
+    'agents/architect/model.ts',
+    'agents/architect/plan.ts',
+    'types/index.ts',
+    ...SHARED_PROMPT_SOURCES,
+  ],
+  envoy: [
+    'agents/envoy/schema.ts',
+    'agents/envoy/model.ts',
+    'schemas/envoy.ts',
+    ...SHARED_PROMPT_SOURCES,
+  ],
+  chronicle: [
+    'agents/chronicle/schema.ts',
+    'agents/chronicle/model.ts',
+    'schemas/chronicle.ts',
+    ...SHARED_PROMPT_SOURCES,
+  ],
   judge: ['evals/graders/judges'],
 };
 
@@ -152,10 +190,15 @@ export function experimentEntry(report: EvalReport & { run: RunManifest }): Expe
  * Prompts whose source hash differs from an earlier logged run with the same declared
  * version — edited without a version bump. Entries without hashes (backfilled) are skipped.
  */
-export function versionDrift(run: RunManifest, log: Pick<RunManifest, 'promptVersions' | 'promptHashes'>[]): string[] {
+export function versionDrift(
+  run: Pick<RunManifest, 'promptVersions' | 'promptHashes' | 'promptHashScheme'>,
+  log: Pick<RunManifest, 'promptVersions' | 'promptHashes' | 'promptHashScheme'>[],
+): string[] {
   const drifted = new Set<string>();
   for (const entry of log) {
     if (!entry.promptHashes) continue;
+    // Only runs hashed over the same source list are comparable (absent scheme = 1).
+    if ((entry.promptHashScheme ?? 1) !== (run.promptHashScheme ?? 1)) continue;
     for (const [key, version] of Object.entries(run.promptVersions)) {
       const earlier = entry.promptHashes[key];
       if (entry.promptVersions[key] === version && earlier && earlier !== run.promptHashes?.[key]) drifted.add(key);

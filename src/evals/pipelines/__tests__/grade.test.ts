@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { grade as gradeArchitectScoring } from '../../graders/heuristic/architectScoring';
 import { grade as gradeScoutRouting } from '../../graders/heuristic/scoutRouting';
 import { evalCaseSchema } from '../../types';
-import { modelSamples, parseArgs } from '../grade';
+import { modelSamples, parseArgs, parseExperimentLog, parseTargets } from '../grade';
 
 const FIXTURES_DIR = resolve(__dirname, '..', '..', 'fixtures');
 
@@ -105,5 +105,49 @@ describe('modelSamples', () => {
     expect(() => modelSamples({ EVAL_MODEL_SAMPLES: '0' })).toThrow(/positive integer/);
     expect(() => modelSamples({ EVAL_MODEL_SAMPLES: '1.5' })).toThrow(/positive integer/);
     expect(() => modelSamples({ EVAL_MODEL_SAMPLES: 'many' })).toThrow(/positive integer/);
+  });
+});
+
+describe('parseTargets', () => {
+  const known = ['scout_routing_pass_rate', 'pulse_health_pass_rate'];
+
+  it('accepts known metrics with thresholds in [0, 1], and an empty file', () => {
+    expect(parseTargets('scout_routing_pass_rate: 1.0\n', known)).toEqual({ scout_routing_pass_rate: 1 });
+    expect(parseTargets('# nothing active\n', known)).toEqual({});
+  });
+
+  it('fails on a typo, a string threshold, or an out-of-range number', () => {
+    expect(() => parseTargets('scout_routing_pas_rate: 1.0\n', known)).toThrow(/targets\.yaml is invalid/);
+    expect(() => parseTargets('scout_routing_pass_rate: "1.0"\n', known)).toThrow(/targets\.yaml is invalid/);
+    expect(() => parseTargets('scout_routing_pass_rate: 1.5\n', known)).toThrow(/targets\.yaml is invalid/);
+    expect(() => parseTargets('- a list\n', known)).toThrow(/targets\.yaml is invalid/);
+  });
+
+  it('the checked-in targets.yaml is valid against the registry', () => {
+    const text = readFileSync(resolve(__dirname, '..', '..', 'targets.yaml'), 'utf-8');
+    expect(() => parseTargets(text)).not.toThrow();
+  });
+});
+
+describe('parseExperimentLog', () => {
+  it('skips and counts malformed lines instead of crashing', () => {
+    const good = JSON.stringify({
+      id: 'r',
+      label: null,
+      git: { commit: null, dirty: null },
+      promptVersions: {},
+      promptHashes: null,
+      fixtures: null,
+      flags: { judges: false, model: true, gate: false },
+    });
+    const text = [good, '{not json', '', JSON.stringify({ id: 1 }), good].join('\n');
+    const { entries, skipped } = parseExperimentLog(text);
+    expect(entries).toHaveLength(2);
+    expect(skipped).toBe(2);
+  });
+
+  it('reads the checked-in log with nothing skipped', () => {
+    const text = readFileSync(resolve(__dirname, '..', '..', 'experiments', 'log.jsonl'), 'utf-8');
+    expect(parseExperimentLog(text).skipped).toBe(0);
   });
 });

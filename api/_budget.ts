@@ -12,16 +12,23 @@ import type { UserClient } from './_auth.js';
  * function so the policy lives in one place. A client calling the RPC directly can only
  * spend its own budget faster.
  *
- * Three outcomes. 53400 is the limit: the caller gets 429 with `Retry-After` (or, on the
- * public intake, the deterministic fallback). 42501 is a caller the database cannot
- * identify — the token verified but `auth.uid()` is null — which is an auth failure, not
- * a budget one, so it is 401 like `_auth.ts` would give. Everything else fails open: a
- * database that cannot count calls is logged (`step: budget`) and the request continues,
- * because the same outage breaks the write at the end of the route anyway and a budget
- * must never be the reason an otherwise healthy request is refused. The log level says
- * which kind of "else" it was: 42883 (function missing — 0007 not applied) is an `error`
- * on every call, since that deployment has no budget at all; a transient failure is a
- * `warn`.
+ * Four outcomes. 53400 is a limit: the caller gets 429 with `Retry-After` (or, on the
+ * public intake, the deterministic fallback). The function's message says which one — the
+ * caller's hour, or the deployment's day (0018: a ceiling across all users, set in
+ * `model_budget_settings`, which also caps what `p_limit` can ask for). 42501 is a caller
+ * the database cannot identify — the token verified but `auth.uid()` is null — which is an
+ * auth failure, not a budget one, so it is 401 like `_auth.ts` would give.
+ *
+ * Everything else FAILS CLOSED: 503 `budget_unavailable`, and no model call. A budget that
+ * cannot be counted is not a budget, and the failures that land here (the function
+ * missing, the database unreachable) are the ones an attacker would most like to be free.
+ * A route with a deterministic fallback can still answer from it. The log level says which
+ * kind it was: 42883 (function missing — migration not applied) is an `error` on every
+ * call; a transient failure is a `warn`.
+ *
+ * `MODEL_BUDGET_FAIL_OPEN=1` restores the old behaviour for a local stack that has not
+ * applied the migrations. It is ignored in production (`VERCEL_ENV=production`), and every
+ * call it lets through is logged as `budget_fail_open`.
  */
 
 const DEFAULT_LIMIT = 20;
@@ -33,24 +40,59 @@ export function modelCallsPerHour(): number {
 
 export type BudgetResult =
   | { ok: true; remaining: number | null }
-  /** `status` lets a route treat the limit (429) and an unidentified caller (401) apart. */
-  | { ok: false; status: 401 | 429; response: Response };
+  /**
+   * `status` lets a route tell the limit (429), an unidentified caller (401) and a budget
+   * that could not be checked (503) apart.
+   */
+  | {
+      ok: false;
+      status: 401 | 429 | 503;
+      /** On a 429, whose limit it was: the caller's hour or the deployment's day. */
+      limit?: 'user' | 'global';
+      response: Response;
+    };
 
 /** The function does not exist (0007 not applied) or is not callable: a deployment fault. */
 const MISCONFIGURED = new Set(['42883', '42P01']);
+
+/** The dev override: never in production, whatever the variable says. */
+export function budgetFailOpen(): boolean {
+  return process.env.MODEL_BUDGET_FAIL_OPEN === '1' && process.env.VERCEL_ENV !== 'production';
+}
+
+function unavailable(code: string): BudgetResult {
+  if (budgetFailOpen()) {
+    log('warn', 'route_failure', { step: 'budget', code: 'budget_fail_open', detail: code });
+    return { ok: true, remaining: null };
+  }
+  return {
+    ok: false,
+    status: 503,
+    response: Response.json({ error: 'budget_unavailable' }, { status: 503, headers: { 'Retry-After': '60' } }),
+  };
+}
+
+/** Seconds until the window that refused the call rolls over: the UTC day, or the clock hour. */
+function retryAfterSeconds(global: boolean, nowMs: number): number {
+  const now = Math.floor(nowMs / 1000);
+  const window = global ? 86_400 : 3600;
+  return window - (now % window);
+}
 
 export async function checkModelBudget(client: UserClient): Promise<BudgetResult> {
   try {
     const { data, error } = await client.rpc('check_model_budget', { p_limit: modelCallsPerHour() });
     if (!error) return { ok: true, remaining: typeof data === 'number' ? data : null };
     if (error.code === '53400') {
-      const secondsLeft = 3600 - (Math.floor(Date.now() / 1000) % 3600);
+      const global = /global/i.test(error.message ?? '');
+      if (global) log('error', 'route_failure', { step: 'budget', code: 'global_budget_exceeded' });
       return {
         ok: false,
         status: 429,
+        limit: global ? 'global' : 'user',
         response: Response.json(
           { error: 'model_budget_exceeded' },
-          { status: 429, headers: { 'Retry-After': String(secondsLeft) } },
+          { status: 429, headers: { 'Retry-After': String(retryAfterSeconds(global, Date.now())) } },
         ),
       };
     }
@@ -69,11 +111,11 @@ export async function checkModelBudget(client: UserClient): Promise<BudgetResult
     log(MISCONFIGURED.has(code) ? 'error' : 'warn', 'route_failure', {
       step: 'budget',
       code,
-      ...(MISCONFIGURED.has(code) ? { detail: 'check_model_budget missing: migration 0007 not applied' } : {}),
+      ...(MISCONFIGURED.has(code) ? { detail: 'check_model_budget missing: migrations not applied' } : {}),
     });
-    return { ok: true, remaining: null };
+    return unavailable(code);
   } catch (err) {
     log('error', 'route_failure', { step: 'budget', code: 'budget_threw', errorName: errorName(err) });
-    return { ok: true, remaining: null };
+    return unavailable('budget_threw');
   }
 }

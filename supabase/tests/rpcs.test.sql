@@ -5,7 +5,7 @@
 
 \ir _shared/fixtures.psql
 
-select plan(235);
+select plan(260);
 
 -- submit_architect_draft() — 0004_drafts (assessment + L3 charter approval + audit, one txn)
 -- ---------------------------------------------------------------------------
@@ -1073,13 +1073,32 @@ select throws_ok(
   'scoping needs an approved assessment approval for this business (0005_lifecycle)'
 );
 
--- The ethics committee's approval, as the superuser (no writer exists yet, lifecycle.md §4).
-reset role;
-insert into approvals (organization_id, agent, entity_type, entity_id, hitl_tier, status,
-                       reviewer_id, reviewed_at)
-values (:org_id, 'architect', 'assessment', '387980d0-271f-5351-961c-e561be1b724a', 'L3',
-        'approved', :admin_id, now());
+-- The ethics committee's approval, through the RPCs only (0018_hardening): the admin
+-- opens the review of the business's assessment, then decides it. No superuser insert.
 select tests.login_as(:admin_id);
+
+create temp table ethics_review on commit drop as
+  select request_ethics_review('8b3c620b-763d-5261-9a9d-f01e32d5d934') as r;
+grant select on ethics_review to authenticated;
+
+select is(
+  (select r ->> 'status' from ethics_review),
+  'pending',
+  'request_ethics_review opens a pending review of the business''s assessment (0018_hardening)'
+);
+
+select is(
+  (select decide_approval((r ->> 'approval_id')::uuid, 'approved') ->> 'status' from ethics_review),
+  'approved',
+  'the committee''s approval is decided through decide_approval (0018_hardening)'
+);
+
+select results_eq(
+  $$ select request_ethics_review('8b3c620b-763d-5261-9a9d-f01e32d5d934') ->> 'approval_id',
+            request_ethics_review('8b3c620b-763d-5261-9a9d-f01e32d5d934') ->> 'created' $$,
+  $$ select r ->> 'approval_id', 'false' from ethics_review $$,
+  'a second request_ethics_review returns the same approval with created = false (0018_hardening)'
+);
 
 select is(
   (select transition_engagement('8b3c620b-763d-5261-9a9d-f01e32d5d934',
@@ -1972,9 +1991,19 @@ select ok(
 
 -- provenance_chain: an Envoy draft, decided by the admin ---------------------------
 
-update approvals
-   set status = 'approved', reviewer_id = :admin_id, reviewed_at = now()
+-- 0018_hardening: the decision goes through decide_approval(), as the admin. The approval
+-- was expired by the re-submit, which decide_approval refuses, so the fixture is returned
+-- to pending as the superuser first (an app state only the superuser can force).
+update approvals set status = 'pending', reviewer_id = null, reviewed_at = null
  where idempotency_key = 'envoy-key-0001';
+
+select tests.login_as(:admin_id);
+select lives_ok(
+  $$ select decide_approval((select id from approvals where idempotency_key = 'envoy-key-0001'),
+                            'approved') $$,
+  'the admin approves the Envoy approval through decide_approval (0018_hardening)'
+);
+reset role;
 
 select has_view('public', 'provenance_chain', 'the provenance_chain view exists (0006_views)');
 
@@ -2306,6 +2335,187 @@ select is(
     'final_bucket', 'Analytics & Insight', 'reopened', false, 'replayed', false
   ),
   'a different final bucket reviews the intake as edited (0008)'
+);
+
+-- ---------------------------------------------------------------------------
+-- decide_approval() and request_ethics_review() — 0018_hardening.
+--
+-- Fixtures, as the superuser: four bare pending approvals (A1-A4) for the state rules, and
+-- the pending approvals the earlier Envoy / Chronicle blocks left behind for the draft
+-- stamping (envoy-key-0003 / -0002: communications).
+-- ---------------------------------------------------------------------------
+
+reset role;
+
+insert into approvals (id, organization_id, agent, entity_type, entity_id, hitl_tier, status)
+values
+  ('a1000000-0000-4000-8000-000000000001', :org_id, 'system', 'transition', '53939e32-79f1-50fa-afcc-87e61809fc30', 'L3', 'pending'),
+  ('a1000000-0000-4000-8000-000000000002', :org_id, 'system', 'transition', '53939e32-79f1-50fa-afcc-87e61809fc30', 'L3', 'pending'),
+  ('a1000000-0000-4000-8000-000000000003', :org_id, 'system', 'transition', '53939e32-79f1-50fa-afcc-87e61809fc30', 'L3', 'pending'),
+  ('a1000000-0000-4000-8000-000000000004', :org_id, 'system', 'transition', '53939e32-79f1-50fa-afcc-87e61809fc30', 'L3', 'pending');
+
+select tests.login_as(:alice_id);
+select throws_ok(
+  $$ select decide_approval('a1000000-0000-4000-8000-000000000001', 'approved') $$,
+  '42501', null,
+  'a non-admin cannot call decide_approval (0018_hardening)'
+);
+
+select tests.login_as(:rival_id);
+select throws_ok(
+  $$ select decide_approval('a1000000-0000-4000-8000-000000000001', 'approved') $$,
+  'P0002', null,
+  'an admin of another organization cannot see the approval: P0002 (0018_hardening)'
+);
+
+select tests.login_as(:admin_id);
+select throws_ok(
+  $$ select decide_approval('a1000000-0000-4000-8000-000000000001', 'maybe') $$,
+  '22023', null,
+  'a decision other than approved / rejected is refused (0018_hardening)'
+);
+
+select throws_ok(
+  $$ select decide_approval('a1000000-0000-4000-8000-0000000000ff', 'approved') $$,
+  'P0002', null,
+  'an unknown approval id is P0002 (0018_hardening)'
+);
+
+select is(
+  (select decide_approval('a1000000-0000-4000-8000-000000000001', 'approved', 'Looks right') ->> 'status'),
+  'approved',
+  'an org admin CAN approve a pending approval; the result carries the status (0018_hardening)'
+);
+
+select results_eq(
+  $$ select status::text, reviewer_id::text, reviewed_at is not null, notes
+       from approvals where id = 'a1000000-0000-4000-8000-000000000001' $$,
+  $$ values ('approved'::text, '33333333-3333-3333-3333-333333333333'::text, true, 'Looks right'::text) $$,
+  'the approval records the reviewer, the time and the notes (0018_hardening)'
+);
+
+select throws_ok(
+  $$ select decide_approval('a1000000-0000-4000-8000-000000000001', 'rejected') $$,
+  '55000', null,
+  'an approved approval cannot be rejected afterwards (0018_hardening)'
+);
+
+select is(
+  (select decide_approval('a1000000-0000-4000-8000-000000000002', 'rejected') ->> 'status'),
+  'rejected',
+  'an org admin CAN reject a pending approval (0018_hardening)'
+);
+
+select throws_ok(
+  $$ select decide_approval('a1000000-0000-4000-8000-000000000002', 'approved') $$,
+  '55000', null,
+  'a rejected approval cannot be approved afterwards (0018_hardening)'
+);
+
+select throws_ok(
+  $$ update approvals set status = 'rejected'
+      where id = 'a1000000-0000-4000-8000-000000000001' $$,
+  '42501', null,
+  'an admin cannot rewrite an approved row with a direct UPDATE (0018_hardening)'
+);
+
+select is(
+  (select count(*)::int from audit_events
+    where action = 'approval.decided'
+      and entity_id = 'a1000000-0000-4000-8000-000000000001'
+      and actor_id = '33333333-3333-3333-3333-333333333333'
+      and detail ->> 'decision' = 'approved'),
+  1,
+  'deciding an approval writes an approval.decided audit event (0018_hardening)'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.approvals', 'UPDATE'),
+  'authenticated holds no UPDATE privilege on approvals (0018_hardening)'
+);
+
+-- The linked draft carries the decision.
+-- Earlier blocks moved these two communications to 'approved' as the superuser (the send
+-- tests); put them back to 'draft' so decide_approval has a draft to stamp.
+reset role;
+update communications set status = 'draft', approved_by = null, approved_at = null
+ where id in (select draft_id from approvals where idempotency_key in ('envoy-key-0002', 'envoy-key-0003'));
+select tests.login_as(:admin_id);
+
+select is(
+  (select decide_approval(id, 'approved') ->> 'status' from approvals where idempotency_key = 'envoy-key-0003'),
+  'approved',
+  'the admin approves a pending Envoy approval (0018_hardening)'
+);
+
+select results_eq(
+  $$ select c.status, c.approved_by::text, c.approved_at is not null
+       from communications c join approvals a on a.draft_id = c.id
+      where a.idempotency_key = 'envoy-key-0003' $$,
+  $$ values ('approved'::text, '33333333-3333-3333-3333-333333333333'::text, true) $$,
+  'approving a communication approval stamps the communication approved, by the admin, with a time (0018_hardening)'
+);
+
+select is(
+  (select decide_approval(id, 'rejected') ->> 'status' from approvals where idempotency_key = 'envoy-key-0002'),
+  'rejected',
+  'the admin rejects another pending Envoy approval (0018_hardening)'
+);
+
+select results_eq(
+  $$ select c.status, c.approved_by is null, c.approved_at is null
+       from communications c join approvals a on a.draft_id = c.id
+      where a.idempotency_key = 'envoy-key-0002' $$,
+  $$ values ('rejected'::text, true, true) $$,
+  'rejecting a communication approval marks it rejected and leaves approved_by / approved_at null (0018_hardening)'
+);
+
+-- A story approval stamps its chronicle_drafts row. This failed until 0018 left the
+-- generated `provisional` column out of the draft content trigger's comparison.
+reset role;
+select a.id as story_approval_id, a.draft_id as story_draft_id
+  from approvals a join chronicle_drafts d on d.id = a.draft_id
+ where a.entity_type = 'story' and a.organization_id = :org_id
+ order by a.created_at desc limit 1 \gset
+update approvals set status = 'pending', reviewer_id = null, reviewed_at = null
+ where id = :'story_approval_id';
+update chronicle_drafts set status = 'draft', approved_by = null, approved_at = null
+ where id = :'story_draft_id';
+select tests.login_as(:admin_id);
+
+select is(
+  (select decide_approval(:'story_approval_id', 'approved') ->> 'status'),
+  'approved',
+  'the admin approves a pending story approval (0018_hardening)'
+);
+
+select results_eq(
+  format($$ select status, approved_by::text, approved_at is not null
+              from chronicle_drafts where id = %L $$, :'story_draft_id'),
+  $$ values ('approved'::text, '33333333-3333-3333-3333-333333333333'::text, true) $$,
+  'approving a story approval stamps the Chronicle draft approved, by the admin, with a time (0018_hardening)'
+);
+
+select throws_ok(
+  format($$ update chronicle_drafts set headline = 'rewritten' where id = %L $$, :'story_draft_id'),
+  '42501', null,
+  'the draft content is still not writable by an admin (0018_hardening)'
+);
+
+-- request_ethics_review: the business of the scoping test is past data_ethics_committee
+-- by now, and an idempotent repeat is covered on a business still at that stage below.
+select tests.login_as(:alice_id);
+select throws_ok(
+  $$ select request_ethics_review('8b3c620b-763d-5261-9a9d-f01e32d5d934') $$,
+  '42501', null,
+  'a non-admin cannot request an ethics review (0018_hardening)'
+);
+
+select tests.login_as(:admin_id);
+select throws_ok(
+  $$ select request_ethics_review('8b3c620b-763d-5261-9a9d-f01e32d5d934') $$,
+  '55000', null,
+  'an ethics review is refused for a business that is not at data_ethics_committee (0018_hardening)'
 );
 
 reset role;

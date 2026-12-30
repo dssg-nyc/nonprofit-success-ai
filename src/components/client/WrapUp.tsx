@@ -9,7 +9,7 @@ import type { Engagement } from '../../types';
  */
 export default function WrapUp({ engagements }: { engagements: readonly Engagement[] }) {
   const reduce = useReducedMotion();
-  const project = engagements.find((e) => e.stage === 'hackathon_ready')?.hackathon_project;
+  const project = engagements.find((e) => e.stage === 'hackathon_ready')?.hackathonProject;
   const keepRunning = [
     'Name one person who owns the tool day to day.',
     'Write down where the data comes from and how often it updates.',

@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ErrorBanner } from '../ErrorBanner';
 import { reportSupabaseError } from '../supabaseErrors';
-import { supabase, liveQuery, OperationType } from '../../lib/supabase';
+import { supabase, liveQuery, rowToDomain, OperationType } from '../../lib/supabase';
+import { engagementFromRow } from '../../lib/domainRows';
 import { scoutIntakeFromRow } from '../../lib/scoutIntake';
 import { deriveCurrentStage } from '../../lib/lifecycle';
 import { suggestCsaAnswers } from '../../agents/architect/suggest';
@@ -56,30 +57,32 @@ export default function ArchitectQueue() {
     };
     // Admin-scoped at the database; a non-admin sees empty lists, not errors.
     const unsubs = [
-      liveQuery<Record<string, unknown>>(
+      liveQuery(
         'scout_intakes',
         () => supabase.from('scout_intakes').select('*').eq('review_status', 'reviewed'),
-        (rows) => { setIntakes(rows.map(scoutIntakeFromRow)); setLoading(false); },
+        (row) => scoutIntakeFromRow(rowToDomain(row, ['submittedAt', 'reviewedAt'])),
+        (rows) => { setIntakes(rows); setLoading(false); },
         fail('scout_intakes', 'Could not load approved partners. The list below may be empty or stale.'),
-        ['submittedAt', 'reviewedAt'],
       ),
-      liveQuery<BusinessRow>(
+      liveQuery(
         'businesses',
         () => supabase.from('businesses').select('id, name, scout_intake_id'),
+        (r): BusinessRow => ({ id: r.id, name: r.name, scoutIntakeId: r.scout_intake_id }),
         setBusinesses,
         fail('businesses', 'Could not load partner names. Some rows may show the intake name instead.'),
       ),
-      liveQuery<Engagement>(
+      liveQuery(
         'engagements',
         () => supabase.from('engagements').select('*'),
+        engagementFromRow,
         setEngagements,
         fail('engagements', 'Could not load engagements. Stages may be missing.'),
-        ['updatedAt'],
       ),
-      liveQuery<{ id: string }>(
+      liveQuery(
         'architect_assessments',
         () => supabase.from('architect_assessments').select('id'),
-        (rows) => setAssessedIds(new Set(rows.map(r => r.id))),
+        (r) => r.id,
+        (ids) => setAssessedIds(new Set(ids)),
         fail('architect_assessments', 'Could not load assessment status. Rows may be in the wrong tab.'),
       ),
     ];

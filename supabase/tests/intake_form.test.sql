@@ -27,7 +27,8 @@ $$;
 -- ---------------------------------------------------------------------------
 -- submit_scout_intake() files the new answers
 -- ---------------------------------------------------------------------------
-select tests.login_anonymous(:anon_user_id);
+-- 0018_hardening: submit_scout_intake() is service_role only, so the route's identity files it.
+select tests.as_service();
 
 create temp table filed on commit drop as
   select (submit_scout_intake(tests.form_payload()) ->> 'intake_id')::uuid as id;
@@ -38,7 +39,7 @@ create temp table filed_none on commit drop as
     '{"mission": "", "mission_source": "none", "mission_source_url": null, "website_lookup": "unavailable"}')) ->> 'intake_id')::uuid as id;
 grant select on filed, filed_old, filed_none to authenticated;
 
-select ok((select id from filed) is not null, 'an anonymous session files an Apply-form intake');
+select ok((select id from filed) is not null, 'the route (service_role) files an Apply-form intake');
 
 reset role;
 
@@ -72,7 +73,7 @@ select results_eq(
 -- ---------------------------------------------------------------------------
 -- The column checks refuse what the form cannot send
 -- ---------------------------------------------------------------------------
-select tests.login_anonymous(:anon_user_id);
+select tests.as_service();
 
 select throws_ok($$ select submit_scout_intake(tests.form_payload('{"org_type": "Club"}')) $$,
   '23514', null, 'an org type outside the form''s list is refused');
@@ -94,6 +95,8 @@ select throws_ok($$ select submit_scout_intake(tests.form_payload('{"mission_sou
 -- ---------------------------------------------------------------------------
 -- salesforce.upsert_lead — the stand-in Lead (#84)
 -- ---------------------------------------------------------------------------
+select tests.login_anonymous(:anon_user_id);
+
 create temp table lead_first on commit drop as
   select salesforce.upsert_lead('{"FirstName": "Ana", "LastName": "Ruiz", "Company": "Pgtap Lead Org",
     "Email": "Ana.Lead@Example.org", "Title": "ED", "Deliverables__c": "Map;Dashboard",

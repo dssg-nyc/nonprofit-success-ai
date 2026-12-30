@@ -21,7 +21,7 @@ const NO_EVALS = {
   message: "Nothing imports src/evals/ — the harness imports agents, never the reverse.",
 };
 const NO_RECORDER = {
-  regex: String.raw`(^|/)observability/recorder$`,
+  regex: String.raw`(^|/)observability/recorder(\.js)?$`,
   message: "The recorder (service role) is written only through the gateway (src/model/) or api/.",
 };
 const NO_SDK = {
