@@ -117,9 +117,9 @@ of pilot data by editing the function in a new migration.
 Setup, once, by someone with hosted access:
 
 - [ ] Apply `0020_agent_alert` to the hosted database.
-- [ ] GitHub repository secret `CRON_SECRET`, the same value Vercel Production holds.
+- [x] GitHub repository secret `CRON_SECRET`, the same value Vercel Production holds. *(2026-12-30)*
 - [ ] GitHub repository variable `PORTAL_URL`, the production address.
-- [ ] **Fire it once:** Actions, "agent-alert", Run workflow, tick "simulate". Confirm the
+- [x] *(2026-12-30)* **Fire it once:** Actions, "agent-alert", Run workflow, tick "simulate". Confirm the
       issue appears and the email arrives, then close the issue.
 
 To look at the numbers behind an alert, in the Supabase SQL editor:
@@ -140,8 +140,10 @@ are kept only for the plan's default, which is short on Hobby.
 - [ ] Decide whether request logs also need 30 days. If yes: a paid Vercel plan or a log
       drain. Record which.
 
-Proven: _the function, the route and the workflow are tested in the repository (pgTAP,
-Vitest, actionlint). The alert has not fired in production. Record the date it does._
+Proven: 2026-12-30. A run with "simulate" opened an `agent-alert` issue, failed the run and
+GitHub's email arrived. `CRON_SECRET` is set in GitHub and Vercel (rotated that day). The
+first real run found that `/api/keepalive` had always answered 503, because it treated
+Postgres refusing the anon role as a failure; fixed the same day.
 
 ## 3. Pausing the agents
 
