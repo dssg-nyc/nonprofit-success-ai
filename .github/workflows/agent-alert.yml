@@ -1,0 +1,91 @@
+name: agent-alert
+
+# Daily check on the agents in production (#137, roadmap D44). Calls /api/keepalive, which
+# answers one question from agent_alert_status() (0020_agent_alert): over the last 24 hours,
+# is any agent with at least five runs over 10% errors or 30% fallbacks? The answer is a
+# status and the agents' names only.
+#
+# On an alert the run fails (GitHub emails whoever last edited this schedule) and an issue
+# labelled `agent-alert` is opened, or commented on if one is already open. What to do next:
+# docs/operations.md §3, pausing the agents.
+#
+# Setup, once: repository variable PORTAL_URL (the production address, no trailing path) and
+# repository secret CRON_SECRET (the same value Vercel holds). Without them, or when the
+# route cannot read the status, the run fails loudly instead of reporting green.
+#
+# To test that an alert reaches people, run it by hand with "simulate" ticked. That skips
+# the route and takes the alert path. Detection itself is covered by
+# supabase/tests/agent_alert.test.sql in CI.
+
+on:
+  schedule:
+    - cron: "30 13 * * *"
+  workflow_dispatch:
+    inputs:
+      simulate:
+        description: "Test the alert path without calling the portal"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PORTAL_URL: ${{ vars.PORTAL_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      SIMULATE: ${{ inputs.simulate }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Ask the portal
+        id: ask
+        run: |
+          if [ "$SIMULATE" = "true" ]; then
+            { echo "status=alert"; echo "agents=(test, no agent is failing)"; echo "test=true"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$PORTAL_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::Variable PORTAL_URL or secret CRON_SECRET is not set. Nothing was checked."
+            exit 1
+          fi
+          body=$(curl --fail --silent --show-error --max-time 30 \
+            -H "Authorization: Bearer $CRON_SECRET" "${PORTAL_URL%/}/api/keepalive") || {
+              echo "::error::The portal did not answer. Nothing was checked."
+              exit 1
+            }
+          status=$(echo "$body" | jq -r '.agents.status // empty')
+          agents=$(echo "$body" | jq -r '(.agents.agents // []) | join(", ")')
+          if [ "$status" != "ok" ] && [ "$status" != "alert" ]; then
+            echo "::error::The portal answered without an agent status (migration 0020 not applied, or the service-role key is missing). Nothing was checked."
+            exit 1
+          fi
+          { echo "status=$status"; echo "agents=$agents"; echo "test=false"; } >> "$GITHUB_OUTPUT"
+          echo "Status: $status ${agents:+($agents)}"
+
+      - name: Raise the alert
+        if: steps.ask.outputs.status == 'alert'
+        env:
+          AGENTS: ${{ steps.ask.outputs.agents }}
+          IS_TEST: ${{ steps.ask.outputs.test }}
+        run: |
+          prefix=""; [ "$IS_TEST" = "true" ] && prefix="[test] "
+          text="${prefix}Over the last 24 hours these agents were over the error or fallback threshold: ${AGENTS}.
+
+          Thresholds: at least 5 runs, and more than 10% errors or 30% fallbacks. Rates per agent: the \`agent_run_metrics\` view, as staff. Pausing the agents: \`docs/operations.md\` §3.
+
+          Run: ${RUN_URL}"
+          gh label create agent-alert --color B60205 --description "An agent is failing or falling back too often" --force
+          open=$(gh issue list --label agent-alert --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$text"
+          else
+            gh issue create --title "${prefix}Agent alert: error or fallback rate over threshold" --label agent-alert --body "$text"
+          fi
+          echo "::error::Agent alert: ${AGENTS}"
+          exit 1

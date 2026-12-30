@@ -274,7 +274,7 @@ export default function ArchitectAssessment() {
             <Field label="Q2 — Organization size (staff, volunteers, budget scale)" {...sug('q2_org_size')}>
               <input required value={answers.q2_org_size} onChange={e => update('q2_org_size', e.target.value)} className={inputClass} />
             </Field>
-            <Field label="Q3 — Who is the point of contact for this engagement?" {...sug('q3_poc')}>
+            <Field label="Q3 — Role of the point of contact for this engagement (a role, not a name)" {...sug('q3_poc')}>
               <input required value={answers.q3_poc} onChange={e => update('q3_poc', e.target.value)} className={inputClass} />
             </Field>
           </Section>

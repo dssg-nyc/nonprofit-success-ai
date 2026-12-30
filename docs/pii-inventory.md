@@ -49,7 +49,7 @@ a person.
 | `scout_intakes` | `salesforce_contact_id`, `salesforce_lead_id` | Ids | None |
 | `scout_intakes` | `problem_description`, `current_systems`, `timeline`, `scale`, `review_notes` | Free text about the organization | A person could be named in it |
 | `scout_intakes` | `rationale` | Scout's reasons | **Holds the contact's name and title. Gap 2** |
-| `architect_assessments` | `q3_poc` | "Who is the point of contact?" | **A person's name by design. Gap 3** |
+| `architect_assessments` | `q3_poc` | "Role of the point of contact (a role, not a name)" | A role since 2026-12-30; older rows may hold a name. **Gap 3** |
 | `architect_assessments` | Other `q*` answers | Free text about the organization | A person could be named in it |
 | `engagements` | `notes` | Staff notes | A person could be named in it |
 | `communications`, `chronicle_drafts` | `subject`, `body` | Drafts. Envoy's greet "the {organization} team", not a person | A staff edit could add a name |
@@ -115,9 +115,11 @@ print fixture inputs and model output, so the same rule covers them.
    quotes `contact_name_role`, and the model's rationale can repeat it. Both are saved to
    `scout_intakes.rationale`. The Lead poll writes no portal row, so this also closes with the old route. No row can be created from the portal
    today (#89), so no new data is landing.
-3. **`architect_assessments.q3_poc` stores a name.** Staff type the engagement's point of
-   contact, and the form suggests it from the Salesforce Contact. Decide: keep a role
-   there, or store a `salesforce_contact_id`. Not decided.
+3. **`architect_assessments.q3_poc` stored a name.** Narrowed 2026-12-30 (#137): the form
+   now asks for the contact's role, not their name, and the suggestion from the intake
+   carries the role only. Still open: it is a free-text box, so a name can be typed, and
+   rows written before this change may hold one. Those rows need a one-time review on the
+   hosted database (`docs/operations.md`, "After the pilot gate").
 
 Also open, and not gaps in the code:
 

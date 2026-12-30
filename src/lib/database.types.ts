@@ -1760,6 +1760,7 @@ export type Database = {
       };
     };
     Functions: {
+      agent_alert_status: { Args: Record<PropertyKey, never>; Returns: Json };
       approve_scout_intake: {
         Args: {
           p_business_type?: Database["public"]["Enums"]["business_type"];

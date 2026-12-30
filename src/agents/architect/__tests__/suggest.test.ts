@@ -19,9 +19,18 @@ describe("suggestCsaAnswers", () => {
     const s = byField(BASE);
     expect(s.q1_org_context?.value).toBe(BASE.mission);
     expect(s.q2_org_size?.value).toBe(BASE.scale);
-    expect(s.q3_poc?.value).toBe(BASE.contact_name_role);
+    expect(s.q3_poc?.value).toBe("Executive Director");
     expect(s.q5_data_locations?.value).toBe(BASE.current_systems);
     expect(s.q10_wished_decisions?.value).toBe(BASE.problem_description);
+  });
+
+  it("suggests the contact's role and never their name (#137, PII gap 3)", () => {
+    const values = suggestCsaAnswers(BASE).map((x) => JSON.stringify(x.value)).join(" ");
+    expect(values).not.toContain("Dana");
+    expect(values).not.toContain("Reyes");
+    // No comma: a name cannot be told from a role, so nothing is suggested.
+    expect(byField({ ...BASE, contact_name_role: "Dana Reyes" }).q3_poc).toBeUndefined();
+    expect(byField({ ...BASE, contact_name_role: "" }).q3_poc).toBeUndefined();
   });
 
   it("names the intake answer each suggestion came from", () => {
