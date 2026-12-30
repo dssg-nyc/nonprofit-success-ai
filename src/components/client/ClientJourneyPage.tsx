@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import Lively from '../motion/Lively';
@@ -16,11 +16,13 @@ import { loadMapTheme, saveMapTheme, type MapTheme } from './mapTheme';
 import QuestHero from './QuestHero';
 import QuestTrail from './QuestTrail';
 import { setSoundPack } from './sound';
-import StagePrompts from './StagePrompts';
 import WrapUp from './WrapUp';
 import { useClientJourney } from './useClientJourney';
 import { useJourneyQuests } from './useJourneyQuests';
 import { useMilestones } from './useMilestones';
+
+// Loaded on demand: it carries the whole prompt library, which the first load does not need (#140).
+const StagePrompts = lazy(() => import('./StagePrompts'));
 
 /**
  * /journey — the client's pro bono quest (#90).
@@ -95,7 +97,11 @@ export default function ClientJourneyPage({ userId }: { userId: string }) {
                 <QuestTrail steps={steps.map((s) => ({ ...s, path: clientStepPagePath(s) }))} checked={quests.checked} theme={theme} />
               </motion.div>
               {complete && <WrapUp engagements={engagements} />}
-              {current && <StagePrompts stepId={current.id} />}
+              {current && (
+                <Suspense fallback={null}>
+                  <StagePrompts stepId={current.id} />
+                </Suspense>
+              )}
             </>
           )}
 
