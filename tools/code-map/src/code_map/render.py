@@ -121,9 +121,10 @@ def render(inventory: dict[str, Any]) -> str:
         "can be borrowed from it, each claim with the file that shows it. A profile is drafted by a "
         "model from the code and approved by a person before it is linked here.",
         "",
-        "To find which repositories use a package, search `edges.jsonl` across `repos/` for its "
-        "`to_package`. To see how a route or function is built, find it in `symbols.jsonl` and "
-        "follow its `call` edges.",
+        "Which repositories use Supabase, Streamlit, a map library or a model SDK is in "
+        "[TECH.md](TECH.md), one row per technology. For a package it does not name, search "
+        "`edges.jsonl` across `repos/` for its `to_package`. To see how a route or function is "
+        "built, find it in `symbols.jsonl` and follow its `call` edges.",
         "",
     ]
 

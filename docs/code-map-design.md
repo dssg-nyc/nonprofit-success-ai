@@ -27,8 +27,9 @@ This doc covers the first four phases of the issue:
 | 3. Classification | A kind-of-work label per file, rolled up to shares per repository | No |
 | 4. Profiles | A short written profile per repository, reviewed by a person | Yes |
 
-Phases 5 to 7 (graph, project template, weekly refresh) are designed only as far as needed so
-that Phases 1 to 4 do not get in their way. Section 9 lists what is left open for them.
+Phases 5 to 7 (the technology table and outside references, the project template, the weekly
+refresh) are planned in section 9, which was written after Phase 4. The technology table is
+built; the rest of section 9 says what can be built now and what waits on a decision.
 
 ### The test for "done"
 
@@ -571,21 +572,181 @@ When a portal page is built (decision 8, its own issue), these constraints apply
 - **Private repositories are shown like the rest,** with a note that the link opens only
   for organization members.
 
-## 9. Left open for Phases 5 to 7
+## 9. Phases 5 to 7
 
-These are not decided here. The format above was chosen so that none of them needs a change
-to the files.
+Written 2026-12-30, after Phase 4. Each phase is split into what a maintainer can build
+without anyone else and what waits on a decision, because the second list is longer than the
+first. Nothing here changes the format of `files.jsonl`, `symbols.jsonl` or `edges.jsonl`.
 
-- **Graph (Phase 5).** The nodes and edges in the issue can all be read from what Phases 1 to
-  4 produce: repository to technology from package imports, repository to kind of work from
-  the shares, repository to partner or event from `repos.yaml`. Outside references add one
-  hand-written file. Decision 9 recommends showing this as a table.
-- **Template and manifest (Phase 6).** The manifest's fields are the hand-set fields of
-  `repos.yaml` (kind, status, partner, event), so a repository that carries one simply
-  stops needing a line there.
-- **Weekly refresh and maintenance issues (Phase 7).** Deterministic output is what makes a
-  weekly pull request readable. Which checks run and who approves proposed issues stays
-  with Phase 7.
+| Phase | Part | State | Waits on |
+|---|---|---|---|
+| 5 | Technology table | Built | Nobody |
+| 5 | Event and partner of each repository | Not started | Someone who knows; @jyr-ai confirms |
+| 5 | Outside references | Planned | @jyr-ai: which projects, who approves |
+| 6 | Manifest and the reader for it | Planned | Nobody |
+| 6 | The template repository itself | Planned | An organization owner creates it |
+| 7 | Weekly run that opens a pull request | Planned | Nobody for public repositories; decision 3 for private ones |
+| 7 | Maintenance proposals | Planned, first version only lists them | @jyr-ai: which checks, who approves |
+| 7 | Retrospective for an inactive repository | Planned, first version only flags it | @jyr-ai |
+
+### Phase 5: the table
+
+Decision 9 stands: a table, not a drawn graph. The issue's graph has five kinds of node and
+four kinds of edge. Each one is a column or a page:
+
+| Edge in the issue | Where a reader finds it | Source |
+|---|---|---|
+| Repository uses technology | `TECH.md`, one row per technology and one per repository | Import edges and file paths, by rule |
+| Repository does kind of work | `INDEX.md`, the Work column | Phase 3 |
+| Repository built for event or partner | `INDEX.md`, the What column | `repos.yaml`, later the manifest |
+| Repository similar to, or could borrow from, an outside project | `REFERENCES.md` | A hand-written file |
+
+**Technologies (built).** `tools/code-map/rules/tech.yaml` names each technology, its group
+and the packages or file paths that show it. A repository uses a technology when a file in
+its code map imports one of the packages, or when a listed file's path matches (a workflow
+file for GitHub Actions, `vercel.json` for Vercel). This is read from the committed
+`files.jsonl` and `edges.jsonl`, so it needs no checkout and no network: `code-map tech`
+rewrites it, and every run of `inventory`, `index` and `profiles` does the same.
+
+- Each mapped repository's inventory entry carries `technologies`: a list of
+  `{name, group, files}`, where `files` is how many files show it. The inventory carries
+  `technology_groups`, the order the groups are shown in.
+- `code-map/TECH.md` is rendered from the inventory alone. `code-map check` fails when a
+  repository's list differs from what the rules give for its files, or when the page
+  differs from the inventory.
+- An import is not proof of use. `DSSG-nyc-zaptracker` imports a model SDK in one file and
+  never calls it; the table lists it with a count of one and the profile says what is true.
+  The page states this limit.
+- A package the rule file does not name is not in the table and is still in `edges.jsonl`.
+  `code-map tech` prints packages that two or more repositories import and no rule names.
+- Python records the top-level module only, so `google` cannot be told apart as a model
+  SDK or an API client. It is left out, and a Python repository that calls Gemini through
+  it is found by its profile, not by the table.
+
+**Events and partners.** `repos.yaml` has fields for both. One partner is set and no events,
+so question 7 of section 1 cannot be answered for most repositories. This is a few lines of
+hand-set data, not code. When a hackathon repository gains an event, its profile's second
+line must gain it too, or the check fails; that is intended, so the two cannot disagree.
+
+**Outside references.** A short list of open-source civic-tech projects a team could learn
+from, starting from the profiles librarian already holds.
+
+- One hand-written file, `tools/code-map/references.yaml`. Per entry: name, link, one
+  sentence on what it is, the technologies and kinds of work it shares with ours (from the
+  same names `tech.yaml` and Phase 3 use), and optional `similar_to` and `borrow` lines that
+  name one of our repositories and say why in a sentence.
+- Rendered to `code-map/REFERENCES.md` and linked from `INDEX.md`. The check fails on an
+  entry that names a repository or technology the inventory does not have.
+- No outside repository is checked out or indexed, and no model reads one in a run. An
+  entry is written by a person, or drafted in a session and reviewed like a profile.
+- At most ten entries to start. A list nobody curates is worse than none.
+- **Open, for @jyr-ai:** which projects, and who approves an addition.
+
+**Done when:** the eight questions in section 1 are answered from `INDEX.md`, `TECH.md` and
+the profiles alone, by someone who did not build the map, and every outside reference names
+at least one repository of ours.
+
+### Phase 6: the template
+
+Two separate things that the issue describes together.
+
+**The manifest** is the part the code map needs. It is one small file a repository carries
+so the map does not have to be told about it by hand.
+
+- Path: `.dssg/project.yaml`. Fields: `schema` (1), `kind` (`hackathon`, `service`,
+  `website`, `learning_material`, `template`), `partner`, `event`, and `stack` (a free list
+  the team writes at kickoff; shown as stated, never used in place of what the code shows).
+- It does not name people. A maintainer is found through the repository's own `CODEOWNERS`,
+  which the map does not copy.
+- Phase 1 already receives the file listing, so it knows whether the manifest exists. It
+  then reads that one file through the contents endpoint. This adds one endpoint to the
+  list in section 7, for one fixed path.
+- The manifest is text from a repository, so it is data: values are checked against the
+  allowed list, free text is cut to a fixed length, and it passes the leak test like the
+  rest. A manifest that fails is ignored and the run says so.
+- A `hackathon` kind sets the status to hackathon. A line in `repos.yaml` still wins over
+  the manifest, so an organization owner can correct a repository without a pull request
+  to it (decision 4). The entry's `status_source` says which one set it.
+
+**The template repository** is a convenience for teams and is not needed by the map or by
+the prompts.
+
+- A plain GitHub template in the organization (the issue's recommendation). Contents: a
+  README skeleton, `CLAUDE.md`, a pull request template, one CI check, a handoff note, the
+  manifest, and the Build prompts as skill files.
+- The Build prompts already exist in the portal's prompt library (#140, closed), where a
+  volunteer copies them. The template only carries a second copy so they are there from
+  the first commit. Two copies can drift; the portal's is the source, and the template's
+  README says so.
+- This is not librarian's or galactus's project template. Those are for long-lived
+  repositories and need a tool installed. A 48-hour repository needs "Use this template"
+  and nothing else.
+- **Open, for an organization owner:** creating the repository and marking it a template.
+  Its contents are reviewed there, not here.
+
+**Done when:** a repository created from the template appears in the next run with the
+right status, kind and event and no edit to `repos.yaml`.
+
+### Phase 7: weekly refresh
+
+**The run.** One workflow, `.github/workflows/code-map.yml`, on a weekly schedule and by
+hand. It runs `make code-map` and `code-map check`, and when the output changed it opens a
+pull request from one fixed branch, replacing last week's if that was not merged. A person
+merges it. No webhook, no server function.
+
+- The static steps are deterministic, so a week with no pushes produces no pull request.
+- Every mapped repository is checked out again (12 shallow checkouts). Skipping unchanged
+  ones is an optimisation to add only if the run gets slow.
+- A pull request opened with the workflow's own token does not start this repository's CI.
+  The workflow therefore runs the tool's tests and the check itself before it opens one.
+
+**Access.** Without the GitHub App of decision 3 the run sees only public repositories.
+Today a run that cannot see a repository named in `repos.yaml` writes nothing, which is
+right for a maintainer's machine and would make the Action useless. So the Action runs in
+a second mode: an entry GitHub did not return is carried over unchanged, with its commit
+and date, and the pull request says which entries were not refreshed. When the App exists
+the mode is switched off.
+
+**Profiles are not written by the run** (settled 2026-12-30: in a maintainer's session).
+The pull request lists what a session has to do:
+
+- a repository with a code map and no profile;
+- a profile whose commit is older than the indexed one. This is a notice, not a failure;
+- a profile that cites a path the repository no longer has. This fails the check, as it
+  does today, and is fixed in a session before the pull request merges.
+
+**New repositories.** A repository with code and neither a manifest nor a line in
+`repos.yaml` is listed as "needs a status", which already fails the check.
+
+**Maintenance proposals, services only.** The first version only lists them in the pull
+request. It files nothing in any other repository.
+
+- From data the map already has: no README, no license, no workflow file, no test files,
+  a deployed service with no push in six months.
+- Not in the first version: failing CI on the default branch and dependencies with known
+  vulnerabilities. Both need endpoints the indexer does not call, and the second needs
+  wider access than read-only contents.
+- **Open, for @jyr-ai:** which checks, who approves a proposal, who maintains each service,
+  and whether proposals are ever filed automatically. The issue's rules stand as proposed:
+  a person approves the list, a few open proposals per repository at most, never a
+  duplicate, nothing filed where there is no named maintainer.
+
+**Retrospective for an inactive repository.** The first version flags it: when a repository
+first becomes inactive with a `replaced_by`, the pull request says a retrospective is due
+and where it belongs. Writing it is a session task, like a profile, because it reads issues
+and branches, which the indexer never does. The four written by hand on 2026-12-30 are the
+model for it.
+
+**Done when:** two weekly runs in a row end in a pull request a maintainer can merge, or
+in none; and a repository created during that time shows up as "needs a status".
+
+### What closes the issue
+
+The issue can close when the three parts marked "Nobody" above are merged, the events and
+partners are filled in, and the eight questions have been asked of the finished map. Each
+part that waits on @jyr-ai becomes an issue of its own if it is still open then: the
+private profiles (decision 6), the GitHub App (decision 3), the outside references, the
+template repository, and maintenance proposals.
 
 ## 10. The roadmap entry
 
@@ -643,3 +804,8 @@ Proposed change, made only if this doc is approved:
 4. Phase 3: rules, shares, maintainer check.
 5. Stop. Reviewers read the output of Phases 1 to 3.
 6. Phase 4: profiles in session, hackathon repositories first, each reviewed.
+7. Phase 5: the technology table (built), then events and partners in `repos.yaml`, then
+   the eight questions of section 1 asked of the finished map.
+8. Phase 7's weekly run for public repositories, with private entries carried over.
+9. Phase 6's manifest and its reader.
+10. The parts of section 9 that wait on @jyr-ai, each as its answer arrives.

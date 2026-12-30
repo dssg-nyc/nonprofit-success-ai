@@ -1,0 +1,107 @@
+# Which named technologies a repository uses (Phase 5).
+#
+# A repository uses a technology when a file in its code map imports one of `packages`, or
+# when a listed file's path matches one of `paths` (a regular expression, searched). Both are
+# read from the committed files.jsonl and edges.jsonl, so this runs offline.
+# Package patterns may end in `*`. Python packages are the top-level module name, which is
+# why the Python `google` module is not here: it does not say which Google library was used.
+# A package that is not named here is still in edges.jsonl; add it when two repositories
+# use it or a volunteer would look for it by name. `code-map tech` prints the candidates.
+# The order of `groups`, and of the entries, is the order TECH.md shows them in.
+
+groups:
+  - Model SDKs and AI services
+  - Data stores and auth
+  - Web frameworks
+  - Interface
+  - Maps and charts
+  - Data preparation
+  - Services
+  - Hosting and CI
+  - Testing and validation
+
+technologies:
+  # Model SDKs and AI services
+  - {name: Anthropic SDK, group: Model SDKs and AI services, packages: [anthropic, "@anthropic-ai/*"]}
+  - {name: Vercel AI SDK, group: Model SDKs and AI services, packages: [ai, "@ai-sdk/*"]}
+  - {name: Google Gen AI SDK, group: Model SDKs and AI services, packages: ["@google/genai", "@google/generative-ai"]}
+  - {name: OpenAI SDK, group: Model SDKs and AI services, packages: [openai]}
+  - {name: LangChain, group: Model SDKs and AI services, packages: ["langchain*", "@langchain/*"]}
+  - {name: Voyage embeddings, group: Model SDKs and AI services, packages: [voyageai]}
+  - {name: Tavily search, group: Model SDKs and AI services, packages: [tavily, "@tavily/*"]}
+  - {name: Firecrawl, group: Model SDKs and AI services, packages: ["@mendable/firecrawl-js", firecrawl]}
+
+  # Data stores and auth
+  - name: Supabase
+    group: Data stores and auth
+    packages: [supabase, "@supabase/*"]
+    paths: ['(^|/)supabase/(config\.toml|migrations/)']
+  - {name: DuckDB, group: Data stores and auth, packages: [duckdb, "@duckdb/*"]}
+  - {name: Upstash Redis, group: Data stores and auth, packages: ["@upstash/*"]}
+  - {name: Firebase, group: Data stores and auth, packages: [firebase, "firebase/*", "firebase-admin", "@firebase/*"]}
+  - {name: SQLAlchemy, group: Data stores and auth, packages: [sqlalchemy]}
+
+  # Web frameworks
+  - {name: Next.js, group: Web frameworks, packages: [next]}
+  - {name: Vite, group: Web frameworks, packages: [vite, "@vitejs/*"]}
+  - {name: FastAPI, group: Web frameworks, packages: [fastapi]}
+  - {name: Express, group: Web frameworks, packages: [express]}
+  - {name: Flask, group: Web frameworks, packages: [flask]}
+  - {name: Streamlit, group: Web frameworks, packages: [streamlit]}
+
+  # Interface
+  - {name: React, group: Interface, packages: [react, react-dom]}
+  - {name: React Router, group: Interface, packages: [react-router, react-router-dom]}
+  - name: Tailwind CSS
+    group: Interface
+    packages: [tailwindcss, "@tailwindcss/*"]
+    paths: ['(^|/)tailwind\.config\.[a-z]+$']
+  - {name: TanStack Query, group: Interface, packages: ["@tanstack/react-query"]}
+  - {name: Zustand, group: Interface, packages: [zustand]}
+  - {name: three.js, group: Interface, packages: [three, "@react-three/*"]}
+
+  # Maps and charts
+  - {name: Leaflet, group: Maps and charts, packages: [leaflet, react-leaflet, folium]}
+  - {name: Mapbox / MapLibre, group: Maps and charts, packages: [mapbox-gl, maplibre-gl, react-map-gl, mapgl]}
+  - {name: react-simple-maps, group: Maps and charts, packages: [react-simple-maps]}
+  - {name: GeoPandas / Shapely, group: Maps and charts, packages: [geopandas, shapely]}
+  - {name: sf (R), group: Maps and charts, packages: [sf]}
+  - {name: D3, group: Maps and charts, packages: ["d3*"]}
+  - {name: Recharts, group: Maps and charts, packages: [recharts]}
+  - {name: Plotly, group: Maps and charts, packages: [plotly, "plotly.js*", react-plotly.js]}
+  - {name: Matplotlib, group: Maps and charts, packages: [matplotlib, seaborn]}
+  - {name: ggplot2, group: Maps and charts, packages: [ggplot2]}
+
+  # Data preparation
+  - {name: pandas, group: Data preparation, packages: [pandas]}
+  - {name: Polars, group: Data preparation, packages: [polars]}
+  - {name: NumPy, group: Data preparation, packages: [numpy]}
+  - {name: tidyverse, group: Data preparation, packages: [tidyverse, dplyr, tidyr, readr]}
+  - {name: PDF reading, group: Data preparation, packages: [pymupdf, fitz, pdfplumber, pdfjs-dist]}
+  - {name: NYC Open Data (Socrata), group: Data preparation, packages: [socratadata, sodapy]}
+  - {name: RSS feeds, group: Data preparation, packages: [feedparser, rss-parser]}
+  - {name: Google API client, group: Data preparation, packages: [googleapiclient]}
+
+  # Services
+  - {name: Stripe, group: Services, packages: [stripe, "@stripe/*"]}
+  - {name: Resend email, group: Services, packages: [resend, "@react-email/*"]}
+  - {name: Inngest, group: Services, packages: [inngest]}
+  - {name: Sentry, group: Services, packages: ["@sentry/*", sentry_sdk]}
+  - {name: Formspree, group: Services, packages: ["@formspree/*"]}
+  - {name: Calendly, group: Services, packages: [react-calendly]}
+
+  # Hosting and CI
+  - name: Vercel
+    group: Hosting and CI
+    packages: ["@vercel/*"]
+    paths: ['(^|/)vercel\.json$']
+  - {name: GitHub Actions, group: Hosting and CI, paths: ['^\.github/workflows/[^/]+\.ya?ml$']}
+  - {name: Docker, group: Hosting and CI, paths: ['(^|/)(Dockerfile[^/]*|docker-compose[^/]*)$']}
+
+  # Testing and validation
+  - {name: Vitest, group: Testing and validation, packages: [vitest]}
+  - {name: Jest, group: Testing and validation, packages: [jest, "@jest/*"]}
+  - {name: Playwright, group: Testing and validation, packages: [playwright, "@playwright/test"]}
+  - {name: pytest, group: Testing and validation, packages: [pytest]}
+  - {name: Zod, group: Testing and validation, packages: [zod]}
+  - {name: Pydantic, group: Testing and validation, packages: [pydantic, pydantic_settings]}

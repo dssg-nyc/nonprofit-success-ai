@@ -130,7 +130,7 @@ UI → `model/`/`observability/`/agent `model.ts`, and `lib/` → agents/UI.)*
 - `docs/` — tracked, shared documentation: the PRD (pdf + html), the generated system-design
   record (html), `architect-design.md` (the superseded Architect source spec), the client-journey
   docs (`client-journey-vision.md`, `client-success-journey.md`), `learning-hub-open-questions.md`,
-  `salesforce-lead-fields.md`, `code-map-design.md` (the design of the code map of the organization's repositories; Phases 1–4 built, #141), `pii-inventory.md` (where personal data goes, and the three known gaps, #99) and `operations.md` (restore drill, proven once on 2026-12-30; the agent alert; pausing the agents; incident steps, #137). Build contracts live in `.claude/specs/`, not here.
+  `salesforce-lead-fields.md`, `code-map-design.md` (the design of the code map of the organization's repositories; Phases 1–4 and Phase 5's technology table built, Phases 5–7 planned in its section 9, #141), `pii-inventory.md` (where personal data goes, and the three known gaps, #99) and `operations.md` (restore drill, proven once on 2026-12-30; the agent alert; pausing the agents; incident steps, #137). Build contracts live in `.claude/specs/`, not here.
 - `.claude/docs/` — plans, research, archive. **Git-ignored**, so nothing here is visible
   to collaborators; anything that must be shared belongs under `docs/`.
 - `tools/code-map/` and `code-map/` — the code map of the organization's repositories (#141). The tool is
@@ -154,6 +154,12 @@ UI → `model/`/`observability/`/agent `model.ts`, and `lib/` → agents/UI.)*
   section, or a `Profiled:` line that disagrees with the inventory. `make code-map-profiles` links profiles from
   the inventory and `INDEX.md`. Ten are drafted (four hackathon, six public active); the three private
   repositories are not profiled until @jyr-ai settles decision 6 of `docs/code-map-design.md`.
+  Phase 5's technology table is built: `tools/code-map/rules/tech.yaml` names each technology and the packages
+  or file paths that show it, each mapped repository's inventory entry carries `technologies`, and
+  `code-map/TECH.md` lists which repository uses what. It is derived from the committed `files.jsonl` and
+  `edges.jsonl`, so `make code-map-tech` is offline; `code-map check` fails when the list or the page is stale.
+  An import is counted, not a call. The rest of Phases 5–7 (events and partners, outside references, the
+  manifest and template, the weekly run) is planned in section 9 of the design doc and not built.
 
 ### Tests colocate
 

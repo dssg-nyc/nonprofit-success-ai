@@ -1,7 +1,8 @@
 """`code-map inventory` lists the repositories, `code-map index` maps the code of each active
 and hackathon one (both need GitHub access), and `code-map check` verifies the result offline.
-`code-map show` prints one mapped file for the profile skill, and `code-map profiles` links the
-profiles that exist from the index; both are offline."""
+`code-map show` prints one mapped file for the profile skill; `code-map profiles` and
+`code-map tech` rewrite what is derived from the committed files (profile links, the
+technologies of each repository, INDEX.md and TECH.md). All three are offline."""
 
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ from code_map.inventory import build, dumps
 from code_map.profile import ShowError, link_profiles, show
 from code_map.render import render
 from code_map.skip import SkipRules
+from code_map.tech import TECH_FILE, TechRules, link_technologies, render_tech, unnamed_packages
 
 TOOL_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = TOOL_DIR.parents[1] / "code-map"
@@ -46,6 +48,19 @@ def _report(problems: list[str]) -> int:
     for problem in problems:
         print(f"  - {problem}", file=sys.stderr)
     return 1 if problems else 0
+
+
+def _tech_rules() -> TechRules:
+    return TechRules.load(TOOL_DIR / "rules" / "tech.yaml")
+
+
+def _write_derived(inventory: dict, out: Path) -> None:
+    """Everything that is read back from the committed files, then the three pages' sources."""
+    link_profiles(inventory, out)
+    link_technologies(inventory, out, _tech_rules())
+    (out / "inventory.json").write_text(dumps(inventory), encoding="utf-8")
+    (out / "INDEX.md").write_text(render(inventory), encoding="utf-8")
+    (out / TECH_FILE).write_text(render_tech(inventory), encoding="utf-8")
 
 
 def _inventory(args: argparse.Namespace) -> int:
@@ -77,9 +92,7 @@ def _inventory(args: argparse.Namespace) -> int:
             repo["languages_code_lines"] = old["languages_code_lines"]
             if "work" in old:
                 repo["work"] = old["work"]
-    link_profiles(inventory, args.out)
-    (args.out / "inventory.json").write_text(dumps(inventory), encoding="utf-8")
-    (args.out / "INDEX.md").write_text(render(inventory), encoding="utf-8")
+    _write_derived(inventory, args.out)
     print(f"wrote {len(inventory['repos'])} repositories to {args.out}")
     if problems:
         print("written, with problems to fix before merging:", file=sys.stderr)
@@ -125,16 +138,14 @@ def _index(args: argparse.Namespace) -> int:
         for note in result.notes:
             print(f"  note: {note}")
 
-    link_profiles(inventory, args.out)
-    inventory_path.write_text(dumps(inventory), encoding="utf-8")
-    (args.out / "INDEX.md").write_text(render(inventory), encoding="utf-8")
+    _write_derived(inventory, args.out)
     for line in flagged:
         print(f"  flag: {line}")
     return _report(failed)
 
 
 def _check(args: argparse.Namespace) -> int:
-    problems = check(args.out, TOOL_DIR / "golden")
+    problems = check(args.out, TOOL_DIR / "golden", TOOL_DIR / "rules" / "tech.yaml")
     if not problems:
         print(f"{args.out}: ok")
     return _report(problems)
@@ -144,10 +155,19 @@ def _profiles(args: argparse.Namespace) -> int:
     """Offline: record which repositories have a profile.md, and link them from INDEX.md."""
     inventory_path = args.out / "inventory.json"
     inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
-    link_profiles(inventory, args.out)
-    inventory_path.write_text(dumps(inventory), encoding="utf-8")
-    (args.out / "INDEX.md").write_text(render(inventory), encoding="utf-8")
+    _write_derived(inventory, args.out)
     print(f"{sum(1 for repo in inventory['repos'] if 'profile' in repo)} profiles linked")
+    return 0
+
+
+def _tech(args: argparse.Namespace) -> int:
+    """Offline: record which technologies each mapped repository uses, and write TECH.md."""
+    inventory = json.loads((args.out / "inventory.json").read_text(encoding="utf-8"))
+    _write_derived(inventory, args.out)
+    named = {technology["name"] for repo in inventory["repos"] for technology in repo.get("technologies", [])}
+    print(f"{len(named)} technologies across {sum(1 for repo in inventory['repos'] if 'technologies' in repo)} repositories")
+    for package, count in unnamed_packages(inventory, args.out, _tech_rules()):
+        print(f"  not named in tech.yaml: {package} ({count} repositories)")
     return 0
 
 
@@ -164,7 +184,7 @@ def _show(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="code-map", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    commands = (("inventory", _inventory), ("index", _index), ("check", _check), ("profiles", _profiles), ("show", _show))
+    commands = (("inventory", _inventory), ("index", _index), ("check", _check), ("profiles", _profiles), ("tech", _tech), ("show", _show))
     for name, func in commands:
         command = sub.add_parser(name)
         command.add_argument("--out", type=Path, default=DEFAULT_OUT)

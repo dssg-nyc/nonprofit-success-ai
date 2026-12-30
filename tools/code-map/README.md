@@ -16,6 +16,7 @@ wait on a decision (see [Profiles](#profiles)).
 make code-map         # rebuild code-map/ from GitHub: the inventory, then each repository's map
 make code-map-check   # the tool's tests, then an offline check of code-map/ (what CI runs)
 make code-map-profiles  # link every profile.md from the inventory and INDEX.md, offline
+make code-map-tech    # rewrite TECH.md (which repository uses which technology), offline
 ```
 
 `make code-map` needs `uv` and GitHub access that can see the organization's private
@@ -147,6 +148,30 @@ when the file exists.
 
 The check proves a cited file exists. It cannot prove the sentence about it is true; that is
 what the reviewer is for.
+
+## Technologies
+
+`code-map/TECH.md` answers "which repositories use Supabase?" in one row. It is the table
+form of the issue's graph (Phase 5; a table, not a drawing, by decision 9 of the design doc).
+
+[`rules/tech.yaml`](rules/tech.yaml) names each technology, its group, and the packages or
+file paths that show it. A repository uses a technology when a file in its code map imports
+one of the packages, or a listed file's path matches. This is read from the committed
+`files.jsonl` and `edges.jsonl`, so `make code-map-tech` needs no checkout and no network;
+`make code-map` and `make code-map-profiles` rewrite it too.
+
+Each mapped repository's inventory entry carries `technologies`, a list of
+`{name, group, files}` where `files` is how many files show it. `code-map check` fails when
+that list differs from what the rules give, or when `TECH.md` differs from the inventory.
+
+Three limits, also stated on the page:
+
+- An import is not proof of use. A file can set a client up and never call it.
+- A package the rule file does not name is not in the table. `code-map tech` prints the
+  packages two or more repositories import that no rule names; add one when a volunteer
+  would look for it by name.
+- Python records the top-level module only, so the `google` module is left out: it does
+  not say which Google library was used.
 
 ## Answer files
 

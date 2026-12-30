@@ -15,6 +15,7 @@ from code_map.leak import scan_dir
 from code_map.profile import PROFILE, check_profile
 from code_map.render import render
 from code_map.status import KINDS, STATUSES
+from code_map.tech import TECH_FILE, TechRules, render_tech
 
 REQUIRED = (
     "name", "url", "visibility", "description", "homepage", "default_branch", "indexed_commit",
@@ -36,7 +37,7 @@ def indexed(repo: dict[str, Any]) -> bool:
     return repo.get("status") in ("active", "hackathon") and not repo.get("pushed_from")
 
 
-def _check_repo(repo: dict[str, Any], directory: Path) -> list[str]:
+def _check_repo(repo: dict[str, Any], directory: Path, tech: TechRules | None = None) -> list[str]:
     name = repo["name"]
     records: dict[str, list[dict[str, Any]]] = {}
     for file_name in FILE_NAMES:
@@ -78,6 +79,8 @@ def _check_repo(repo: dict[str, Any], directory: Path) -> list[str]:
             f"{name}: {repo['work'][UNCLASSIFIED]:.0%} of its lines are unclassified (limit "
             f"{UNCLASSIFIED_LIMIT:.0%}); add a rule to tools/code-map/rules/classify.yaml"
         )
+    if tech is not None and repo.get("technologies") != tech.used(files, records["edges.jsonl"]):
+        problems.append(f"{name}: technologies do not match edges.jsonl and tech.yaml; run `make code-map-tech`")
     profile = directory / PROFILE
     if profile.exists():
         problems.extend(check_profile(repo, profile.read_text(encoding="utf-8"), files))
@@ -119,7 +122,9 @@ def _check_golden(out_dir: Path, golden_dir: Path) -> list[str]:
     return problems
 
 
-def check(out_dir: Path, golden_dir: Path | None = None) -> list[str]:
+def check(out_dir: Path, golden_dir: Path | None = None, tech_rules: Path | None = None) -> list[str]:
+    """`tech_rules` is rules/tech.yaml; without it the technologies and TECH.md are not checked."""
+    tech = TechRules.load(tech_rules) if tech_rules is not None else None
     problems: list[str] = []
     inventory_path = out_dir / "inventory.json"
     if not inventory_path.exists():
@@ -158,13 +163,15 @@ def check(out_dir: Path, golden_dir: Path | None = None) -> list[str]:
     repos_dir = out_dir / "repos"
     wanted = {repo["name"]: repo for repo in inventory.get("repos", []) if indexed(repo)}
     for name, repo in wanted.items():
-        problems.extend(_check_repo(repo, repos_dir / name))
+        problems.extend(_check_repo(repo, repos_dir / name, tech))
     for extra in sorted(p.name for p in repos_dir.iterdir() if p.is_dir()) if repos_dir.exists() else []:
         if extra not in wanted:
             problems.append(f"{extra}: has a directory under repos/ but is not an active or hackathon repository")
     for repo in inventory.get("repos", []):
         if repo.get("name") not in wanted and "languages_code_lines" in repo:
             problems.append(f"{repo['name']}: carries code-line shares but has no code map")
+        if repo.get("name") not in wanted and "technologies" in repo:
+            problems.append(f"{repo['name']}: carries technologies but has no code map")
         if repo.get("name") not in wanted and "profile" in repo:
             problems.append(f"{repo['name']}: carries a profile but has no code map")
     if golden_dir is not None:
@@ -175,6 +182,15 @@ def check(out_dir: Path, golden_dir: Path | None = None) -> list[str]:
         problems.append("INDEX.md does not exist")
     elif index_path.read_text(encoding="utf-8") != render(inventory):
         problems.append("INDEX.md does not match inventory.json; run `make code-map`")
+
+    if tech is not None:
+        if inventory.get("technology_groups") != list(tech.groups):
+            problems.append("inventory.json: technology_groups does not match tech.yaml; run `make code-map-tech`")
+        tech_path = out_dir / TECH_FILE
+        if not tech_path.exists():
+            problems.append(f"{TECH_FILE} does not exist; run `make code-map-tech`")
+        elif tech_path.read_text(encoding="utf-8") != render_tech(inventory):
+            problems.append(f"{TECH_FILE} does not match inventory.json; run `make code-map-tech`")
 
     for finding in scan_dir(out_dir):
         problems.append(f"leak test: {finding.what} in {finding.file}, line {finding.line}")

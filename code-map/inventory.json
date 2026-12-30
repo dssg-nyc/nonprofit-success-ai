@@ -118,7 +118,34 @@
         "frontend": 0.982,
         "infra": 0.018
       },
-      "profile": "repos/datadiplomats-website/profile.md"
+      "profile": "repos/datadiplomats-website/profile.md",
+      "technologies": [
+        {
+          "name": "Vite",
+          "group": "Web frameworks",
+          "files": 2
+        },
+        {
+          "name": "React",
+          "group": "Interface",
+          "files": 20
+        },
+        {
+          "name": "React Router",
+          "group": "Interface",
+          "files": 22
+        },
+        {
+          "name": "Vercel",
+          "group": "Hosting and CI",
+          "files": 1
+        },
+        {
+          "name": "GitHub Actions",
+          "group": "Hosting and CI",
+          "files": 1
+        }
+      ]
     },
     {
       "name": "DSSG-nyc-zaptracker",
@@ -164,7 +191,44 @@
         "infra": 0.034,
         "unclassified": 0.011
       },
-      "profile": "repos/DSSG-nyc-zaptracker/profile.md"
+      "profile": "repos/DSSG-nyc-zaptracker/profile.md",
+      "technologies": [
+        {
+          "name": "Google Gen AI SDK",
+          "group": "Model SDKs and AI services",
+          "files": 1
+        },
+        {
+          "name": "Vite",
+          "group": "Web frameworks",
+          "files": 2
+        },
+        {
+          "name": "Express",
+          "group": "Web frameworks",
+          "files": 1
+        },
+        {
+          "name": "React",
+          "group": "Interface",
+          "files": 6
+        },
+        {
+          "name": "Tailwind CSS",
+          "group": "Interface",
+          "files": 1
+        },
+        {
+          "name": "PDF reading",
+          "group": "Data preparation",
+          "files": 2
+        },
+        {
+          "name": "Vercel",
+          "group": "Hosting and CI",
+          "files": 1
+        }
+      ]
     },
     {
       "name": "dssg-nyc.github.io",
@@ -204,7 +268,44 @@
         "frontend": 0.987,
         "infra": 0.013
       },
-      "profile": "repos/dssg-nyc.github.io/profile.md"
+      "profile": "repos/dssg-nyc.github.io/profile.md",
+      "technologies": [
+        {
+          "name": "Vite",
+          "group": "Web frameworks",
+          "files": 1
+        },
+        {
+          "name": "React",
+          "group": "Interface",
+          "files": 24
+        },
+        {
+          "name": "React Router",
+          "group": "Interface",
+          "files": 15
+        },
+        {
+          "name": "three.js",
+          "group": "Interface",
+          "files": 2
+        },
+        {
+          "name": "Formspree",
+          "group": "Services",
+          "files": 1
+        },
+        {
+          "name": "Calendly",
+          "group": "Services",
+          "files": 1
+        },
+        {
+          "name": "GitHub Actions",
+          "group": "Hosting and CI",
+          "files": 1
+        }
+      ]
     },
     {
       "name": "dssg-volunteer-dash",
@@ -243,7 +344,29 @@
         "backend": 0.004,
         "unclassified": 0.001
       },
-      "profile": "repos/dssg-volunteer-dash/profile.md"
+      "profile": "repos/dssg-volunteer-dash/profile.md",
+      "technologies": [
+        {
+          "name": "Streamlit",
+          "group": "Web frameworks",
+          "files": 1
+        },
+        {
+          "name": "Plotly",
+          "group": "Maps and charts",
+          "files": 1
+        },
+        {
+          "name": "pandas",
+          "group": "Data preparation",
+          "files": 1
+        },
+        {
+          "name": "Google API client",
+          "group": "Data preparation",
+          "files": 1
+        }
+      ]
     },
     {
       "name": "email-template",
@@ -314,7 +437,69 @@
         "data_prep": 0.029,
         "infra": 0.001
       },
-      "profile": "repos/FOIA-Fluent/profile.md"
+      "profile": "repos/FOIA-Fluent/profile.md",
+      "technologies": [
+        {
+          "name": "Anthropic SDK",
+          "group": "Model SDKs and AI services",
+          "files": 6
+        },
+        {
+          "name": "Tavily search",
+          "group": "Model SDKs and AI services",
+          "files": 7
+        },
+        {
+          "name": "Supabase",
+          "group": "Data stores and auth",
+          "files": 27
+        },
+        {
+          "name": "Next.js",
+          "group": "Web frameworks",
+          "files": 31
+        },
+        {
+          "name": "FastAPI",
+          "group": "Web frameworks",
+          "files": 14
+        },
+        {
+          "name": "React",
+          "group": "Interface",
+          "files": 34
+        },
+        {
+          "name": "react-simple-maps",
+          "group": "Maps and charts",
+          "files": 1
+        },
+        {
+          "name": "D3",
+          "group": "Maps and charts",
+          "files": 2
+        },
+        {
+          "name": "Recharts",
+          "group": "Maps and charts",
+          "files": 6
+        },
+        {
+          "name": "RSS feeds",
+          "group": "Data preparation",
+          "files": 1
+        },
+        {
+          "name": "Vercel",
+          "group": "Hosting and CI",
+          "files": 2
+        },
+        {
+          "name": "Pydantic",
+          "group": "Testing and validation",
+          "files": 11
+        }
+      ]
     },
     {
       "name": "fss-superspeeder-policy-tracker",
@@ -355,7 +540,34 @@
         "ai": 0.077,
         "backend": 0.077,
         "infra": 0.018
-      }
+      },
+      "technologies": [
+        {
+          "name": "Google Gen AI SDK",
+          "group": "Model SDKs and AI services",
+          "files": 1
+        },
+        {
+          "name": "Vite",
+          "group": "Web frameworks",
+          "files": 2
+        },
+        {
+          "name": "Express",
+          "group": "Web frameworks",
+          "files": 1
+        },
+        {
+          "name": "React",
+          "group": "Interface",
+          "files": 13
+        },
+        {
+          "name": "Tailwind CSS",
+          "group": "Interface",
+          "files": 1
+        }
+      ]
     },
     {
       "name": "GIVE-nourishAI-hackathon",
@@ -416,7 +628,8 @@
       "work": {
         "ai": 0.819,
         "infra": 0.181
-      }
+      },
+      "technologies": []
     },
     {
       "name": "grantpilot-ai",
@@ -462,7 +675,104 @@
         "data_prep": 0.034,
         "unclassified": 0.004
       },
-      "profile": "repos/grantpilot-ai/profile.md"
+      "profile": "repos/grantpilot-ai/profile.md",
+      "technologies": [
+        {
+          "name": "Anthropic SDK",
+          "group": "Model SDKs and AI services",
+          "files": 15
+        },
+        {
+          "name": "Firecrawl",
+          "group": "Model SDKs and AI services",
+          "files": 1
+        },
+        {
+          "name": "Supabase",
+          "group": "Data stores and auth",
+          "files": 31
+        },
+        {
+          "name": "Upstash Redis",
+          "group": "Data stores and auth",
+          "files": 2
+        },
+        {
+          "name": "Next.js",
+          "group": "Web frameworks",
+          "files": 60
+        },
+        {
+          "name": "React",
+          "group": "Interface",
+          "files": 32
+        },
+        {
+          "name": "Tailwind CSS",
+          "group": "Interface",
+          "files": 1
+        },
+        {
+          "name": "TanStack Query",
+          "group": "Interface",
+          "files": 13
+        },
+        {
+          "name": "Zustand",
+          "group": "Interface",
+          "files": 2
+        },
+        {
+          "name": "RSS feeds",
+          "group": "Data preparation",
+          "files": 1
+        },
+        {
+          "name": "Stripe",
+          "group": "Services",
+          "files": 2
+        },
+        {
+          "name": "Resend email",
+          "group": "Services",
+          "files": 5
+        },
+        {
+          "name": "Inngest",
+          "group": "Services",
+          "files": 2
+        },
+        {
+          "name": "Sentry",
+          "group": "Services",
+          "files": 5
+        },
+        {
+          "name": "Vercel",
+          "group": "Hosting and CI",
+          "files": 1
+        },
+        {
+          "name": "GitHub Actions",
+          "group": "Hosting and CI",
+          "files": 1
+        },
+        {
+          "name": "Vitest",
+          "group": "Testing and validation",
+          "files": 10
+        },
+        {
+          "name": "Playwright",
+          "group": "Testing and validation",
+          "files": 3
+        },
+        {
+          "name": "Zod",
+          "group": "Testing and validation",
+          "files": 1
+        }
+      ]
     },
     {
       "name": "KAVI-datathon",
@@ -510,7 +820,44 @@
         "infra": 0.017,
         "unclassified": 0.008
       },
-      "profile": "repos/KAVI-datathon/profile.md"
+      "profile": "repos/KAVI-datathon/profile.md",
+      "technologies": [
+        {
+          "name": "Supabase",
+          "group": "Data stores and auth",
+          "files": 6
+        },
+        {
+          "name": "Matplotlib",
+          "group": "Maps and charts",
+          "files": 1
+        },
+        {
+          "name": "pandas",
+          "group": "Data preparation",
+          "files": 6
+        },
+        {
+          "name": "NumPy",
+          "group": "Data preparation",
+          "files": 1
+        },
+        {
+          "name": "PDF reading",
+          "group": "Data preparation",
+          "files": 1
+        },
+        {
+          "name": "Vercel",
+          "group": "Hosting and CI",
+          "files": 1
+        },
+        {
+          "name": "GitHub Actions",
+          "group": "Hosting and CI",
+          "files": 1
+        }
+      ]
     },
     {
       "name": "leadership-onboarding",
@@ -580,7 +927,79 @@
         "data_prep": 0.345,
         "infra": 0.073
       },
-      "profile": "repos/lescc-hackathon/profile.md"
+      "profile": "repos/lescc-hackathon/profile.md",
+      "technologies": [
+        {
+          "name": "Vite",
+          "group": "Web frameworks",
+          "files": 2
+        },
+        {
+          "name": "React",
+          "group": "Interface",
+          "files": 17
+        },
+        {
+          "name": "Mapbox / MapLibre",
+          "group": "Maps and charts",
+          "files": 1
+        },
+        {
+          "name": "GeoPandas / Shapely",
+          "group": "Maps and charts",
+          "files": 2
+        },
+        {
+          "name": "sf (R)",
+          "group": "Maps and charts",
+          "files": 1
+        },
+        {
+          "name": "Matplotlib",
+          "group": "Maps and charts",
+          "files": 2
+        },
+        {
+          "name": "ggplot2",
+          "group": "Maps and charts",
+          "files": 1
+        },
+        {
+          "name": "pandas",
+          "group": "Data preparation",
+          "files": 8
+        },
+        {
+          "name": "NumPy",
+          "group": "Data preparation",
+          "files": 4
+        },
+        {
+          "name": "tidyverse",
+          "group": "Data preparation",
+          "files": 1
+        },
+        {
+          "name": "NYC Open Data (Socrata)",
+          "group": "Data preparation",
+          "files": 1
+        },
+        {
+          "name": "Vercel",
+          "group": "Hosting and CI",
+          "files": 1
+        },
+        {
+          "name": "Vitest",
+          "group": "Testing and validation",
+          "files": 17
+        },
+        {
+          "name": "pytest",
+          "group": "Testing and validation",
+          "files": 1
+        }
+      ]
     },
     {
       "name": "nonprofit-success-ai",
@@ -627,7 +1046,59 @@
         "infra": 0.028,
         "unclassified": 0.003
       },
-      "profile": "repos/nonprofit-success-ai/profile.md"
+      "profile": "repos/nonprofit-success-ai/profile.md",
+      "technologies": [
+        {
+          "name": "Vercel AI SDK",
+          "group": "Model SDKs and AI services",
+          "files": 3
+        },
+        {
+          "name": "Supabase",
+          "group": "Data stores and auth",
+          "files": 49
+        },
+        {
+          "name": "Vite",
+          "group": "Web frameworks",
+          "files": 1
+        },
+        {
+          "name": "React",
+          "group": "Interface",
+          "files": 70
+        },
+        {
+          "name": "React Router",
+          "group": "Interface",
+          "files": 34
+        },
+        {
+          "name": "Tailwind CSS",
+          "group": "Interface",
+          "files": 1
+        },
+        {
+          "name": "Vercel",
+          "group": "Hosting and CI",
+          "files": 2
+        },
+        {
+          "name": "GitHub Actions",
+          "group": "Hosting and CI",
+          "files": 3
+        },
+        {
+          "name": "Vitest",
+          "group": "Testing and validation",
+          "files": 119
+        },
+        {
+          "name": "Zod",
+          "group": "Testing and validation",
+          "files": 41
+        }
+      ]
     },
     {
       "name": "nonprofit-success-portal",
@@ -720,7 +1191,19 @@
         "data_prep": 0.93,
         "infra": 0.07
       },
-      "profile": "repos/stop-super-speeders-hackathon/profile.md"
+      "profile": "repos/stop-super-speeders-hackathon/profile.md",
+      "technologies": [
+        {
+          "name": "DuckDB",
+          "group": "Data stores and auth",
+          "files": 1
+        },
+        {
+          "name": "Polars",
+          "group": "Data preparation",
+          "files": 1
+        }
+      ]
     },
     {
       "name": "task-tracker",
@@ -774,5 +1257,16 @@
       "partner": null,
       "event": null
     }
+  ],
+  "technology_groups": [
+    "Model SDKs and AI services",
+    "Data stores and auth",
+    "Web frameworks",
+    "Interface",
+    "Maps and charts",
+    "Data preparation",
+    "Services",
+    "Hosting and CI",
+    "Testing and validation"
   ]
 }
