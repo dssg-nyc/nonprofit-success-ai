@@ -31,6 +31,7 @@ function copy(role: TrainingRole, id: TrainingSectionId): Copy {
   if (id === 'home') return { title: 'My journey', about: "Your home base: this week's next step, your badges and the four-week map.", todo: 'Start here each time you sign in.' };
   if (id === 'submission') return { title: 'My submission', about: "The one piece of work each week asks you to make.", todo: fellow ? 'Write it and send it to staff.' : 'Write it and send it to your Fellow.' };
   if (id === 'quiz') return { title: 'Weekly quiz', about: "Three questions on the week's lesson. Your scores add up to completion.", todo: fellow ? 'Take it so you know where your squad may slip.' : 'Take it after your squad session.' };
+  if (id === 'help' && fellow) return { ...SHARED.help, about: 'A missed session, something that will not open, or a change you need to take part.' };
   return SHARED[id];
 }
 
