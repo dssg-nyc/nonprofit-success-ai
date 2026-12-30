@@ -1,7 +1,7 @@
 import { deriveHitlTier } from "../../guardrails/hitl.js";
 import { callModel } from "../../model/gateway.js";
 import type { ScoutResult, ScoutRoutingInput } from "../../types/index.js";
-import { Q6_DEFAULT_BUCKET, scoreReadiness } from "./routing.js";
+import { Q6_DEFAULT_BUCKET, registryFlags, scoreReadiness } from "./routing.js";
 import { buildRoutingPrompt, scoutModelSchema } from "./schema.js";
 
 export const SCOUT_ROUTING_PROMPT_VERSION = "scout-routing-0.07";
@@ -59,12 +59,18 @@ export function enforceRoutingRules(
  */
 export async function routeScoutIntakeWithModel(
   input: ScoutRoutingInput,
+  /** `timeoutMs`: the caller's remaining time, when it is less than the gateway default. */
+  options: { timeoutMs?: number } = {},
 ): Promise<{ result: ScoutResult; runId: string | null }> {
   const readiness = scoreReadiness(input);
   const toResult = (object: ScoutModelOutput): ScoutResult => {
     const ruled = enforceRoutingRules(input, object);
+    // The heuristic path adds the registry flags (routing.ts); the model path must too, or a
+    // model-routed intake loses the "not a 501(c)(3)" / stale-filing flags reviewers rely on.
+    const flags = [...new Set([...ruled.flags, ...registryFlags(input.registry)])];
     return {
       ...ruled,
+      flags,
       ...readiness,
       hitlTier: deriveHitlTier("scout", {
         confidence: ruled.confidence,
@@ -80,6 +86,7 @@ export async function routeScoutIntakeWithModel(
     promptVersion: SCOUT_ROUTING_PROMPT_VERSION,
     recordTier: (o) => toResult(o).hitlTier,
     failureStatus: "fallback",
+    ...(options.timeoutMs ? { timeoutMs: options.timeoutMs } : {}),
   });
 
   return { result: toResult(object), runId };

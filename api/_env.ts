@@ -16,7 +16,8 @@ export function modelKeyConfigured(): boolean {
  * `_auth.ts`. Both are public identifiers (the SPA ships them as `VITE_*`), so reading
  * the `VITE_` names server-side publishes nothing new; the unprefixed names win when a
  * deployment sets them. The service-role key is deliberately not read here: it lives
- * only in `src/observability/recorder.ts`, and no handler may act with it.
+ * only in `src/observability/recorder.ts` and `api/_intakeWriter.ts` (the two server-only
+ * service-role clients, neither exported), and no other handler may act with it.
  */
 export function supabasePublicConfig(): { url: string; anonKey: string } | null {
   const url = (process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? '').trim();

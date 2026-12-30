@@ -3,7 +3,7 @@
 
 \ir _shared/fixtures.psql
 
-select plan(75);
+select plan(74);
 
 -- agent_runs + tool_calls — telemetry
 --
@@ -215,13 +215,20 @@ select is_empty(
   'a non-admin cannot read approvals (admin-only)'
 );
 
--- Non-admin cannot update approvals (invisible via USING).
-select is(
-  tests.affected(
-    $$ update approvals set status = 'approved'
-        where id = '36fbe6cb-cee8-5290-8c8c-fe11bbd602c0' $$),
-  0,
-  'a non-admin cannot update approval status (admin-only)'
+-- 0018_hardening: UPDATE on approvals is revoked from `authenticated`; the decision is
+-- decide_approval() (rpcs.test.sql covers it in full). This replaces the 0001_core
+-- approvals_update_admin tests, which exercised the dropped policy.
+select throws_ok(
+  $$ update approvals set status = 'approved'
+      where id = '36fbe6cb-cee8-5290-8c8c-fe11bbd602c0' $$,
+  '42501', null,
+  'a non-admin cannot update approval status directly (0018_hardening: no UPDATE privilege)'
+);
+
+select throws_ok(
+  $$ select decide_approval('36fbe6cb-cee8-5290-8c8c-fe11bbd602c0', 'approved') $$,
+  '42501', null,
+  'a non-admin cannot decide an approval (0018_hardening: decide_approval is admin-only)'
 );
 
 select tests.login_as(:admin_id);
@@ -232,37 +239,19 @@ select results_eq(
   'an admin CAN read approvals'
 );
 
--- 0001_core: the update must name the caller as reviewer and carry reviewed_at.
 select throws_ok(
-  $$ update approvals set status = 'approved'
-      where id = '36fbe6cb-cee8-5290-8c8c-fe11bbd602c0' $$,
-  '42501', null,
-  'an admin cannot decide an approval without naming a reviewer (0001_core)'
-);
-
-select throws_ok(
-  $$ update approvals set status = 'approved',
-         reviewer_id = '11111111-1111-1111-1111-111111111111',
-         reviewed_at = now()
-     where id = '36fbe6cb-cee8-5290-8c8c-fe11bbd602c0' $$,
-  '42501', null,
-  'an admin cannot record another user as the reviewer (0001_core)'
-);
-
-select throws_ok(
-  $$ update approvals set status = 'approved',
-         reviewer_id = '33333333-3333-3333-3333-333333333333'
-     where id = '36fbe6cb-cee8-5290-8c8c-fe11bbd602c0' $$,
-  '42501', null,
-  'an admin cannot decide an approval without reviewed_at (0001_core)'
-);
-
-select lives_ok(
   $$ update approvals set status = 'approved',
          reviewer_id = '33333333-3333-3333-3333-333333333333',
          reviewed_at = now()
      where id = '36fbe6cb-cee8-5290-8c8c-fe11bbd602c0' $$,
-  'an admin CAN approve a pending approval (status transition)'
+  '42501', null,
+  'even an admin cannot decide an approval with a direct UPDATE (0018_hardening)'
+);
+
+select is(
+  (select decide_approval('36fbe6cb-cee8-5290-8c8c-fe11bbd602c0', 'approved') ->> 'status'),
+  'approved',
+  'an admin CAN approve a pending approval through decide_approval (0018_hardening)'
 );
 
 -- The override-rate join observability.md names: runs whose approval was rejected.

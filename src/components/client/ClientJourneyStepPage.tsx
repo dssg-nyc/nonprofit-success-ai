@@ -125,13 +125,13 @@ export default function ClientJourneyStepPage({ userId }: { userId: string }) {
                 <p>
                   Budget recorded:{' '}
                   <strong>
-                    {engagement.budget_amount != null ? `$${engagement.budget_amount.toLocaleString()} USD` : 'not recorded yet'}
+                    {engagement.budgetAmount != null ? `$${engagement.budgetAmount.toLocaleString()} USD` : 'not recorded yet'}
                   </strong>
                 </p>
               )}
               {step.id === 'hackathon_ready' && (
                 <p>
-                  Project: <strong>{engagement.hackathon_project || 'not named yet'}</strong>
+                  Project: <strong>{engagement.hackathonProject || 'not named yet'}</strong>
                 </p>
               )}
               {engagement.notes && <p className="text-slate-600 italic">“{engagement.notes}”</p>}

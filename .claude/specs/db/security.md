@@ -22,7 +22,7 @@ access to engagements, organization scoping and server-side profile provisioning
 and [`0003_delivery.sql`](../../supabase/migrations/0003_delivery.sql) (the append-only
 `engagement_events` history).
 
-**All migrations now apply (the six squashed migrations, 0001_core–0006_views, plus 0007).** The R11 hardening (now in 0002_approvals) makes `approvals_update_admin` require `reviewer_id = auth.uid()` and `reviewed_at is not null`, so every approval decision names its reviewer; 0001_core revokes client EXECUTE on `handle_new_user()` and the other trigger-only functions. Originally written for the owner-scoped model (2026-10-06): This spec describes that
+**All migrations now apply (the six squashed migrations, 0001_core–0006_views, plus 0007).** The R11 hardening (now in 0002_approvals) made `approvals_update_admin` require `reviewer_id = auth.uid()` and `reviewed_at is not null`, so every approval decision names its reviewer; 0018_hardening then dropped that policy and revoked UPDATE on `approvals` from `authenticated`: an approval is decided only through `decide_approval()` (pending to approved or rejected, once, by an admin of its organization), and `request_ethics_review()` writes the `assessment` approval; 0001_core revokes client EXECUTE on `handle_new_user()` and the other trigger-only functions. Originally written for the owner-scoped model (2026-10-06): This spec describes that
 model; `0001_core.sql` layers organization scoping on top of every
 policy below (an org-membership check, and `is_admin()` re-pointed at
 `organization_members`). That org model is the known-wrong one, redesigned under C1 — see
@@ -54,7 +54,8 @@ Grants to `authenticated` — the outer gate, independent of policy:
 | `engagements` | `select, insert, update, delete` |
 | `scout_intakes` | `select, insert, update` — no delete |
 | `architect_assessments` | `select, insert, update` — no delete |
-| `engagement_events` | `select, insert` — **no update, no delete** |
+| `engagement_events` | `select, insert` — **no update, no delete** (and its `engagement_id` FK is `on delete restrict`, 0018) |
+| `approvals` | `select` only (0018) — decided through `decide_approval()` |
 
 `anon` holds exactly one grant: `insert on scout_intakes` (public intake).
 
@@ -191,7 +192,7 @@ all?" — which is the question that surfaces holes nobody thought to list.
 | **Anonymous partner** | none (anon key) | Intake form only | Nothing | Nothing | A `scout_intakes` row, forced to `review_status = 'pending'` (Dirty Dozen #7). Cannot self-approve |
 | **Authenticated partner** | Supabase session, `role = 'client'` | Own business/engagement writes | Own org's rows, via RLS | Own rows — **including `engagements`, which is the open hole** (§2a, D22) | Today: its own lifecycle advancement. After D22: nothing beyond business detail |
 | **DSSG staff** | Supabase session, `role = 'admin'` | Approvals, transitions, drafts | **Every org's** engagements (`engagements_select_admin`) | No direct `engagements` write — the admin policy is `SELECT`-only by design | A lifecycle transition *through the command*, an approval, a partner-facing send |
-| **Server function** | service-role key, server-only | Anything | Everything — **RLS does not apply** | Everything | The transition command, the recorder, ingestion. The single most dangerous principal; it never reaches the browser (`VITE_` boundary) |
+| **Server function** | service-role key, server-only | Anything | Everything — **RLS does not apply** | Everything | The transition command, the recorder, ingestion. The single most dangerous principal; it never reaches the browser (`VITE_` boundary). Two server-only service-role clients exist, neither exported: the recorder (`agent_runs`) and the intake writer (`api/_intakeWriter.ts`), which calls only `submit_scout_intake_keyed()` and `scout_intake_by_key()`; every other handler acts as the caller |
 | **Model provider** | outbound only | — | Whatever a prompt includes | Nothing | Returns text. **Cannot write, cannot grant itself a tier** — `hitlTier` and `readiness` are omitted from every output schema |
 | **Database** | — | — | — | — | Enforces constraints and RLS. The last line, and the only one that holds when application code is wrong |
 
@@ -248,7 +249,7 @@ not tested as one.
    a future policy grant.
 5. No client may set a timestamp. `created_at` is a column default; `updated_at` is written
    by an enforcement trigger.
-6. Role elevation is service-role only, out of band. No client path assigns `admin`.
+6. Role elevation is service-role only, out of band. No client path assigns `admin`. `businesses.certified`, `ein` and `type` are not partner-writable either (0018): staff certify through `set_business_certification()`, and `ein` / `type` have no writer (identity is Salesforce's). No SPA caller yet for `set_business_certification()` or `request_ethics_review()`.
 7. Public-writable surface is exactly one grant: `anon` → `insert on scout_intakes`.
    Widening it is a security decision, not a schema convenience.
 

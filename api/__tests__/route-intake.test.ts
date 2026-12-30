@@ -7,16 +7,20 @@ import type { ScoutIntakeRequest, ScoutRegistry, ScoutResult } from '../../src/t
 // `not_found` unless a test says otherwise). The deterministic heuristic
 // (`routeScoutIntake`) stays real, so a fallback response is what the handler would
 // really file. No key, no network, no recorder.
-type Result = { data: unknown; error: { code?: string; status?: number } | null };
+type Result = { data: unknown; error: { code?: string; message?: string; status?: number } | null };
 const db = vi.hoisted(() => ({
   user: { data: { user: { id: 'anon-user-1' } }, error: null } as Result,
   rpcResults: {} as Record<string, Result>,
+  // Per-test behaviour for an rpc (stateful, slow or throwing); wins over `rpcResults`.
+  handlers: {} as Record<string, () => Promise<Result>>,
   rpcCalls: [] as Array<{ fn: string; args: Record<string, unknown> }>,
 }));
 vi.mock('@supabase/supabase-js', () => {
   const rpc = (schema: string) => async (fn: string, args: Record<string, unknown>) => {
     const name = schema === 'public' ? fn : `${schema}.${fn}`;
     db.rpcCalls.push({ fn: name, args });
+    const handler = db.handlers[name];
+    if (handler) return handler();
     return db.rpcResults[name] ?? { data: null, error: null };
   };
   return {
@@ -31,13 +35,15 @@ vi.mock('@supabase/supabase-js', () => {
 
 const agent = vi.hoisted(() => ({
   calls: [] as unknown[],
+  options: [] as unknown[],
   respond: (async () => {
     throw new Error('respond not set');
   }) as (input: unknown) => Promise<{ result: unknown; runId: string | null }>,
 }));
 vi.mock('../../src/agents/scout/model', () => ({
-  routeScoutIntakeWithModel: async (input: unknown) => {
+  routeScoutIntakeWithModel: async (input: unknown, options: unknown) => {
     agent.calls.push(input);
+    agent.options.push(options);
     return agent.respond(input);
   },
 }));
@@ -45,6 +51,7 @@ vi.mock('../../src/agents/scout/model', () => ({
 // The website reader (`_website.ts`) has its own tests; here it answers what a test sets.
 const site = vi.hoisted(() => ({
   calls: [] as string[],
+  hang: false,
   result: { status: 'found', mission: 'We teach adults across the Bronx to read.', sourceUrl: 'https://bronxliteracy.org/about' } as {
     status: string;
     mission: string | null;
@@ -54,11 +61,36 @@ const site = vi.hoisted(() => ({
 vi.mock('../_website', () => ({
   readWebsiteMission: async (url: string) => {
     site.calls.push(url);
+    if (site.hang) return new Promise<never>(() => {});
     return site.result;
   },
 }));
 
-const { POST } = await import('../route-intake');
+// The service-role writer (`_intakeWriter.ts`) has its own tests; here it answers what a
+// test sets and records what the route filed and looked up.
+type Written = { ok: true; data: unknown } | { ok: false; code: string };
+const writer = vi.hoisted(() => ({
+  file: { ok: true, data: null } as Written,
+  find: { ok: true, data: null } as Written,
+  fileCalls: [] as Array<{ intake: Record<string, unknown>; runId: string | null; key: string }>,
+  findCalls: [] as string[],
+  // Overrides, for a writer that keeps state between calls.
+  onFile: null as null | ((intake: Record<string, unknown>) => Written),
+  onFind: null as null | (() => Written),
+}));
+vi.mock('../_intakeWriter', () => ({
+  INTAKE_WRITER_NOT_CONFIGURED: 'intake_writer_not_configured',
+  fileScoutIntake: async (intake: Record<string, unknown>, runId: string | null, key: string) => {
+    writer.fileCalls.push({ intake, runId, key });
+    return writer.onFile ? writer.onFile(intake) : writer.file;
+  },
+  findScoutIntakeByKey: async (key: string) => {
+    writer.findCalls.push(key);
+    return writer.onFind ? writer.onFind() : writer.find;
+  },
+}));
+
+const { POST, DEADLINE_MS } = await import('../route-intake');
 const { GatewayError } = await import('../../src/model/errors');
 const { scoutIntakeResponseSchema } = await import('../../src/schemas');
 const { routeScoutIntake } = await import('../../src/agents/scout/routing');
@@ -95,7 +127,10 @@ const MOMA: ScoutRegistry = {
   source: 'propublica',
 };
 
+const KEY = 'unit-key-00000001';
+
 const INTAKE: ScoutIntakeRequest = {
+  idempotencyKey: KEY,
   contact_name: 'Maria Lopez',
   contact_email: 'maria@example.org',
   org_name: 'Bronx Literacy Fund',
@@ -137,9 +172,9 @@ const RESULT: ScoutResult = {
 };
 
 const INTAKE_ID = '1e238853-fb3e-52a8-bed4-954ab17a8a5d';
-const filed = (hitl_tier: 'L2' | 'L3', routing_source: 'ai' | 'derived') => ({
-  data: { intake_id: INTAKE_ID, hitl_tier, routing_source },
-  error: null,
+const filed = (hitl_tier: 'L2' | 'L3', routing_source: 'ai' | 'derived'): Written => ({
+  ok: true,
+  data: { intake_id: INTAKE_ID, hitl_tier, routing_source, replayed: false },
 });
 
 // An anonymous sign-in's token: the public form has no account, so this is what it sends.
@@ -154,7 +189,10 @@ const post = (body: string, token: string | null = TOKEN) =>
     }),
   );
 
-const submitCalls = () => db.rpcCalls.filter((c) => c.fn === 'submit_scout_intake');
+/** What the route filed, as the writer received it: the intake object, the run or null, the key. */
+const submitCalls = () => writer.fileCalls;
+const claimCalls = () => db.rpcCalls.filter((c) => c.fn === 'claim_idempotency_key');
+const releaseCalls = () => db.rpcCalls.filter((c) => c.fn === 'release_idempotency_key');
 /** Every structured log line written to stderr this test, parsed. */
 const logged = () =>
   (console.error as unknown as { mock: { calls: unknown[][] } }).mock.calls.map(
@@ -169,15 +207,25 @@ const SF_CONTACT = '003DS0000000002AAA';
 
 beforeEach(() => {
   agent.calls = [];
+  agent.options = [];
   db.rpcCalls = [];
+  db.handlers = {};
+  writer.fileCalls = [];
+  writer.findCalls = [];
+  writer.onFile = null;
+  writer.onFind = null;
+  writer.find = { ok: true, data: null };
+  writer.file = filed('L2', 'ai');
   site.calls = [];
+  site.hang = false;
   site.result = { status: 'found', mission: 'We teach adults across the Bronx to read.', sourceUrl: 'https://bronxliteracy.org/about' };
   db.user = { data: { user: { id: 'anon-user-1' } }, error: null };
   db.rpcResults = {
     'salesforce.upsert_applicant': { data: { account_id: SF_ACCOUNT, contact_id: SF_CONTACT }, error: null },
     'salesforce.upsert_lead': { data: { lead_id: SF_LEAD }, error: null },
     check_model_budget: { data: 19, error: null },
-    submit_scout_intake: filed('L2', 'ai'),
+    claim_idempotency_key: { data: true, error: null },
+    release_idempotency_key: { data: null, error: null },
   };
   vi.stubEnv('SUPABASE_URL', 'http://127.0.0.1:54321');
   vi.stubEnv('SUPABASE_ANON_KEY', 'anon-key');
@@ -188,6 +236,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -289,7 +338,7 @@ describe('POST /api/route-intake', () => {
       expect(scoutIntakeResponseSchema.safeParse(body).success).toBe(true);
       expect(propublicaUrls()[0]).toContain(`/search.json?q=${encodeURIComponent(INTAKE.org_name)}`);
       expect(agent.calls[0]).toMatchObject({ registry: MOMA });
-      expect(submitCalls()[0].args.p_intake).toMatchObject({ registry: MOMA, registry_lookup: 'matched' });
+      expect(submitCalls()[0].intake).toMatchObject({ registry: MOMA, registry_lookup: 'matched' });
     });
 
     it('with an EIN on the form fetches that organization and never searches; the hint is not filed as a column', async () => {
@@ -298,7 +347,7 @@ describe('POST /api/route-intake', () => {
       expect(res.status).toBe(200);
       expect((await res.json()).registryLookup).toBe('matched');
       expect(propublicaUrls()).toEqual([`${PROPUBLICA}/organizations/131624100.json`]);
-      expect(submitCalls()[0].args.p_intake).not.toHaveProperty('ein');
+      expect(submitCalls()[0].intake).not.toHaveProperty('ein');
     });
 
     it('400 invalid_input for a malformed EIN, before any lookup', async () => {
@@ -311,12 +360,12 @@ describe('POST /api/route-intake', () => {
       agent.respond = async () => {
         throw new GatewayError('model_timeout', 504, 'timed out');
       };
-      db.rpcResults.submit_scout_intake = filed('L3', 'derived');
+      writer.file = filed('L3', 'derived');
       const body = await (await post(JSON.stringify(INTAKE))).json();
       expect(body.registryLookup).toBe('not_found');
       expect(body.registry).toBeNull();
       expect(body.flags).toContain('Registry: no IRS record matched the org name — verify nonprofit status');
-      expect(submitCalls()[0].args.p_intake).toMatchObject({ registry: null, registry_lookup: 'not_found' });
+      expect(submitCalls()[0].intake).toMatchObject({ registry: null, registry_lookup: 'not_found' });
     });
 
     it('several hits and no name match is ambiguous: no record, no flag, the router is told nothing', async () => {
@@ -324,7 +373,7 @@ describe('POST /api/route-intake', () => {
       const body = await (await post(JSON.stringify({ ...INTAKE, org_name: 'Harlem' }))).json();
       expect(body.registryLookup).toBe('ambiguous');
       expect(agent.calls[0]).toMatchObject({ registry: undefined });
-      expect(submitCalls()[0].args.p_intake).toMatchObject({ registry: null, registry_lookup: 'ambiguous' });
+      expect(submitCalls()[0].intake).toMatchObject({ registry: null, registry_lookup: 'ambiguous' });
     });
 
     it('ProPublica down: the intake is still filed and routed, lookup unavailable, with no org name in any log line', async () => {
@@ -342,13 +391,14 @@ describe('POST /api/route-intake', () => {
     });
   });
 
-  it('files the row through submit_scout_intake with the form, the result and the run — never a tier', async () => {
+  it('files the row through the intake writer with the form, the result and the run — never a tier', async () => {
     agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
     await post(JSON.stringify(INTAKE));
 
     const [call] = submitCalls();
-    expect(call.args.p_agent_run_id).toBe('run-1');
-    expect(call.args.p_intake).toMatchObject({
+    expect(call.runId).toBe('run-1');
+    expect(call.key).toBe(KEY);
+    expect(call.intake).toMatchObject({
       org_name: INTAKE.org_name,
       salesforce_account_id: SF_ACCOUNT,
       salesforce_contact_id: SF_CONTACT,
@@ -374,9 +424,10 @@ describe('POST /api/route-intake', () => {
       composite_signal: 'Ready',
       flags: [],
     });
-    expect(call.args.p_intake).not.toHaveProperty('hitlTier');
-    expect(call.args.p_intake).not.toHaveProperty('hitl_tier');
-    expect(call.args.p_intake).not.toHaveProperty('review_status');
+    expect(call.intake).not.toHaveProperty('hitlTier');
+    expect(call.intake).not.toHaveProperty('hitl_tier');
+    expect(call.intake).not.toHaveProperty('review_status');
+    expect(call.intake).not.toHaveProperty('idempotencyKey');
   });
 
   // NPS #28: the row keeps Salesforce ids only — the name and email go to Salesforce.
@@ -398,7 +449,7 @@ describe('POST /api/route-intake', () => {
           },
         },
       ]);
-      const filedIntake = submitCalls()[0].args.p_intake as Record<string, unknown>;
+      const filedIntake = submitCalls()[0].intake as Record<string, unknown>;
       for (const key of ['contact_name', 'contact_title', 'contact_name_role', 'contact_email']) {
         expect(filedIntake).not.toHaveProperty(key);
       }
@@ -454,7 +505,7 @@ describe('POST /api/route-intake', () => {
       const res = await post(JSON.stringify(INTAKE));
       expect(res.status).toBe(200);
       expect((await res.json()).websiteLookup).toBe('unavailable');
-      expect(submitCalls()[0].args.p_intake).toMatchObject({
+      expect(submitCalls()[0].intake).toMatchObject({
         mission: '',
         mission_source: 'none',
         mission_source_url: null,
@@ -485,7 +536,7 @@ describe('POST /api/route-intake', () => {
   // so a result the handler computed as L2 that the database filed as L3 answers L3.
   it('answers with the tier the database filed, not the one the model path computed', async () => {
     agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
-    db.rpcResults.submit_scout_intake = filed('L3', 'ai');
+    writer.file = filed('L3', 'ai');
     const body = await (await post(JSON.stringify(INTAKE))).json();
     expect(body.hitlTier).toBe('L3');
   });
@@ -493,13 +544,14 @@ describe('POST /api/route-intake', () => {
   it('derives the need from the deliverables; only "Other" goes to review as something_else', async () => {
     agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
     await post(JSON.stringify({ ...INTAKE, deliverables: ['Other'] }));
-    expect(submitCalls()[0].args.p_intake).toMatchObject({ primary_need: 'something_else', primary_need_other: 'Other deliverable' });
+    expect(submitCalls()[0].intake).toMatchObject({ primary_need: 'something_else', primary_need_other: 'Other deliverable' });
     expect(agent.calls[0]).toMatchObject({ primary_need: 'something_else', primary_need_other: 'Other deliverable' });
 
     agent.calls = [];
     db.rpcCalls = [];
+    writer.fileCalls = [];
     await post(JSON.stringify({ ...INTAKE, deliverables: ['Dashboard', 'Map', 'Database Management'] }));
-    expect(submitCalls()[0].args.p_intake).toMatchObject({ primary_need: 'build_tool', primary_need_other: '' });
+    expect(submitCalls()[0].intake).toMatchObject({ primary_need: 'build_tool', primary_need_other: '' });
     expect(agent.calls[0]).toMatchObject({ primary_need: 'build_tool', primary_need_other: undefined });
   });
 
@@ -508,7 +560,7 @@ describe('POST /api/route-intake', () => {
       agent.respond = async () => {
         throw new GatewayError('model_timeout', 504, 'timed out');
       };
-      db.rpcResults.submit_scout_intake = filed('L3', 'derived');
+      writer.file = filed('L3', 'derived');
       const res = await post(JSON.stringify(INTAKE));
 
       expect(res.status).toBe(200);
@@ -526,47 +578,73 @@ describe('POST /api/route-intake', () => {
         websiteLookup: 'found',
       });
       const [call] = submitCalls();
-      expect(call.args).not.toHaveProperty('p_agent_run_id');
-      expect(call.args.p_intake).toMatchObject({ bucket: heuristic.bucket, flags: expect.arrayContaining([expect.stringContaining('model_timeout')]) });
+      expect(call.runId).toBeNull();
+      expect(call.intake).toMatchObject({ bucket: heuristic.bucket, flags: expect.arrayContaining([expect.stringContaining('model_timeout')]) });
     });
 
     it('on any other error files the heuristic result with model_call_failed, and logs the class name', async () => {
       agent.respond = async () => {
         throw new Error('boom');
       };
-      db.rpcResults.submit_scout_intake = filed('L3', 'derived');
+      writer.file = filed('L3', 'derived');
       const res = await post(JSON.stringify(INTAKE));
       expect(res.status).toBe(200);
       expect((await res.json()).flags.at(-1)).toContain('model_call_failed');
       expect(logged()).toContainEqual(expect.objectContaining({ event: 'route_failure', step: 'routing', errorName: 'Error' }));
     });
 
-    it('without a model key skips the model and the budget, and still files the intake', async () => {
+    it('without a model key skips the model, still counts the budget, and files the intake', async () => {
       vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', '');
-      db.rpcResults.submit_scout_intake = filed('L3', 'derived');
+      writer.file = filed('L3', 'derived');
       const res = await post(JSON.stringify(INTAKE));
       expect(res.status).toBe(200);
       expect((await res.json()).flags.at(-1)).toContain('model_key_missing');
       expect(agent.calls).toHaveLength(0);
-      expect(budgetCalls()).toHaveLength(0);
+      expect(budgetCalls()).toHaveLength(1);
       expect(submitCalls()).toHaveLength(1);
     });
   });
 
   describe('the model-call budget', () => {
+    beforeEach(() => {
+      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
+    });
+
     it('is checked before the model call, with the deployment limit', async () => {
       vi.stubEnv('MODEL_CALLS_PER_HOUR', '5');
-      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
       await post(JSON.stringify(INTAKE));
       expect(budgetCalls()[0]).toEqual({ fn: 'check_model_budget', args: { p_limit: 5 } });
     });
 
-    // The public form never refuses an applicant over quota: the hour spent, the intake
-    // is still filed, routed by the heuristic, flagged for the reviewer, with no run id.
-    it('once the hour is spent files the heuristic result (model_budget_exceeded), no model call', async () => {
-      db.rpcResults.check_model_budget = { data: null, error: { code: '53400' } };
-      db.rpcResults.submit_scout_intake = filed('L3', 'derived');
-      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
+    it('is counted before the website read, the Salesforce writes and the registry lookup', async () => {
+      db.rpcResults.check_model_budget = { data: null, error: { code: '53400', message: 'model budget spent for user' } };
+      await post(JSON.stringify(INTAKE));
+      expect(budgetCalls()).toHaveLength(1);
+      expect(site.calls).toHaveLength(0);
+      expect(salesforceCalls()).toHaveLength(0);
+      expect(fetchFn).not.toHaveBeenCalled();
+    });
+
+    // The caller's own hourly limit is also the limit on how many intakes one session
+    // can file: it is refused, having cost nothing and filed nothing.
+    it("429 when the caller's own hourly limit is spent: returned as is, nothing filed, no Salesforce, no model", async () => {
+      db.rpcResults.check_model_budget = { data: null, error: { code: '53400', message: 'model call budget exceeded for this hour' } };
+      const res = await post(JSON.stringify(INTAKE));
+      expect(res.status).toBe(429);
+      expect(await res.json()).toEqual({ error: 'model_budget_exceeded' });
+      expect(res.headers.get('Retry-After')).toBeTruthy();
+      expect(agent.calls).toHaveLength(0);
+      expect(submitCalls()).toHaveLength(0);
+      expect(salesforceCalls()).toHaveLength(0);
+      expect(leadCalls()).toHaveLength(0);
+      // The claim is given back so a retry after the window does not wait.
+      expect(releaseCalls()).toHaveLength(1);
+    });
+
+    // The deployment's day is not the applicant's doing: the intake is still filed, by the heuristic.
+    it('a deployment-wide limit (message matches /global/) still files the heuristic result with model_budget_exceeded, no model call', async () => {
+      db.rpcResults.check_model_budget = { data: null, error: { code: '53400', message: 'global model call budget exceeded' } };
+      writer.file = filed('L3', 'derived');
       const res = await post(JSON.stringify(INTAKE));
       expect(res.status).toBe(200);
       const body = await res.json();
@@ -574,48 +652,333 @@ describe('POST /api/route-intake', () => {
       expect(body.flags.at(-1)).toContain('model_budget_exceeded');
       expect(agent.calls).toHaveLength(0);
       const [call] = submitCalls();
-      expect(call.args).not.toHaveProperty('p_agent_run_id');
+      expect(call.runId).toBeNull();
+      expect(call.intake).toMatchObject({ flags: expect.arrayContaining([expect.stringContaining('model_budget_exceeded')]) });
     });
 
     it('401 unauthorized when the budget RPC cannot identify the caller (42501); nothing filed', async () => {
       db.rpcResults.check_model_budget = { data: null, error: { code: '42501' } };
-      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
       const res = await post(JSON.stringify(INTAKE));
       expect(res.status).toBe(401);
       expect(await res.json()).toEqual({ error: 'unauthorized' });
       expect(agent.calls).toHaveLength(0);
       expect(submitCalls()).toHaveLength(0);
+      expect(salesforceCalls()).toHaveLength(0);
     });
 
-    it('fails open, logged as an error, when the budget function is missing (42883)', async () => {
+    // Fails closed for the model, not for the applicant: no model call, still filed.
+    it('files the heuristic result with model_budget_unavailable, logged as an error, when the budget function is missing (42883); no model call', async () => {
       db.rpcResults.check_model_budget = { data: null, error: { code: '42883' } };
-      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
+      writer.file = filed('L3', 'derived');
       const res = await post(JSON.stringify(INTAKE));
       expect(res.status).toBe(200);
+      expect((await res.json()).flags.at(-1)).toContain('model_budget_unavailable');
+      expect(agent.calls).toHaveLength(0);
+      expect(submitCalls()).toHaveLength(1);
+      expect(submitCalls()[0].runId).toBeNull();
       expect(logged()).toContainEqual(
         expect.objectContaining({ level: 'error', event: 'route_failure', step: 'budget', code: '42883' }),
       );
     });
+
+    it('files the heuristic result with model_budget_unavailable when the budget call throws; no model call', async () => {
+      db.handlers.check_model_budget = async () => {
+        throw new Error('network');
+      };
+      writer.file = filed('L3', 'derived');
+      const res = await post(JSON.stringify(INTAKE));
+      expect(res.status).toBe(200);
+      expect((await res.json()).flags.at(-1)).toContain('model_budget_unavailable');
+      expect(agent.calls).toHaveLength(0);
+      expect(submitCalls()).toHaveLength(1);
+    });
   });
 
   describe('the write', () => {
-    it('400 invalid_intake when the RPC rejects the payload (22023 / 23xxx)', async () => {
+    beforeEach(() => {
       agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
-      db.rpcResults.submit_scout_intake = { data: null, error: { code: '23514' } };
-      const res = await post(JSON.stringify(INTAKE));
-      expect(res.status).toBe(400);
-      expect(await res.json()).toEqual({ error: 'invalid_intake' });
     });
 
-    it('502 intake_write_failed on any other RPC error, or a malformed result', async () => {
-      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
-      db.rpcResults.submit_scout_intake = { data: null, error: { code: '57P01' } };
+    it('400 invalid_intake when the writer rejects the payload (22023 / 22P02 / 23xxx)', async () => {
+      for (const code of ['23514', '22023', '22P02']) {
+        writer.file = { ok: false, code };
+        const res = await post(JSON.stringify(INTAKE));
+        expect(res.status).toBe(400);
+        expect(await res.json()).toEqual({ error: 'invalid_intake' });
+      }
+    });
+
+    it('503 intake_unavailable when the service-role writer is not configured', async () => {
+      writer.file = { ok: false, code: 'intake_writer_not_configured' };
+      const res = await post(JSON.stringify(INTAKE));
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ error: 'intake_unavailable' });
+    });
+
+    it('502 intake_write_failed on any other writer error, or a malformed result', async () => {
+      writer.file = { ok: false, code: '57P01' };
       expect((await post(JSON.stringify(INTAKE))).status).toBe(502);
 
-      db.rpcResults.submit_scout_intake = { data: { nope: true }, error: null };
+      writer.file = { ok: true, data: { nope: true } };
       const res = await post(JSON.stringify(INTAKE));
       expect(res.status).toBe(502);
       expect(await res.json()).toEqual({ error: 'intake_write_failed' });
+    });
+
+    it('releases the claim after a failed write, so a retry does not wait', async () => {
+      writer.file = { ok: false, code: '57P01' };
+      await post(JSON.stringify(INTAKE));
+      expect(claimCalls()).toHaveLength(1);
+      expect(releaseCalls()).toEqual([{ fn: 'release_idempotency_key', args: { p_key: KEY } }]);
+    });
+  });
+
+  describe('the idempotency key', () => {
+    it('400 invalid_input for a body without idempotencyKey, before any lookup, claim or work', async () => {
+      const withoutKey: Partial<ScoutIntakeRequest> = { ...INTAKE };
+      delete withoutKey.idempotencyKey;
+      const res = await post(JSON.stringify(withoutKey));
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: 'invalid_input' });
+      expect(writer.findCalls).toHaveLength(0);
+      expect(db.rpcCalls).toHaveLength(0);
+      expect(agent.calls).toHaveLength(0);
+    });
+
+    it('400 invalid_input for a key under 8 or over 200 characters', async () => {
+      for (const idempotencyKey of ['short', 'k'.repeat(201)]) {
+        expect((await post(JSON.stringify({ ...INTAKE, idempotencyKey }))).status).toBe(400);
+      }
+      expect(db.rpcCalls).toHaveLength(0);
+    });
+
+    it('claims the key before any work, and looks it up first', async () => {
+      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
+      await post(JSON.stringify(INTAKE));
+      expect(writer.findCalls[0]).toBe(KEY);
+      expect(claimCalls()).toEqual([{ fn: 'claim_idempotency_key', args: { p_key: KEY } }]);
+      const order = db.rpcCalls.map((c) => c.fn);
+      expect(order.indexOf('claim_idempotency_key')).toBeLessThan(order.indexOf('check_model_budget'));
+      expect(order.indexOf('check_model_budget')).toBeLessThan(order.indexOf('salesforce.upsert_applicant'));
+    });
+
+    const STORED = {
+      intake_id: INTAKE_ID,
+      hitl_tier: 'L2',
+      routing_source: 'ai',
+      bucket: RESULT.bucket,
+      confidence: RESULT.confidence,
+      rationale: RESULT.rationale,
+      poc_score: 3,
+      clarity_score: 3,
+      foothold_score: 3,
+      composite_signal: 'Ready',
+      flags: ['a flag'],
+      registry: null,
+      registry_lookup: 'not_found',
+      website_lookup: 'found',
+    };
+
+    it('replays a key already filed: 200 from the stored row, with no budget, claim, Salesforce, model or file call', async () => {
+      writer.find = { ok: true, data: STORED };
+      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
+      const res = await post(JSON.stringify(INTAKE));
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toEqual({
+        bucket: RESULT.bucket,
+        confidence: RESULT.confidence,
+        rationale: RESULT.rationale,
+        poc_score: 3,
+        clarity_score: 3,
+        foothold_score: 3,
+        composite_signal: 'Ready',
+        flags: ['a flag'],
+        hitlTier: 'L2',
+        intakeId: INTAKE_ID,
+        routingSource: 'ai',
+        registry: null,
+        registryLookup: 'not_found',
+        websiteLookup: 'found',
+      });
+      expect(scoutIntakeResponseSchema.safeParse(body).success).toBe(true);
+      expect(db.rpcCalls).toEqual([]);
+      expect(site.calls).toHaveLength(0);
+      expect(agent.calls).toHaveLength(0);
+      expect(submitCalls()).toHaveLength(0);
+      expect(fetchFn).not.toHaveBeenCalled();
+    });
+
+    it('502 intake_write_failed for a stored row that does not fit the wire schema', async () => {
+      writer.find = { ok: true, data: { intake_id: 'nope' } };
+      const res = await post(JSON.stringify(INTAKE));
+      expect(res.status).toBe(502);
+      expect(await res.json()).toEqual({ error: 'intake_write_failed' });
+      expect(db.rpcCalls).toHaveLength(0);
+    });
+
+    it('a replay lookup failure is 502 before any other work, 503 when the writer is not configured', async () => {
+      writer.find = { ok: false, code: 'PGRST202' };
+      const res = await post(JSON.stringify(INTAKE));
+      expect(res.status).toBe(502);
+      expect(await res.json()).toEqual({ error: 'intake_write_failed' });
+
+      writer.find = { ok: false, code: 'intake_writer_not_configured' };
+      const unconfigured = await post(JSON.stringify(INTAKE));
+      expect(unconfigured.status).toBe(503);
+      expect(await unconfigured.json()).toEqual({ error: 'intake_unavailable' });
+
+      expect(db.rpcCalls).toHaveLength(0);
+      expect(agent.calls).toHaveLength(0);
+      expect(submitCalls()).toHaveLength(0);
+    });
+
+    // Two POSTs on one key: one wins the claim and does the work; the other waits (real
+    // 400 ms poll) and answers from the row the winner filed. Both bodies are the row's.
+    it('two concurrent posts on one key: one model call, one file call, both 200 with identical bodies', async () => {
+      let held = false;
+      let stored: unknown = null;
+      db.handlers.claim_idempotency_key = async () => {
+        const won = !held;
+        held = true;
+        return { data: won, error: null };
+      };
+      db.handlers.release_idempotency_key = async () => {
+        held = false;
+        return { data: null, error: null };
+      };
+      writer.onFind = () => ({ ok: true, data: stored });
+      writer.onFile = (intake) => {
+        stored = {
+          intake_id: INTAKE_ID,
+          hitl_tier: 'L2',
+          routing_source: 'ai',
+          bucket: intake.bucket,
+          confidence: intake.confidence,
+          rationale: intake.rationale,
+          poc_score: intake.poc_score,
+          clarity_score: intake.clarity_score,
+          foothold_score: intake.foothold_score,
+          composite_signal: intake.composite_signal,
+          flags: intake.flags,
+          registry: intake.registry,
+          registry_lookup: intake.registry_lookup,
+          website_lookup: intake.website_lookup,
+        };
+        return filed('L2', 'ai');
+      };
+      // Slow enough that the second request reaches its claim while the first holds it.
+      agent.respond = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        return { result: RESULT, runId: 'run-1' };
+      };
+
+      const [a, b] = await Promise.all([post(JSON.stringify(INTAKE)), post(JSON.stringify(INTAKE))]);
+      expect(a.status).toBe(200);
+      expect(b.status).toBe(200);
+      const [bodyA, bodyB] = [await a.json(), await b.json()];
+      expect(bodyA).toEqual(bodyB);
+      expect(bodyA).toMatchObject({ intakeId: INTAKE_ID, hitlTier: 'L2', routingSource: 'ai' });
+      expect(scoutIntakeResponseSchema.safeParse(bodyA).success).toBe(true);
+      expect(agent.calls).toHaveLength(1);
+      expect(submitCalls()).toHaveLength(1);
+      expect(leadCalls()).toHaveLength(1);
+    });
+  });
+
+  // One deadline (DEADLINE_MS) for the whole chain. Fake timers drive the clock; nothing waits.
+  describe('the deadline', () => {
+    const fakeClock = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const delayed = (ms: number, result: Result): (() => Promise<Result>) => () =>
+      new Promise((resolve) => setTimeout(() => resolve(result), ms));
+
+    it('exports a deadline under the 30 s maxDuration', () => {
+      expect(DEADLINE_MS).toBeLessThan(30_000);
+    });
+
+    it('504 intake_timeout when the Salesforce step runs past it: nothing filed, no model, claim released', async () => {
+      fakeClock();
+      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
+      db.handlers['salesforce.upsert_applicant'] = () => new Promise<Result>(() => {});
+      const pending = post(JSON.stringify(INTAKE));
+      await vi.advanceTimersByTimeAsync(DEADLINE_MS + 1_000);
+      const res = await pending;
+      expect(res.status).toBe(504);
+      expect(await res.json()).toEqual({ error: 'intake_timeout' });
+      expect(agent.calls).toHaveLength(0);
+      expect(submitCalls()).toHaveLength(0);
+      expect(leadCalls()).toHaveLength(0);
+      expect(releaseCalls()).toHaveLength(1);
+    });
+
+    it('504 intake_timeout when the Lead upsert runs past it', async () => {
+      fakeClock();
+      db.handlers['salesforce.upsert_lead'] = () => new Promise<Result>(() => {});
+      const pending = post(JSON.stringify(INTAKE));
+      await vi.advanceTimersByTimeAsync(DEADLINE_MS + 1_000);
+      expect((await pending).status).toBe(504);
+      expect(submitCalls()).toHaveLength(0);
+    });
+
+    it('a registry lookup that runs past its share is treated as unavailable; with under 7 s left the heuristic routes (deadline_exceeded)', async () => {
+      fakeClock();
+      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
+      writer.file = filed('L3', 'derived');
+      stubProPublica({ '/search.json': () => new Promise<Response>(() => {}) });
+      db.handlers['salesforce.upsert_applicant'] = delayed(10_000, {
+        data: { account_id: SF_ACCOUNT, contact_id: SF_CONTACT },
+        error: null,
+      });
+      const pending = post(JSON.stringify(INTAKE));
+      // 10 s in Salesforce leaves 15 s; the lookup gets 12 s of it, the 3 s filing reserve stays.
+      await vi.advanceTimersByTimeAsync(22_000);
+      const res = await pending;
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body).toMatchObject({ registryLookup: 'unavailable', registry: null });
+      expect(body.flags.at(-1)).toContain('deadline_exceeded');
+      expect(agent.calls).toHaveLength(0);
+      expect(submitCalls()).toHaveLength(1);
+    });
+
+    it('a website read that never answers uses up the deadline: 504 at the Salesforce step, nothing filed', async () => {
+      fakeClock();
+      site.hang = true;
+      const pending = post(JSON.stringify(INTAKE));
+      await vi.advanceTimersByTimeAsync(DEADLINE_MS + 1_000);
+      expect((await pending).status).toBe(504);
+      expect(leadCalls()).toHaveLength(0);
+      expect(submitCalls()).toHaveLength(0);
+    });
+
+    it('under 7 s left before the model: routed by the heuristic with deadline_exceeded, no model call, still filed', async () => {
+      fakeClock();
+      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
+      writer.file = filed('L3', 'derived');
+      // 19 s in Salesforce leaves ~6 s; minus the 3 s filing reserve is under the model's 4 s minimum.
+      db.handlers['salesforce.upsert_applicant'] = delayed(19_000, {
+        data: { account_id: SF_ACCOUNT, contact_id: SF_CONTACT },
+        error: null,
+      });
+      const pending = post(JSON.stringify(INTAKE));
+      await vi.advanceTimersByTimeAsync(19_000);
+      const res = await pending;
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.hitlTier).toBe('L3');
+      expect(body.flags.at(-1)).toContain('deadline_exceeded');
+      expect(agent.calls).toHaveLength(0);
+      expect(submitCalls()).toHaveLength(1);
+      expect(submitCalls()[0].runId).toBeNull();
+    });
+
+    it('with time to spare the model gets the time that is left as timeoutMs', async () => {
+      agent.respond = async () => ({ result: RESULT, runId: 'run-1' });
+      await post(JSON.stringify(INTAKE));
+      expect(agent.options).toHaveLength(1);
+      const { timeoutMs } = agent.options[0] as { timeoutMs: number };
+      expect(timeoutMs).toBeGreaterThan(4_000);
+      expect(timeoutMs).toBeLessThanOrEqual(DEADLINE_MS - 3_000);
     });
   });
 });

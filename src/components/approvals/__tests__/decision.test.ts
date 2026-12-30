@@ -1,21 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { approvalStatusLabel, canDecide, decisionPatch, provenanceLabel } from '../decision';
+import {
+  approvalStatusLabel, canDecide, decidedRow, decisionArgs, decisionErrorMessage, provenanceLabel,
+} from '../decision';
 
-describe('decisionPatch', () => {
-  const now = new Date('2026-12-23T10:00:00.000Z');
-
-  it('names the reviewer and stamps the time, as approvals_update_admin requires', () => {
-    expect(decisionPatch('approved', 'user-1', now, '')).toEqual({
-      status: 'approved',
-      reviewer_id: 'user-1',
-      reviewed_at: '2026-12-23T10:00:00.000Z',
-      notes: null,
-    });
+describe('decisionArgs', () => {
+  it('names the approval and the decision, and neither the reviewer nor the time', () => {
+    expect(decisionArgs('a-1', 'approved', '')).toEqual({ p_approval_id: 'a-1', p_decision: 'approved' });
   });
 
-  it('keeps a trimmed note and stores a blank one as null', () => {
-    expect(decisionPatch('rejected', 'user-1', now, '  wrong tone  ').notes).toBe('wrong tone');
-    expect(decisionPatch('rejected', 'user-1', now, '   ').notes).toBeNull();
+  it('keeps a trimmed note and omits a blank one', () => {
+    expect(decisionArgs('a-1', 'rejected', '  wrong tone  ').p_notes).toBe('wrong tone');
+    expect(decisionArgs('a-1', 'rejected', '   ')).not.toHaveProperty('p_notes');
+  });
+});
+
+describe('decidedRow', () => {
+  const row = { id: 'a-1', status: 'approved', created_at: '2026-12-23T09:00:00Z', reviewed_at: '2026-12-23T10:00:00Z', notes: null };
+
+  it('reads the row decide_approval() returns', () => {
+    expect(decidedRow(row)).toEqual(row);
+    expect(decidedRow({ ...row, notes: 'ok', extra: 1 })).toEqual({ ...row, notes: 'ok' });
+  });
+
+  it('is null for anything else', () => {
+    for (const bad of [null, undefined, 'approved', [], {}, { ...row, id: '' }, { ...row, status: 7 }]) {
+      expect(decidedRow(bad)).toBeNull();
+    }
+  });
+});
+
+describe('decisionErrorMessage', () => {
+  it('says the approval is no longer the caller\'s to decide for 55000, P0002 and 42501', () => {
+    for (const code of ['55000', 'P0002', '42501']) {
+      expect(decisionErrorMessage(code)).toMatch(/already decided/);
+    }
+  });
+
+  it('asks for a retry otherwise', () => {
+    expect(decisionErrorMessage('08006')).toMatch(/Try again/);
+    expect(decisionErrorMessage(undefined)).toMatch(/Try again/);
   });
 });
 

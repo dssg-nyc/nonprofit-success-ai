@@ -17,6 +17,7 @@ import type { UserClient } from "./_auth.js";
 import { checkModelBudget } from "./_budget.js";
 import { modelKeyConfigured } from "./_env.js";
 import { parseJsonBody } from "./_http.js";
+import { withIdempotencyClaim } from "./_idempotency.js";
 import { handler } from "./_request.js";
 
 /**
@@ -183,73 +184,77 @@ export const POST = handler("architect-plan", async (request: Request) => {
   const replayed = await replay(client, req);
   if (replayed) return replayed;
 
-  // Scoring is deterministic and server-side (architect.md §2): the reviewer's bucket,
-  // not anything the body says, feeds the Scout cross-check.
-  const bucket = intake.final_bucket as ScoutBucket;
-  const maturity = scoreAssessment(req.answers, bucket);
-  const input: PlanGenerationInput = {
-    orgName: intake.org_name,
-    bucket,
-    maturity,
-    q1_org_context: req.answers.q1_org_context,
-    q9_current_decisions: req.answers.q9_current_decisions,
-    q10_wished_decisions: req.answers.q10_wished_decisions,
-    q17a_wish_list: req.answers.q17a_wish_list,
-    q17b_biggest_worry: req.answers.q17b_biggest_worry,
-    q18_past_blockers: req.answers.q18_past_blockers,
-  };
+  // One request per key at a time (`_idempotency.ts`): a concurrent request on this key
+  // waits for the row this one saves, and both answer from it.
+  return withIdempotencyClaim(client, req.idempotencyKey, () => replay(client, req), async () => {
+    // Scoring is deterministic and server-side (architect.md §2): the reviewer's bucket,
+    // not anything the body says, feeds the Scout cross-check.
+    const bucket = intake.final_bucket as ScoutBucket;
+    const maturity = scoreAssessment(req.answers, bucket);
+    const input: PlanGenerationInput = {
+      orgName: intake.org_name,
+      bucket,
+      maturity,
+      q1_org_context: req.answers.q1_org_context,
+      q9_current_decisions: req.answers.q9_current_decisions,
+      q10_wished_decisions: req.answers.q10_wished_decisions,
+      q17a_wish_list: req.answers.q17a_wish_list,
+      q17b_biggest_worry: req.answers.q17b_biggest_worry,
+      q18_past_blockers: req.answers.q18_past_blockers,
+    };
 
-  // Before the first paid call: the caller's hourly model budget (`_budget.ts`). Only
-  // checked when a model call is actually about to be made — with no key configured the
-  // template is free, and a 429 for a call that would not have happened is noise.
-  if (modelKeyConfigured()) {
-    const budget = await checkModelBudget(client);
-    if (!budget.ok) return budget.response;
-  }
-
-  let draft: ArchitectTemplate;
-  let source: ArchitectPlanResponse["source"];
-  let runId: string | null;
-  let model: string | null = null;
-  try {
-    const enriched = await enrichWithModel(input, {
-      organizationId: intake.organization_id ?? undefined,
-    });
-    draft = { charter: enriched.charter, plan: enriched.plan };
-    source = "model";
-    runId = enriched.runId;
-    model = enriched.model;
-  } catch (err) {
-    // The gateway already recorded this call as one `fallback` run (failureStatus) and
-    // put its id on the error; nothing is recorded twice. A non-gateway throw is a bug
-    // in the merge, not a model outcome — it still falls back, with no run to link.
-    if (!(err instanceof GatewayError)) {
-      log("error", "route_failure", { agent: "architect", step: "enrichment", errorName: errorName(err) });
+    // Before the first paid call: the caller's hourly model budget (`_budget.ts`). Only
+    // checked when a model call is actually about to be made — with no key configured the
+    // template is free, and a 429 for a call that would not have happened is noise.
+    if (modelKeyConfigured()) {
+      const budget = await checkModelBudget(client);
+      if (!budget.ok) return budget.response;
     }
-    draft = buildTemplate(input);
-    source = "fallback";
-    runId = err instanceof GatewayError ? err.runId : null;
-  }
 
-  const { data: approvalId, error: rpcErr } = await client.rpc("submit_architect_draft", {
-    p_payload: toPayload(req, maturity, draft, source, model),
-    p_idempotency_key: req.idempotencyKey,
-    ...(runId ? { p_agent_run_id: runId } : {}),
+    let draft: ArchitectTemplate;
+    let source: ArchitectPlanResponse["source"];
+    let runId: string | null;
+    let model: string | null = null;
+    try {
+      const enriched = await enrichWithModel(input, {
+        organizationId: intake.organization_id ?? undefined,
+      });
+      draft = { charter: enriched.charter, plan: enriched.plan };
+      source = "model";
+      runId = enriched.runId;
+      model = enriched.model;
+    } catch (err) {
+      // The gateway already recorded this call as one `fallback` run (failureStatus) and
+      // put its id on the error; nothing is recorded twice. A non-gateway throw is a bug
+      // in the merge, not a model outcome — it still falls back, with no run to link.
+      if (!(err instanceof GatewayError)) {
+        log("error", "route_failure", { agent: "architect", step: "enrichment", errorName: errorName(err) });
+      }
+      draft = buildTemplate(input);
+      source = "fallback";
+      runId = err instanceof GatewayError ? err.runId : null;
+    }
+
+    const { data: approvalId, error: rpcErr } = await client.rpc("submit_architect_draft", {
+      p_payload: toPayload(req, maturity, draft, source, model),
+      p_idempotency_key: req.idempotencyKey,
+      ...(runId ? { p_agent_run_id: runId } : {}),
+    });
+    if (rpcErr || typeof approvalId !== "string") {
+      // The code alone: the message can carry ids, and the response carries neither.
+      log("error", "route_failure", { step: "submit_architect_draft", code: rpcErr?.code ?? "no_id_returned" });
+      return rpcErrorResponse(rpcErr?.code);
+    }
+
+    const response: ArchitectPlanResponse = {
+      maturity,
+      charter: draft.charter,
+      plan: draft.plan,
+      hitlTier: "L3",
+      approvalId,
+      source,
+      runId,
+    };
+    return json(response, 200);
   });
-  if (rpcErr || typeof approvalId !== "string") {
-    // The code alone: the message can carry ids, and the response carries neither.
-    log("error", "route_failure", { step: "submit_architect_draft", code: rpcErr?.code ?? "no_id_returned" });
-    return rpcErrorResponse(rpcErr?.code);
-  }
-
-  const response: ArchitectPlanResponse = {
-    maturity,
-    charter: draft.charter,
-    plan: draft.plan,
-    hitlTier: "L3",
-    approvalId,
-    source,
-    runId,
-  };
-  return json(response, 200);
 });

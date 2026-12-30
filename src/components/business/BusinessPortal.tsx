@@ -3,9 +3,10 @@ import { ErrorBanner } from '../ErrorBanner';
 import { reportSupabaseError } from '../supabaseErrors';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
-  supabase, liveQuery, toColumns, rowToDomain, handleSupabaseError, OperationType,
+  supabase, liveQuery, toColumns, handleSupabaseError, OperationType,
 } from '../../lib/supabase';
 import type { TablesInsert } from '../../lib/database.types';
+import { businessFromRow, engagementFromRow } from '../../lib/domainRows';
 import { deriveCurrentStage } from '../../lib/lifecycle';
 import { Business, Engagement, EngagementStage, EngagementStatus } from '../../types';
 import { ChroniclePanel } from '../chronicle/ChroniclePanel';
@@ -106,15 +107,16 @@ export default function BusinessPortal({ isAdmin = false }: { isAdmin?: boolean 
         return;
       }
 
-      if (data) setBusiness(rowToDomain<Business>(data, ['createdAt', 'updatedAt']));
+      if (data) setBusiness(businessFromRow(data));
       else navigate('/dashboard');
     };
 
     void fetchBusiness();
 
-    const unsubscribe = liveQuery<Engagement>(
+    const unsubscribe = liveQuery(
       'engagements',
       () => supabase.from('engagements').select('*').eq('business_id', id),
+      engagementFromRow,
       (data) => {
         setEngagements(data);
         // Open on the stage the business is at.
@@ -134,7 +136,6 @@ export default function BusinessPortal({ isAdmin = false }: { isAdmin?: boolean 
           reportSupabaseError(err, OperationType.LIST, 'engagements', 'Could not load engagements. The stages shown may be incomplete.'),
         );
       },
-      ['createdAt', 'updatedAt'],
     );
 
     return unsubscribe;
@@ -393,19 +394,19 @@ export default function BusinessPortal({ isAdmin = false }: { isAdmin?: boolean 
 
             <div className="mt-8">
               {activeStage === 'budget_check' ? (
-                currentEngagement?.budget_amount == null ? (
+                currentEngagement?.budgetAmount == null ? (
                   <p className="text-lg font-medium text-slate-500">No budget amount recorded for this stage.</p>
                 ) : (
                   <div className="flex items-baseline gap-2">
                     <span className="text-5xl font-display font-bold text-dssg-blue tracking-tighter">
-                      ${currentEngagement.budget_amount.toLocaleString()}
+                      ${currentEngagement.budgetAmount.toLocaleString()}
                     </span>
                     <span className="text-sm font-bold text-slate-300 uppercase tracking-widest">USD</span>
                   </div>
                 )
               ) : activeStage === 'hackathon_ready' ? (
                 <p className="text-3xl font-display font-bold text-white leading-tight">
-                  {currentEngagement?.hackathon_project || 'No hackathon project recorded yet.'}
+                  {currentEngagement?.hackathonProject || 'No hackathon project recorded yet.'}
                 </p>
               ) : currentEngagement?.notes ? (
                 <p className="text-lg font-medium text-slate-700 leading-snug whitespace-pre-line">{currentEngagement.notes}</p>

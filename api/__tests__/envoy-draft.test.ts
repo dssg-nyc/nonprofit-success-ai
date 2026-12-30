@@ -12,6 +12,13 @@ const db = vi.hoisted(() => ({
   rpcCalls: [] as Array<{ fn: string; args: Record<string, unknown> }>,
   budget: { data: 19, error: null } as Result,
   budgetCalls: [] as Array<Record<string, unknown>>,
+  // The idempotency claim (0019) is its own seam too: neither call lands in `rpcCalls`.
+  claim: { data: true, error: null } as Result,
+  claimFn: null as null | (() => Result),
+  claimCalls: [] as Array<Record<string, unknown>>,
+  releaseCalls: [] as Array<Record<string, unknown>>,
+  releaseFn: null as null | (() => void),
+  onSubmit: null as null | (() => void),
   queries: [] as Array<{ table: string; filters: Array<[string, unknown]> }>,
 }));
 vi.mock('@supabase/supabase-js', () => ({
@@ -52,7 +59,17 @@ vi.mock('@supabase/supabase-js', () => ({
         db.budgetCalls.push(args);
         return db.budget;
       }
+      if (fn === 'claim_idempotency_key') {
+        db.claimCalls.push(args);
+        return db.claimFn ? db.claimFn() : db.claim;
+      }
+      if (fn === 'release_idempotency_key') {
+        db.releaseCalls.push(args);
+        db.releaseFn?.();
+        return { data: null, error: null };
+      }
       db.rpcCalls.push({ fn, args });
+      db.onSubmit?.();
       return db.rpc;
     },
   }),
@@ -144,6 +161,12 @@ beforeEach(() => {
   db.rpcCalls = [];
   db.budget = { data: 19, error: null };
   db.budgetCalls = [];
+  db.claim = { data: true, error: null };
+  db.claimFn = null;
+  db.claimCalls = [];
+  db.releaseCalls = [];
+  db.releaseFn = null;
+  db.onSubmit = null;
   db.queries = [];
   vi.stubEnv('SUPABASE_URL', 'http://127.0.0.1:54321');
   vi.stubEnv('SUPABASE_ANON_KEY', 'anon-key');
@@ -436,6 +459,78 @@ describe('POST /api/envoy-draft — RPC errors', () => {
   });
 });
 
+describe('POST /api/envoy-draft — concurrency on one idempotency key', () => {
+  // A stateful claim: the first caller wins, the rest lose until the winner releases. The
+  // draft RPC "saves" the rows a replay reads, as the real one would.
+  const wire = () => {
+    let held = false;
+    db.claimFn = () => {
+      if (held) return { data: false, error: null };
+      held = true;
+      return { data: true, error: null };
+    };
+    db.releaseFn = () => {
+      held = false;
+    };
+    db.onSubmit = () => {
+      db.tables.approvals = {
+        data: {
+          id: APPROVAL_ID,
+          agent: 'envoy',
+          entity_type: 'communication',
+          entity_id: ENGAGEMENT_ID,
+          status: 'pending',
+          agent_run_id: RUN_ID,
+          draft_id: DRAFT_ID,
+        },
+        error: null,
+      };
+      db.tables.communications = {
+        data: {
+          engagement_id: ENGAGEMENT_ID,
+          occasion: 'kickoff',
+          subject: DRAFT.subject,
+          body: DRAFT.body,
+          source_type: 'ai',
+        },
+        error: null,
+      };
+    };
+  };
+
+  it('two concurrent requests on one key: one model call, one draft RPC, identical 200 bodies', async () => {
+    wire();
+    agent.respond = async () => {
+      await new Promise((r) => setTimeout(r, 20));
+      return { draft: DRAFT, runId: RUN_ID, model: 'gemini-test' };
+    };
+    const [a, b] = await Promise.all([post(BODY), post(BODY)]);
+    expect(a.status).toBe(200);
+    expect(b.status).toBe(200);
+    expect(await a.json()).toEqual(await b.json());
+    expect(agent.calls).toHaveLength(1);
+    expect(db.rpcCalls.map((c) => c.fn)).toEqual(['submit_envoy_draft']);
+    expect(db.releaseCalls).toHaveLength(1);
+  });
+
+  it('a claim RPC error runs unclaimed: a normal 200, and nothing is released', async () => {
+    db.claim = { data: null, error: { code: '42883' } };
+    const res = await post(BODY);
+    expect(res.status).toBe(200);
+    expect(agent.calls).toHaveLength(1);
+    expect(db.rpcCalls.map((c) => c.fn)).toEqual(['submit_envoy_draft']);
+    expect(db.releaseCalls).toHaveLength(0);
+  });
+
+  it('a non-200 outcome still releases the claim', async () => {
+    db.budget = { data: null, error: { code: '53400' } };
+    const res = await post(BODY);
+    expect(res.status).toBe(429);
+    expect(db.claimCalls).toEqual([{ p_key: BODY.idempotencyKey }]);
+    expect(db.releaseCalls).toEqual([{ p_key: BODY.idempotencyKey }]);
+  });
+});
+
 describe('POST /api/envoy-draft — model-call budget', () => {
   beforeEach(() => {
     vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', 'test-key');
@@ -458,12 +553,14 @@ describe('POST /api/envoy-draft — model-call budget', () => {
     expect(db.rpcCalls).toHaveLength(0);
   });
 
-  it('fails open when the budget RPC itself errors, so an unapplied 0007 cannot block drafts', async () => {
+  it('fails closed when the budget RPC itself errors: 503 budget_unavailable, no model call, nothing saved', async () => {
     db.budget = { data: null, error: { code: '42883' } };
     const res = await post(BODY);
-    expect(res.status).toBe(200);
-    expect(agent.calls).toHaveLength(1);
-    expect(db.rpcCalls.map((c) => c.fn)).toEqual(['submit_envoy_draft']);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'budget_unavailable' });
+    expect(res.headers.get('Retry-After')).toBe('60');
+    expect(agent.calls).toHaveLength(0);
+    expect(db.rpcCalls).toHaveLength(0);
   });
 
   it('skips the budget when no model key is configured — the template costs nothing', async () => {

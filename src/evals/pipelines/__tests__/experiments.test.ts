@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { RunManifest } from '../../types';
-import { experimentEntry, normaliseImports, promptVersions, runId, versionDrift, versionLabel } from '../experiments';
+import { PROMPT_SOURCES, experimentEntry, normaliseImports, promptVersions, runId, versionDrift, versionLabel } from '../experiments';
 
 const manifest = (over: Partial<RunManifest> = {}): RunManifest => ({
   id: 'run',
@@ -42,6 +44,12 @@ describe('versionDrift', () => {
       promptHashes: { scout: 'bbb', judge: 'jjj' },
     });
     expect(versionDrift(run, [manifest()])).toEqual([]);
+  });
+
+  it('does not compare hashes taken over a different source list', () => {
+    const run = manifest({ promptHashes: { scout: 'bbb', judge: 'jjj' }, promptHashScheme: 2 });
+    expect(versionDrift(run, [manifest()])).toEqual([]);
+    expect(versionDrift(run, [manifest({ promptHashScheme: 2 })])).toEqual(['scout']);
   });
 
   it('skips backfilled entries, which carry no hashes', () => {
@@ -133,4 +141,40 @@ describe('versionLabel', () => {
     const id = runId('2026-10-07T16:45:38.572Z', label);
     expect(id.endsWith(label.toLowerCase().replace(/[^a-z0-9]+/g, '-'))).toBe(true);
   });
+});
+
+describe('PROMPT_SOURCES', () => {
+  const SRC = resolve(__dirname, '..', '..', '..');
+
+  it('covers the partner-data guardrail for every prompt-building agent', () => {
+    for (const agent of ['scout', 'architect', 'envoy', 'chronicle']) {
+      expect(PROMPT_SOURCES[agent], agent).toContain('guardrails/partnerData.ts');
+    }
+  });
+
+  it.each(['scout', 'architect', 'envoy', 'chronicle'])(
+    '%s hashes every relative module its schema.ts imports, plus schema.ts and model.ts',
+    (agent) => {
+      const schemaPath = `agents/${agent}/schema.ts`;
+      const text = readFileSync(resolve(SRC, schemaPath), 'utf-8');
+      const specifiers = [...text.matchAll(/from\s+['"](\.{1,2}\/[^'"]+)['"]/g)].map((m) => m[1]);
+      const imported = specifiers.map((spec) => {
+        const base = resolve(dirname(resolve(SRC, schemaPath)), spec.replace(/\.js$/, ''));
+        const file = [`${base}.ts`, `${base}/index.ts`].find((candidate) => {
+          try {
+            readFileSync(candidate);
+            return true;
+          } catch {
+            return false;
+          }
+        });
+        expect(file, `${spec} resolves to a file`).toBeDefined();
+        return file!.slice(SRC.length + 1);
+      });
+      expect(imported.length).toBeGreaterThan(0);
+      for (const source of [schemaPath, `agents/${agent}/model.ts`, ...imported]) {
+        expect(PROMPT_SOURCES[agent], `${agent} hashes ${source}`).toContain(source);
+      }
+    },
+  );
 });

@@ -3,7 +3,13 @@
 
 \ir _shared/fixtures.psql
 
-select plan(12);
+select plan(18);
+
+-- 0018_hardening: lesson_progress writes need an active membership (granted out of band,
+-- as the Givebutter webhook or staff would). The volunteer's has expired.
+insert into learning_memberships (user_id, status, source) values (:alice_id, 'active', 'staff');
+insert into learning_memberships (user_id, status, source, expires_at)
+  values (:volunteer_id, 'active', 'givebutter', now() - interval '1 day');
 
 -- A member records progress and a profile ---------------------------------
 select tests.login_as(:alice_id);
@@ -84,6 +90,55 @@ select throws_ok(
   '42501',
   null,
   'an anonymous session cannot record progress'
+);
+
+reset role;
+
+-- 0018_hardening: writes need a membership ------------------------------------
+select tests.login_as(:bob_id);
+
+select throws_ok(
+  $$ insert into lesson_progress (track_id, lesson_id) values ('ai-foundations', 'x') $$,
+  '42501', null,
+  'a signed-in non-member cannot record progress (0018_hardening)'
+);
+
+select tests.login_as(:volunteer_id);
+
+select throws_ok(
+  $$ insert into lesson_progress (track_id, lesson_id) values ('ai-foundations', 'x') $$,
+  '42501', null,
+  'a member whose membership has expired cannot record progress (0018_hardening)'
+);
+
+select tests.login_as(:admin_id);
+
+select lives_ok(
+  $$ insert into lesson_progress (track_id, lesson_id) values ('ai-foundations', 'staff-lesson') $$,
+  'staff (users.role = admin) can record progress without a membership (0018_hardening)'
+);
+
+-- Alice lapses: her history stays readable and deletable, but no longer writable.
+reset role;
+update learning_memberships set status = 'lapsed' where user_id = :alice_id;
+select tests.login_as(:alice_id);
+
+select is(
+  (select count(*)::int from lesson_progress where lesson_id = 'what-ai-is-good-at'),
+  1,
+  'a lapsed member can still read their own progress (0018_hardening)'
+);
+
+select throws_ok(
+  $$ update lesson_progress set minutes_saved = 5 where lesson_id = 'what-ai-is-good-at' $$,
+  '42501', null,
+  'a lapsed member cannot update their progress (0018_hardening)'
+);
+
+select is(
+  tests.affected($$ delete from lesson_progress where lesson_id = 'what-ai-is-good-at' $$),
+  1,
+  'a lapsed member can still delete their own progress (0018_hardening)'
 );
 
 reset role;

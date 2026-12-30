@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "eslint .",
+    "check:agents": "node .github/ci/check-agents.mjs",
     "type-check": "tsc --noEmit && tsc --noEmit -p tsconfig.api.json",
     "test": "vitest run",
     "test:api": "vitest run --config vitest.integration.config.ts",

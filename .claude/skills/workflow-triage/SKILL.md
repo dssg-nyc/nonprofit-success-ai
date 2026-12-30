@@ -60,7 +60,7 @@ For each issue, spawn a haiku Agent to investigate feasibility, scope, and appro
 not implementation. Run these in parallel; the point is breadth.
 
 ```
-Agent(model: "haiku", run_in_background: true)
+Agent(subagent_type: "plan-refine-scout", model: "haiku", run_in_background: true)
 prompt: |
   Research this issue for a triage pass. You are investigating feasibility,
   scope, and approach — not implementing.
@@ -238,7 +238,7 @@ attempt. Two tries means the problem needs judgment, not repetition.
 ### Research stage (if routed)
 
 ```
-Agent(model: "sonnet", run_in_background: false)
+Agent(subagent_type: "plan-refine-scout", model: "sonnet", run_in_background: false)
 prompt: |
   Repo: <repo-path>
   Issue: #<N> — <title>
@@ -253,7 +253,7 @@ prompt: |
 ### Plan stage
 
 ```
-Agent(model: "sonnet", run_in_background: false)
+Agent(subagent_type: "plan-refine-scout", model: "sonnet", run_in_background: false)
 prompt: |
   Repo: <repo-path>
   Issue: #<N> — <title>
@@ -269,7 +269,7 @@ prompt: |
 ### Refine stage
 
 ```
-Agent(model: "sonnet", run_in_background: false)
+Agent(subagent_type: "plan-refine-scout", model: "sonnet", run_in_background: false)
 prompt: |
   Repo: <repo-path>
   Issue: #<N> — <title>

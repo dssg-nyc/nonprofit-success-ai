@@ -149,3 +149,36 @@ describe("enforceRoutingRules", () => {
     expect(enforceRoutingRules(READY, MODEL_ANSWER)).toEqual(MODEL_ANSWER);
   });
 });
+
+describe("routeScoutIntakeWithModel — registry flags", () => {
+  const withRegistry = (registry: ScoutRoutingInput["registry"]): ScoutRoutingInput => ({ ...READY, registry });
+  const NOT_501C3 = {
+    ein: "123456789",
+    name: "Example",
+    subsectionCode: 4,
+    revenue: 1_000_000,
+    latestFilingYear: 2000,
+    source: "propublica",
+  } as unknown as ScoutRoutingInput["registry"];
+
+  it("adds the same registry flags the heuristic path does, without duplicates", async () => {
+    const { routeScoutIntake, registryFlags } = await import("../routing");
+    for (const registry of [NOT_501C3, null]) {
+      const input = withRegistry(registry);
+      const expected = registryFlags(input.registry);
+      expect(expected.length).toBeGreaterThan(0);
+      gateway.respond = async () => ({ ...MODEL_ANSWER, flags: [expected[0]] });
+      const { result } = await routeScoutIntakeWithModel(input);
+      for (const flag of routeScoutIntake(input).flags.filter((f) => f.startsWith("Registry:"))) {
+        expect(result.flags).toContain(flag);
+      }
+      expect(result.flags.filter((f) => f === expected[0])).toHaveLength(1);
+    }
+  });
+
+  it("adds none when the intake carries no registry", async () => {
+    gateway.respond = async () => MODEL_ANSWER;
+    const { result } = await routeScoutIntakeWithModel(READY);
+    expect(result.flags).toEqual([]);
+  });
+});

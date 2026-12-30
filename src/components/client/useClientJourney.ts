@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { supabase, rowToDomain } from '../../lib/supabase';
+import { supabase } from '../../lib/supabase';
+import { businessFromRow, engagementFromRow } from '../../lib/domainRows';
 import type { Business, Engagement } from '../../types';
 import { buildClientJourney, type ClientJourneyContext, type ClientJourneyStepState } from '../../lib/clientJourney';
 import { isJourneyDecision, type JourneyStatusView } from '../../lib/journeyProgress';
@@ -38,7 +39,7 @@ export function useClientJourney(): ClientJourneyData {
         setLoading(false);
         return;
       }
-      const biz = bizRows?.[0] ? rowToDomain<Business>(bizRows[0], ['createdAt', 'updatedAt']) : null;
+      const biz = bizRows?.[0] ? businessFromRow(bizRows[0]) : null;
       setBusiness(biz);
       if (biz) {
         const [{ data: engRows }, { data: statusRow }] = await Promise.all([
@@ -46,7 +47,7 @@ export function useClientJourney(): ClientJourneyData {
           supabase.from('journey_status').select('*').eq('business_id', biz.id).maybeSingle(),
         ]);
         if (cancelled) return;
-        setEngagements((engRows ?? []).map((r) => rowToDomain<Engagement>(r, ['createdAt', 'updatedAt'])));
+        setEngagements((engRows ?? []).map(engagementFromRow));
         if (statusRow && isJourneyDecision(statusRow.decision)) {
           setStatus({
             decision: statusRow.decision,

@@ -5,6 +5,9 @@
 
 select plan(5);
 
+-- 0018_hardening: progress writes need a membership.
+insert into learning_memberships (user_id, status, source) values (:alice_id, 'active', 'staff');
+
 select tests.login_as(:alice_id);
 insert into lesson_progress (track_id, lesson_id, minutes_saved) values ('ai-foundations', 'what-ai-is-good-at', 45);
 insert into learning_profiles (role, tools, time_drain) values ('programs', '{sheets}', 'spreadsheets');

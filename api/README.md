@@ -3,7 +3,7 @@
 The server side of the portal: eleven routes under `/api`, deployed as Vercel
 serverless functions by filesystem convention (this is a Vite SPA, not Next.js).
 Each `.ts` file without a leading underscore is a route; `_env.ts`, `_http.ts`,
-`_auth.ts`, `_request.ts`, `_budget.ts`, `_engagement.ts`, `_propublica.ts`, `_scoutRegistry.ts`, `_salesforce.ts` and `_website.ts` are shared helpers. Tests live in
+`_auth.ts`, `_request.ts`, `_budget.ts`, `_engagement.ts`, `_propublica.ts`, `_scoutRegistry.ts`, `_salesforce.ts`, `_website.ts`, `_idempotency.ts` and `_intakeWriter.ts` are shared helpers. Tests live in
 `__tests__/`: `*.test.ts` are unit tests (`npm test`), `*.int.test.ts` run against the
 local Supabase stack (`make api-test`) — see Testing.
 
@@ -16,7 +16,7 @@ This file explains what the routes *do* and how to operate them.
 |---|---|---|---|---|
 | `GET /api/health` | — | no | — | 10s |
 | `GET /api/keepalive` | — | no | nothing (anon read) | 10s |
-| `POST /api/route-intake` | Scout | yes, with fallback | `submit_scout_intake()` | 30s |
+| `POST /api/route-intake` | Scout | yes, with fallback | `submit_scout_intake_keyed()` (service role) | 30s |
 | `POST /api/architect-plan` | Architect | yes, with fallback | `submit_architect_draft()` | 30s |
 | `POST /api/envoy-draft` | Envoy | yes, with fallback | `submit_envoy_draft()` | 30s |
 | `POST /api/chronicle-draft` | Chronicle | yes, with fallback | `submit_chronicle_draft()` | 30s |
@@ -51,7 +51,7 @@ answers 200 even when it discards a post, so `ok` means handed over, not saved.
 (`ScoutIntakeRequest`), routes it — the model for bucket and rationale, else the
 deterministic heuristic (`agents/scout/routing.ts`) with a flag the review queue shows —
 and files the row through `submit_scout_intake()` (0007), the only writer of
-`scout_intakes`. The browser never writes the row and never chooses the tier: the RPC
+`scout_intakes`. Since 0018 that function is `service_role`-only (anon and authenticated are revoked), so the route files through `_intakeWriter.ts`, which calls `submit_scout_intake_keyed()` (0019) under the body's required `idempotencyKey` and reads a filed intake back with `scout_intake_by_key()`; a retried or doubled submit answers from the row already filed. Without `SUPABASE_SERVICE_ROLE_KEY` the route answers `503 intake_unavailable`. The route checks the session's budget first, before the website read, the Salesforce writes or the model, and the whole chain runs under one 25 s deadline (`504 intake_timeout`; a model that has too little time left is skipped with the `deadline_exceeded` fallback flag). The browser never writes the row and never chooses the tier: the RPC
 derives `hitl_tier` from the linked `agent_runs` row, which only the recorder's service
 role can create, so `L2` is earned by a successful model run that is still High + Ready
 and cannot be claimed by a client. A fallback-routed intake files as `L3`. The response
@@ -100,7 +100,8 @@ assessment deterministically (`agents/architect/scoring.ts`), asks the model to 
 the charter and 90-day plan, and saves the draft beside a pending L3 approval in one
 RPC. If the model fails, the deterministic template is saved instead and the response
 says `source: 'fallback'`. Replaying an `idempotencyKey` returns the original result
-from the database without a second model call.
+from the database without a second model call, and two concurrent requests on one key
+make one model call: the key is claimed first (`_idempotency.ts`, `claim_idempotency_key()`, 0019), and the loser polls for the winner's stored row and replays it, or answers `409 draft_in_progress` once the wait (20 s) runs out.
 
 **`envoy-draft`** / **`chronicle-draft`** — same shape as Architect: lookup as the
 caller, staff-membership check, replay check, model call with local fallback, one RPC
@@ -160,25 +161,31 @@ Every handler follows the same ladder, in this order:
    (`auth.getUser`), not decoded locally, so a signed-out session is rejected. The
    result is a **user-scoped** Supabase client: anon key + the caller's token. Every
    query and RPC in a handler runs as that user, so RLS and `is_admin()` see the real
-   actor. No handler holds the service-role key.
+   actor. The one service-role client a handler holds is `_intakeWriter.ts`'s (see `route-intake`).
 2. **Body** (`_http.ts`). `parseJsonBody` → 400 `invalid_json`. No route 503s on a
    missing model key any more: every agent route answers from its fallback.
 3. **Validation**. Zod schema from `src/schemas/` → 400 `invalid_input`.
 4. **Lookups as the caller.** A row the caller cannot see is the same 404 as a missing
    id. Staff-only routes then check `organization_members` so a partner is turned away
    before any model quota is spent (the RPC re-checks as the authority).
-5. **Replay.** If the `idempotencyKey` was seen, the original result is read back.
-6. **Budget** (`_budget.ts`), only when a model key is configured. `check_model_budget()`
-   (0007) counts the caller's calls this clock hour; over
-   `MODEL_CALLS_PER_HOUR` the staff routes answer 429 `model_budget_exceeded` with
-   `Retry-After` and make no call, while `route-intake` files the intake from the
-   deterministic fallback (flag `model_budget_exceeded`, tier L3) — the public form never
-   turns an applicant away over quota. 42501 (the database cannot identify the caller) is
-   401 `unauthorized`. Any other error is logged (`route_failure`, step `budget`: `error`
-   for a missing function, i.e. 0007 not applied, `warn` for a transient one) and the
-   request continues — a budget is never the reason a healthy request fails.
+5. **Replay and claim.** If the `idempotencyKey` was seen, the original result is read back; otherwise the key is claimed (`withIdempotencyClaim`, `_idempotency.ts`) for the rest of the request. A claim that cannot be made lets the request run unclaimed, as before 0019.
+6. **Budget** (`_budget.ts`), only when a model key is configured (`route-intake` checks it
+   first, always). `check_model_budget()` counts the caller's calls this clock hour and,
+   since 0018, the deployment's calls this UTC day against a global ceiling
+   (`model_budget_settings`, `model_call_budget_global`); `MODEL_CALLS_PER_HOUR` can only
+   lower the per-user cap set there. Over a limit the staff routes answer 429
+   `model_budget_exceeded` with `Retry-After` and make no call. `route-intake` answers 429
+   to a session past its own hourly limit; when the global ceiling is spent, or the budget
+   cannot be checked, it still files the intake from the deterministic fallback (flag
+   `model_budget_exceeded` / `model_budget_unavailable`, tier L3). 42501 (the database
+   cannot identify the caller) is 401 `unauthorized`. Any other error **fails closed**:
+   503 `budget_unavailable` with `Retry-After: 60` and no model call (logged as
+   `route_failure`, step `budget`: `error` for a missing function, i.e. the migration is
+   not applied, `warn` for a transient one). `MODEL_BUDGET_FAIL_OPEN=1` lets those calls
+   through on a local stack without the migrations; it is ignored when
+   `VERCEL_ENV=production`, and every call it lets through logs `budget_fail_open`.
 7. **Model call** through `src/model/gateway.ts` (25s budget, one retry on 429,
-   structured output). Every route catches `GatewayError` and builds the fallback.
+   structured output, a per-agent input cap: over it the call is refused before the provider with `model_input_too_large`, 413, and a route falls back). Every route catches `GatewayError` and builds the fallback.
 8. **One RPC** that writes the domain row, the approval and the audit event in a
    transaction. Postgres SQLSTATEs are mapped to HTTP in each route's
    `rpcErrorResponse`.
@@ -198,13 +205,13 @@ to explain why it fell back and treats a non-2xx as "no result", never as data.
 | 401 | `unauthorized` |
 | 403 | `forbidden` |
 | 404 | `intake_not_found`, `engagement_not_found`, `business_not_found`, `not_found` |
-| 409 | `draft_superseded`, `terminal_stage`, `conflict` |
+| 409 | `draft_superseded`, `draft_in_progress` (with `Retry-After`), `terminal_stage`, `conflict` |
 | 422 | `intake_not_reviewed`, `membership_stage_required`, `stage_skipped`, `reason_required`, `guard_unmet` |
 | 429 | `model_budget_exceeded` (with `Retry-After`), `model_rate_limited`, `model_quota_exhausted` |
 | 500 | `internal_error` — an uncaught throw, logged with the request id |
 | 502 | `model_call_failed`, `model_parse_error`, `draft_save_failed`, `intake_write_failed`, `salesforce_unavailable`, `transition_failed`, `*_lookup_failed` |
-| 503 | `model_unavailable`, `auth_not_configured`, `auth_unavailable`, `lookup_failed` |
-| 504 | `model_timeout` |
+| 503 | `model_unavailable`, `budget_unavailable` (with `Retry-After`), `intake_unavailable`, `auth_not_configured`, `auth_unavailable`, `lookup_failed` |
+| 504 | `model_timeout`, `intake_timeout` |
 
 The model codes (`model_*`) are what the gateway raises; since every route falls back,
 they reach the body only through `pulse-health`-style routes that have no fallback —
@@ -232,10 +239,11 @@ Read only in `_env.ts` and the gateway. All server-only; none carries `VITE_`.
 | `GOOGLE_GENERATIVE_AI_API_KEY` | gateway (agents) | every agent route answers from its deterministic fallback; no budget check |
 | `OPENAI_API_KEY` | gateway (eval judges only) | judges skip |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` (fall back to the `VITE_` names) | `_auth.ts` | every authed route 503 `auth_not_configured` |
-| `SUPABASE_SERVICE_ROLE_KEY` | `src/observability/recorder.ts` only | `agent_runs` not written; logged once as `recorder_unconfigured` |
+| `SUPABASE_SERVICE_ROLE_KEY` | `src/observability/recorder.ts` and `_intakeWriter.ts` only | `agent_runs` not written, logged once as `recorder_unconfigured`; `route-intake` answers 503 `intake_unavailable` |
 | `GATEWAY_MODEL`, `GATEWAY_THINKING_LEVEL` | gateway | defaults (`gemini-3.5-flash-lite`, `low`) |
 | `GATEWAY_PRICING` | `src/model/pricing.ts` | the built-in list prices; JSON `{ "<model id>": [inputUsdPerM, outputUsdPerM] }` adds or overrides a model |
-| `MODEL_CALLS_PER_HOUR` | `_budget.ts` | 20 per user per clock hour (1–1000) |
+| `MODEL_CALLS_PER_HOUR` | `_budget.ts` | 20 per user per clock hour (1–1000); can only lower the cap in `model_budget_settings` |
+| `MODEL_BUDGET_FAIL_OPEN` | `_budget.ts` | unset: a budget that cannot be counted is 503 `budget_unavailable`. `1` lets calls through (logged `budget_fail_open`); ignored when `VERCEL_ENV=production` |
 | `LOG_LEVEL` | `log.ts` | `info` |
 
 Local: `make dev-api` (`vercel dev`) serves the routes; `make dev` serves the SPA alone
@@ -266,7 +274,7 @@ Successful requests on model-free routes (`pulse-health`, `engagement-transition
 successful RPC writes emit no line of their own; Vercel's request log carries their
 status and duration.
 
-**`agent_runs` table** (`src/observability/recorder.ts`, service role). One row per
+**`agent_runs` table** (`src/observability/recorder.ts`, service role). A `length` or `content-filter` stop is recorded as a failure with the tokens it spent. One row per
 gateway call: agent, org, engagement, model, prompt version, status
 (`success` / `fallback` / `error`), error code, tokens, HITL tier, latency and
 `cost_cents` — list price × tokens from `src/model/pricing.ts`, null for a model the
@@ -318,7 +326,7 @@ file opens real sessions (anonymous for the intake form, an email+password staff
 owning a fresh organization for staff routes), calls the handler, then reads back with
 the service role what the handler filed. It fails on zero tests, like `db-test`.
 
-What it covers today (21 tests; ProPublica is stubbed to 404 by URL prefix so the suite stays offline-safe, each intake filing as `registry_lookup = not_found`): `health` 200 + `supabase: ok`; `route-intake` 401 /
+What it covers today (27 tests; ProPublica is stubbed to 404 by URL prefix so the suite stays offline-safe, each intake filing as `registry_lookup = not_found`): `health` 200 + `supabase: ok`; `route-intake` 401 /
 400 / the fallback path filed as `L3` + `derived` / a seeded `success` + `L2`
 `agent_runs` row filed as `L2` + `ai` with model and prompt version carried over / a
 run recorded as `L3` filed as `L3` **whatever the result says** / a `fallback` run
@@ -380,10 +388,10 @@ production down. `npm run type-check` also runs `tsconfig.api.json` (`NodeNext`,
   unless a log drain is configured. Drain, alerts on `agent_run_metrics` and a
   dashboard are roadmap D44, not filed. The request id and `cost_cents` are there for
   it to use.
-- **The budget is per user, not per IP or global.** Anonymous intake sessions are
-  limited per IP by Supabase Auth (30 sign-ins/hour), and each session by
-  `MODEL_CALLS_PER_HOUR`; a global daily cap on model spend is still a provider-side
-  setting.
+- **The budget is per user, plus one global daily ceiling, not per IP.** Anonymous intake sessions are
+  limited per IP by Supabase Auth (30 sign-ins/hour), each session by
+  `MODEL_CALLS_PER_HOUR`, and the deployment by `global_daily_cap` in `model_budget_settings` (0018).
+  A provider-side spend limit is still worth setting.
 - **`cost_cents` is a list-price estimate**, not a bill: no caching discounts, no
   thinking-token surcharge, and `GATEWAY_PRICING` must be kept current when the model
   changes.

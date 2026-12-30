@@ -70,6 +70,11 @@ const DEFAULT_JUDGE_BATCH_SIZE = 6;
 /** A batch is a long prompt and a several-verdict reply; judges do not run behind /api's 30s limit. */
 const JUDGE_TIMEOUT_MS = 120_000;
 const JUDGE_OUTPUT_TOKENS_PER_ITEM = 768;
+/**
+ * A judge prompt holds a whole batch (each case's input and the agent's output), so it
+ * gets its own input cap instead of the graded agent's (gateway MAX_INPUT_CHARS).
+ */
+const JUDGE_MAX_INPUT_CHARS_PER_ITEM = 80_000;
 
 export function judgeModel(): string {
   return process.env.EVAL_JUDGE_MODEL || DEFAULT_JUDGE_MODEL;
@@ -295,6 +300,7 @@ export abstract class LLMJudge<TOutput> {
           promptVersion: `judge:${this.metric}@${JUDGE_PROMPT_VERSION}`,
           timeoutMs: JUDGE_TIMEOUT_MS,
           maxOutputTokens: 1_024 + JUDGE_OUTPUT_TOKENS_PER_ITEM * group.length,
+          maxInputChars: JUDGE_MAX_INPUT_CHARS_PER_ITEM * (group.length + 1),
         }),
       );
       verdicts = object.verdicts;

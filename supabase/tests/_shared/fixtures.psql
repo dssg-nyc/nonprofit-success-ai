@@ -40,7 +40,7 @@ create schema if not exists tests;
 
 -- The suite calls tests.* helpers while impersonating anon and authenticated (a fixture
 -- insert must run under the same role as the request it stands in for), so both need USAGE.
-grant usage on schema tests to anon, authenticated;
+grant usage on schema tests to anon, authenticated, service_role;
 
 
 -- ---------------------------------------------------------------------------

@@ -5,7 +5,7 @@
 
 \ir _shared/fixtures.psql
 
-select plan(116);
+select plan(137);
 
 -- user provisioning — the auth.users trigger
 -- ---------------------------------------------------------------------------
@@ -75,9 +75,12 @@ select throws_ok(
   'anon cannot insert an intake row directly (0007: submit_scout_intake is the only writer)'
 );
 
-select lives_ok(
+-- 0018_hardening: the RPC is service_role only (the route files it); a browser cannot.
+select throws_ok(
   $$ select submit_scout_intake(tests.intake_payload()) $$,
-  'anon CAN file a pending intake through submit_scout_intake (rules:184 — the public form)'
+  '42501',
+  null,
+  'anon cannot call submit_scout_intake (0018_hardening: service_role only)'
 );
 
 -- anon can INSERT here but holds no SELECT privilege, so a read-back is refused at the
@@ -125,9 +128,11 @@ select throws_ok(
   'an anonymous session cannot insert an intake row directly (0007)'
 );
 
-select lives_ok(
+select throws_ok(
   $$ select submit_scout_intake(tests.intake_payload()) $$,
-  'an anonymous session CAN file a pending intake through submit_scout_intake (the public form, signed in)'
+  '42501',
+  null,
+  'an anonymous session cannot call submit_scout_intake (0018_hardening: service_role only)'
 );
 
 select is_empty(
@@ -379,6 +384,37 @@ select lives_ok(
   $$ update businesses set name = 'Alice Nonprofit Inc.'
      where id = '52c36b93-0c74-5222-b593-86c0c5ec460a' $$,
   'an owner CAN rename their business (rules:111)'
+);
+
+-- 0018_hardening: certified, ein and type are staff / Salesforce facts, not the owner's.
+select throws_ok(
+  $$ update businesses set certified = true
+     where id = '52c36b93-0c74-5222-b593-86c0c5ec460a' $$,
+  '23514', null,
+  'an owner cannot certify their own business (0018_hardening)'
+);
+
+select throws_ok(
+  $$ update businesses set ein = '131624100'
+     where id = '52c36b93-0c74-5222-b593-86c0c5ec460a' $$,
+  '23514', null,
+  'an owner cannot change their business''s ein (0018_hardening)'
+);
+
+select throws_ok(
+  $$ update businesses set type = 'small_business'
+     where id = '52c36b93-0c74-5222-b593-86c0c5ec460a' $$,
+  '23514', null,
+  'an owner cannot change their business''s type (0018_hardening)'
+);
+
+select throws_ok(
+  $$ insert into businesses (id, name, type, owner_id, organization_id, certified)
+     values ('6a1c6e8e-3b1f-5f0e-9d41-0f1d7c0e5a11', 'Born Certified', 'nonprofit',
+             '11111111-1111-1111-1111-111111111111',
+             'b07a14e0-a781-53ba-a553-3e3aa287acf1', true) $$,
+  '23514', null,
+  'an owner cannot insert a business that is already certified (0018_hardening)'
 );
 
 select lives_ok(
@@ -693,6 +729,20 @@ select throws_ok(
   'events cannot be deleted — append-only history'
 );
 
+-- 0018_hardening: the FK is RESTRICT, so an owner deleting the engagement (or the business
+-- above it) cannot erase the history. (A business with no events still deletes: above.)
+select throws_ok(
+  $$ delete from engagements where id = '53939e32-79f1-50fa-afcc-87e61809fc30' $$,
+  '23503', null,
+  'an owner cannot delete an engagement that has events (0018_hardening: RESTRICT)'
+);
+
+select throws_ok(
+  $$ delete from businesses where id = '52c36b93-0c74-5222-b593-86c0c5ec460a' $$,
+  '23503', null,
+  'an owner cannot delete a business whose engagement has events (0018_hardening: RESTRICT)'
+);
+
 select tests.login_as(:admin_id);
 
 select results_eq(
@@ -881,7 +931,7 @@ select throws_ok(
 
 reset role;
 
-select results_eq(
+select is_empty(
   $$ select distinct routine_name::text collate "default"
        from information_schema.routine_privileges
       where routine_schema = 'public' and grantee = 'anon' and privilege_type = 'EXECUTE'
@@ -889,10 +939,7 @@ select results_eq(
                                    join pg_depend d on d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e'
                                   where p.pronamespace = 'public'::regnamespace)
       order by 1 $$,
-  $$ values
-       ('submit_scout_intake')  -- 0007: the public form's one door
-  $$,
-  'anon can execute exactly submit_scout_intake() (0001_core revoked is_admin / user_org_ids; 0007 allow-list)'
+  'anon can execute no public function (0018_hardening moved submit_scout_intake to service_role)'
 );
 select results_eq(
   $$ select distinct routine_name::text collate "default"
@@ -907,19 +954,24 @@ select results_eq(
        ('approve_scout_intake'),       -- 0008: explicit grant
        ('assign_volunteer_mission'),   -- 0016_volunteer_missions: explicit grant (staff check inside)
        ('check_model_budget'),         -- 0007: explicit grant
+       ('claim_idempotency_key'),      -- 0019_idempotency_claims: explicit grant
        ('create_volunteer_team'),      -- 0014_volunteer_teams: explicit grant
        ('current_engagement_stage'),   -- 0005_lifecycle: explicit grant
+       ('decide_approval'),            -- 0018_hardening: explicit grant
        ('derive_engagement_outcome'),  -- 0004_drafts: explicit grant
+       ('has_learning_access'),        -- 0018_hardening: explicit grant
        ('is_admin'),                   -- 0001_core: explicit grant
        ('join_volunteer_team'),        -- 0014_volunteer_teams: explicit grant
        ('my_volunteer_mission'),       -- 0016_volunteer_missions: explicit grant
        ('my_volunteer_team'),          -- 0014_volunteer_teams: explicit grant
        ('promote_lesson'),             -- 0004_drafts: explicit grant
+       ('release_idempotency_key'),    -- 0019_idempotency_claims: explicit grant
+       ('request_ethics_review'),      -- 0018_hardening: explicit grant
+       ('set_business_certification'), -- 0018_hardening: explicit grant
        ('start_volunteer_mission'),    -- 0016_volunteer_missions: explicit grant
        ('submit_architect_draft'),     -- 0004_drafts/0004_drafts: explicit grant
        ('submit_chronicle_draft'),     -- 0004_drafts/0004_drafts: explicit grant
        ('submit_envoy_draft'),         -- 0004_drafts: explicit grant
-       ('submit_scout_intake'),        -- 0007: explicit grant
        ('transition_engagement'),      -- 0005_lifecycle: explicit grant
        ('user_org_ids')                -- 0001_core: explicit grant
   $$,
@@ -1025,7 +1077,20 @@ values ('480043d4-68d0-57a1-a196-bb07da0e8b7a', 'scout', 'gemini-3.5-flash-lite'
        ('3b33ab7a-c98e-547e-b034-00357006a852', 'scout', 'gemini-3.5-flash-lite', 'scout-routing-0.05', 'fallback', null, 500),
        ('5b718538-1b35-5d7e-9a97-3fa6fcbdc201', 'envoy', 'gemini-3.5-flash-lite', 'envoy-0.1', 'success', 'L3', 500);
 
-select tests.logout();
+select tests.login_as(:alice_id);
+
+select throws_ok(
+  $$ select submit_scout_intake(tests.intake_payload()) $$,
+  '42501', null,
+  'an ordinary signed-in user cannot call submit_scout_intake (0018_hardening: service_role only)'
+);
+
+select tests.as_service();
+
+select lives_ok(
+  $$ select submit_scout_intake(tests.intake_payload()) $$,
+  'service_role CAN file an intake through submit_scout_intake (0018_hardening: the route''s door)'
+);
 
 -- A submitter claiming a reviewed, L2, model-routed row gets a pending, L3, derived one:
 -- the keys are ignored, not refused, because the form never sends them on purpose.
@@ -1046,7 +1111,7 @@ select results_eq(
   $$ values ('pending', 'L3', 'derived', null, null, null) $$,
   'the row it writes is pending, L3, derived, unlinked and org-less (0007)'
 );
-select tests.logout();
+select tests.as_service();
 
 -- Provenance from the run, never the payload.
 select is(
@@ -1064,7 +1129,7 @@ select results_eq(
   $$ values ('gemini-3.5-flash-lite'::text, 'scout-routing-0.05'::text) $$,
   'model and prompt version are copied from the run, not the payload (0007)'
 );
-select tests.logout();
+select tests.as_service();
 
 select throws_ok(
   $$ select submit_scout_intake(tests.intake_payload(), '480043d4-68d0-57a1-a196-bb07da0e8b7a') $$,
@@ -1095,7 +1160,7 @@ select throws_ok(
 reset role;
 insert into agent_runs (id, agent, model, status, hitl_tier, duration_ms)
 values ('264d93a5-b1ff-5367-bc6e-afb8d61c7898', 'scout', 'gemini-3.5-flash-lite', 'success', 'L2', 500);
-select tests.logout();
+select tests.as_service();
 
 select is(
   (select r ->> 'hitl_tier'
@@ -1150,7 +1215,7 @@ select results_eq(
   $$ values ('skipped'::text, true) $$,
   'a payload with no registry keys files as skipped with no record (0011)'
 );
-select tests.logout();
+select tests.as_service();
 
 select throws_ok(
   $$ select submit_scout_intake(tests.intake_payload() || '{"registry_lookup": "matched"}'::jsonb) $$,
@@ -1164,6 +1229,8 @@ select throws_ok(
   '23514', null,
   'a record that does not say it came from ProPublica is refused (0011)'
 );
+
+select tests.logout();
 
 -- check_model_budget: per caller, per hour; refused calls do not count.
 select throws_ok(
@@ -1219,6 +1286,101 @@ select throws_ok(
   $$ select * from model_call_budget $$,
   '42501', null,
   'a signed-in user cannot read the budget table (0007)'
+);
+
+-- 0018_hardening: the caps live in model_budget_settings, not in the caller's p_limit.
+reset role;
+delete from model_call_budget_global;
+delete from model_call_budget
+ where user_id in (:bob_id, :admin_id, :rival_id);
+update model_budget_settings set per_user_hourly_cap = 2, global_daily_cap = 1000;
+
+select tests.login_as(:bob_id);
+
+select results_eq(
+  $$ select check_model_budget(1000) $$,
+  $$ values (1) $$,
+  'p_limit above the per-user cap is lowered to the cap: the first call has one left (0018_hardening)'
+);
+select results_eq(
+  $$ select check_model_budget(1000) $$,
+  $$ values (0) $$,
+  'the second call spends the capped limit (0018_hardening)'
+);
+select throws_ok(
+  $$ select check_model_budget(1000) $$,
+  '53400',
+  'check_model_budget: hourly model-call limit reached',
+  'a caller-supplied p_limit of 1000 does not lift the per-user cap (0018_hardening)'
+);
+
+reset role;
+select is(
+  (select calls from model_call_budget_global where day = (now() at time zone 'utc')::date),
+  2,
+  'the call refused by the hourly limit did not count against the global ceiling (0018_hardening)'
+);
+
+update model_budget_settings set global_daily_cap = 3;
+
+select tests.login_as(:admin_id);
+select lives_ok(
+  $$ select check_model_budget(5) $$,
+  'a call under the global ceiling is allowed (0018_hardening)'
+);
+select tests.login_as(:rival_id);
+select throws_ok(
+  $$ select check_model_budget(5) $$,
+  '53400',
+  'check_model_budget: global daily model-call limit reached',
+  'another user''s call past the global daily ceiling is refused (0018_hardening)'
+);
+
+reset role;
+select is(
+  (select calls from model_call_budget_global where day = (now() at time zone 'utc')::date),
+  3,
+  'the call refused by the global ceiling did not count (0018_hardening)'
+);
+
+select tests.login_as(:alice_id);
+select throws_ok(
+  $$ select * from model_budget_settings $$,
+  '42501', null,
+  'a signed-in user cannot read the budget settings (0018_hardening)'
+);
+select throws_ok(
+  $$ select * from model_call_budget_global $$,
+  '42501', null,
+  'a signed-in user cannot read the global budget counter (0018_hardening)'
+);
+
+-- 0018_hardening: set_business_certification() is the staff writer of certified.
+select throws_ok(
+  $$ select set_business_certification('52c36b93-0c74-5222-b593-86c0c5ec460a', true) $$,
+  '42501', null,
+  'a non-admin owner cannot call set_business_certification (0018_hardening)'
+);
+
+select tests.login_as(:admin_id);
+select lives_ok(
+  $$ select set_business_certification('52c36b93-0c74-5222-b593-86c0c5ec460a', true) $$,
+  'an org admin CAN certify a business through set_business_certification (0018_hardening)'
+);
+
+reset role;
+select is(
+  (select certified from businesses where id = '52c36b93-0c74-5222-b593-86c0c5ec460a'),
+  true,
+  'the business is now certified (0018_hardening)'
+);
+select is(
+  (select count(*)::int from audit_events
+    where action = 'business.certification_set'
+      and entity_id = '52c36b93-0c74-5222-b593-86c0c5ec460a'
+      and actor_id = '33333333-3333-3333-3333-333333333333'),
+  1,
+  'certifying writes a business.certification_set audit event (0018_hardening)'
 );
 
 reset role;

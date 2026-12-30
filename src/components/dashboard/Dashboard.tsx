@@ -5,6 +5,7 @@ import {
   supabase, liveQuery, toColumns, handleSupabaseError, OperationType,
 } from '../../lib/supabase';
 import type { TablesInsert } from '../../lib/database.types';
+import { businessFromRow } from '../../lib/domainRows';
 import { Business, BusinessType } from '../../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Building2, ChevronRight, Info, CheckCircle2, X, Layers } from 'lucide-react';
@@ -24,9 +25,10 @@ export default function Dashboard() {
     // `owner_id = auth.uid()`, so the database applies the scoping the Firestore `where`
     // clause used to. Re-stating it here would duplicate the rule in a second place where
     // it could drift out of step with the policy.
-    const unsubscribe = liveQuery<Business>(
+    const unsubscribe = liveQuery(
       'businesses',
       () => supabase.from('businesses').select('*'),
+      businessFromRow,
       (rows) => {
         setBusinesses(rows);
         setLoading(false);
@@ -37,7 +39,6 @@ export default function Dashboard() {
           reportSupabaseError(err, OperationType.LIST, 'businesses', 'Could not load businesses. The list below may be empty or stale.'),
         );
       },
-      ['createdAt', 'updatedAt'],
     );
 
     return unsubscribe;

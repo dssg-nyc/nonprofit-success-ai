@@ -1,5 +1,7 @@
+import { createClient } from '@supabase/supabase-js';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { Database } from '../../src/lib/database.types';
 import { GatewayError } from '../../src/model/errors';
 import type { ScoutIntakeRequest, ScoutResult } from '../../src/types';
 import { Cleanup, anonymousSession, jsonRequest, stack } from './_stack';
@@ -7,8 +9,10 @@ import type { Stack } from './_stack';
 
 /**
  * `POST /api/route-intake` against the running local stack (`make api-test`): real
- * anonymous sessions, the real `submit_scout_intake()` and `check_model_budget()` RPCs,
- * rows read back with the service role. The model is the one thing mocked — a run is
+ * anonymous sessions, the real `submit_scout_intake_keyed()` (service role, through
+ * `_intakeWriter.ts`, so `SUPABASE_SERVICE_ROLE_KEY` must be in the environment, as
+ * `make api-test` exports it) and `check_model_budget()` RPCs, rows read back with the
+ * service role. The model is the one thing mocked — a run is
  * seeded in `agent_runs` the way the recorder would write it, so the RPC's provenance
  * check (tier from the run, not the payload) is exercised for real. ProPublica is the
  * other thing not reached: its URLs answer 404 so the suite stays offline-safe and every
@@ -37,7 +41,9 @@ const modelMock = vi.mocked(routeScoutIntakeWithModel);
 
 const ORG = 'Integration Intake Org';
 
+/** A fresh key per call, so two posts of `intake()` are two submits unless a test reuses one. */
 const intake = (): ScoutIntakeRequest => ({
+  idempotencyKey: `int-intake-${crypto.randomUUID()}`,
   contact_name: 'Sam Lee',
   contact_email: 'sam@example.test',
   org_name: ORG,
@@ -271,15 +277,14 @@ describe('POST /api/route-intake (integration)', () => {
     expect((await filedRow(body.intakeId)).routing_run_id).toBeNull();
   });
 
-  // The public form never refuses over quota: the second call is filed by the heuristic.
-  it('spends the per-user hourly budget on the real counter and files from the fallback once it is gone', async () => {
+  // The caller's own hourly limit is also the limit on intakes per session: the second
+  // post is refused 429 before the website, Salesforce or the model, and files nothing.
+  it('spends the per-user hourly budget on the real counter and refuses 429 once it is gone, filing nothing', async () => {
     process.env.GOOGLE_GENERATIVE_AI_API_KEY = 'integration-test-key';
     process.env.MODEL_CALLS_PER_HOUR = '1';
     const runId = await seedRun({ status: 'success', hitl_tier: 'L2' });
     modelMock.mockResolvedValue({ result: highReady(), runId });
     const { token } = await session();
-    // Unique per run: both intakes here are filed, so a stale row from an aborted run
-    // under a shared name would inflate the count below.
     const org = `${ORG} budget ${crypto.randomUUID()}`;
 
     const first = await POST(jsonRequest('/api/route-intake', { ...intake(), org_name: org }, token));
@@ -287,14 +292,89 @@ describe('POST /api/route-intake (integration)', () => {
     cleanup.intake((await first.json()).intakeId);
 
     const second = await POST(jsonRequest('/api/route-intake', { ...intake(), org_name: org }, token));
-    expect(second.status).toBe(200);
-    const body = await second.json();
-    cleanup.intake(body.intakeId);
-    expect(body).toMatchObject({ hitlTier: 'L3', routingSource: 'derived' });
-    expect(body.flags.some((f: string) => f.includes('model_budget_exceeded'))).toBe(true);
-    expect((await filedRow(body.intakeId)).routing_run_id).toBeNull();
+    expect(second.status).toBe(429);
+    expect(await second.json()).toEqual({ error: 'model_budget_exceeded' });
+    expect(second.headers.get('Retry-After')).toBeTruthy();
     expect(modelMock).toHaveBeenCalledTimes(1);
-    expect(await countFiled(org)).toBe(2);
+    expect(await countFiled(org)).toBe(1);
+  });
+
+  // One submit, one intake: the same body and key twice answers from the row filed first.
+  it('the same body and key twice returns the same intake and leaves exactly one row under the key', async () => {
+    const { token } = await session();
+    const body = { ...intake(), org_name: `${ORG} replay ${crypto.randomUUID()}` };
+
+    const first = await POST(jsonRequest('/api/route-intake', body, token));
+    expect(first.status).toBe(200);
+    const firstBody = await first.json();
+    cleanup.intake(firstBody.intakeId);
+
+    const second = await POST(jsonRequest('/api/route-intake', body, token));
+    expect(second.status).toBe(200);
+    const secondBody = await second.json();
+    expect(secondBody.intakeId).toBe(firstBody.intakeId);
+    expect(secondBody).toEqual(firstBody);
+
+    const { data, error } = await s.service
+      .from('scout_intakes')
+      .select('id')
+      .eq('idempotency_key', body.idempotencyKey);
+    expect(error).toBeNull();
+    expect(data).toEqual([{ id: firstBody.intakeId }]);
+    expect(await countFiled(body.org_name)).toBe(1);
+  });
+
+  it('400 invalid_input without an idempotencyKey: nothing filed', async () => {
+    const { token } = await session();
+    const withoutKey: Partial<ScoutIntakeRequest> = { ...intake(), org_name: `${ORG} no key` };
+    delete withoutKey.idempotencyKey;
+    const res = await POST(jsonRequest('/api/route-intake', withoutKey, token));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'invalid_input' });
+    expect(await countFiled(`${ORG} no key`)).toBe(0);
+  });
+
+  // 0018: the writer takes the routing result and the Salesforce ids from its caller, so a
+  // browser holding the public anon key must not be able to call it.
+  it('a session cannot call submit_scout_intake directly: 42501, nothing filed', async () => {
+    const { token } = await session();
+    const org = `${ORG} direct ${crypto.randomUUID()}`;
+    const payload = {
+      org_name: org,
+      salesforce_account_id: '001DS0000000002AAA',
+      salesforce_contact_id: '003DS0000000002AAA',
+      mission: 'x',
+      scale: '1',
+      primary_need: 'analyze_data',
+      problem_description: 'x',
+      current_systems: 'x',
+      timeline: 'x',
+      referral_source: 'x',
+      bucket: 'Analytics & Insight',
+      confidence: 'High',
+      rationale: 'x',
+      poc_score: 3,
+      clarity_score: 3,
+      foothold_score: 3,
+      composite_signal: 'Ready',
+      flags: [],
+    };
+    const asUser = createClient<Database>(s.url, s.anonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const asAnon = createClient<Database>(s.url, s.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    for (const client of [asUser, asAnon]) {
+      const { error } = await client.rpc('submit_scout_intake', { p_intake: payload });
+      expect(error?.code).toBe('42501');
+      const keyed = await client.rpc('submit_scout_intake_keyed', {
+        p_intake: payload,
+        p_agent_run_id: null as unknown as string,
+        p_idempotency_key: `int-direct-${crypto.randomUUID()}`,
+      });
+      expect(keyed.error?.code).toBe('42501');
+    }
+    expect(await countFiled(org)).toBe(0);
   });
 
   it('rejects an invalid body before any session, model or database work', async () => {

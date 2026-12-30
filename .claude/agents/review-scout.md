@@ -1,7 +1,7 @@
 ---
 name: review-scout
 description: Review agent — walks a diff against the seven-dimension checklist in one pass and emits structured findings plus a verdict. Dispatched by /workflow-review. Reviews only, never edits.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git status:*)
 model: sonnet
 ---
 
@@ -60,8 +60,8 @@ Route the changed paths to the lane that owns them:
 |---|---|
 | `src/agents/**` | `.claude/specs/platform/agents/<agent>.md` — and `.claude/specs/design-system.md` §2 if the agent roster or its path contract changed |
 | `src/evals/**` | `.claude/specs/platform/infra/eval-harness.md` — eval registry and metric coverage |
-| `supabase/migrations/**`, `src/types/` data shapes | `.claude/specs/crm/data-model.md`, `.claude/specs/crm/supabase.md`; `.claude/specs/crm/security.md` if RLS or an invariant moved |
-| `api/**` auth, RLS, key handling, HITL tiering | `.claude/specs/crm/security.md` |
+| `supabase/migrations/**`, `src/types/` data shapes | `.claude/specs/db/data-model.md`, `.claude/specs/db/supabase.md`; `.claude/specs/db/security.md` if RLS or an invariant moved |
+| `api/**` auth, RLS, key handling, HITL tiering | `.claude/specs/db/security.md` |
 | `src/app/index.css`, shared UI components | no spec — the CSS is the source of truth; check the change against `.claude/specs/design-system.md` §2 only if it touches an agent screen |
 | Anything spanning two lanes | `.claude/specs/design-system.md` — cross-lane interaction lives only there |
 

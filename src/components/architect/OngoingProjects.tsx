@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase, liveQuery, handleSupabaseError, OperationType } from '../../lib/supabase';
 import { ArchitectAssessment } from '../../types';
+import { architectAssessmentFromRow } from '../../lib/domainRows';
 import { businessIdForAssessment } from '../../lib/graduation';
 import {
   Rocket, Building2, CalendarRange, FileText, ArrowRight, UserSquare2,
@@ -22,9 +23,10 @@ export default function OngoingProjects() {
   useEffect(() => {
 
     // Admin-only at the database (architect_assessments policies check is_admin()).
-    const unsubscribe = liveQuery<ArchitectAssessment>(
+    const unsubscribe = liveQuery(
       'architect_assessments',
       () => supabase.from('architect_assessments').select('*'),
+      architectAssessmentFromRow,
       (rows) => {
         setProjects(rows);
         setLoading(false);
@@ -35,7 +37,6 @@ export default function OngoingProjects() {
           handleSupabaseError(err, OperationType.LIST, 'architect_assessments');
         } catch { /* logged */ }
       },
-      ['createdAt', 'updatedAt'],
     );
 
     return unsubscribe;
@@ -88,7 +89,7 @@ export default function OngoingProjects() {
                     <Building2 size={12} />
                     <span className="text-[10px] font-bold uppercase tracking-widest">{project.scoutBucket}</span>
                   </div>
-                  <h3 className="text-xl font-display font-bold text-dssg-blue leading-tight">{project.org_name}</h3>
+                  <h3 className="text-xl font-display font-bold text-dssg-blue leading-tight">{project.orgName}</h3>
                 </div>
                 <span className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border shrink-0 ${COMPOSITE_COLOR[project.compositeLevel]}`}>
                   {project.compositeLevel}

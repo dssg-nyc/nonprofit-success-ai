@@ -14,6 +14,15 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+# Never cancel a run on main: a superseded production deploy must finish. PR previews are
+# per-ref and may be superseded.
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   # Deploy only after the full CI gate passes. `needs:` cannot reach a job in another
   # workflow file, so CI is called here as a reusable workflow (ci.yml: workflow_call).
@@ -26,8 +35,12 @@ jobs:
     # Dependency bumps don't need a preview; CI alone gates them.
     # DEPLOY_ENABLED is the kill switch: `gh variable set DEPLOY_ENABLED --body false`
     # stops deploys without touching this file (true since 2026-10-25, #27).
-    if: vars.DEPLOY_ENABLED == 'true' && github.actor != 'dependabot[bot]'
+    # Fork PRs get no secrets and must not run deploy code with them: same-repo PRs only.
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' && github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}

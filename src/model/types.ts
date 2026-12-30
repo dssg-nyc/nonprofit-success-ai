@@ -26,6 +26,12 @@ export interface GatewayRequest<T = unknown> {
    * DEFAULT_TIMEOUT_MS, which sits under the 30s `maxDuration` of the /api handlers.
    */
   timeoutMs?: number;
+  /**
+   * Cap on `system` + `prompt` characters. Defaults to the agent's entry in
+   * MAX_INPUT_CHARS (gateway.ts). A call over it fails as `model_input_too_large`
+   * before the provider is reached, so an oversized input cannot be billed.
+   */
+  maxInputChars?: number;
   /** Output-token cap. Defaults to DEFAULT_MAX_OUTPUT_TOKENS. */
   maxOutputTokens?: number;
   /**

@@ -23,8 +23,9 @@ import type {
   staffConfidenceSchema,
   systemIntegrationSchema,
 } from '../schemas/architect.js';
+import type { Tables } from '../lib/database.types.js';
+import type { CamelRow } from '../lib/rows.js';
 import type { WriteTimestamp } from './domain.js';
-import type { ScoutBucket, ScoutConfidence, ScoutCompositeSignal } from './scout.js';
 
 // Wire shapes for /api/architect-plan: inferred from src/schemas/architect.ts, never
 // hand-written beside it (CLAUDE.md "One definition per shape"). Type-only import, so
@@ -111,56 +112,27 @@ export const CSA_TOOL_OPTIONS: { value: CsaTool; label: string }[] = [
   { value: 'other', label: 'Other' },
 ];
 
-export interface ArchitectAssessment {
-  id: string;
-  // handoff (denormalized from the scout intake at create time)
-  scoutIntakeId: string;
-  org_name: string;
-  scoutBucket: ScoutBucket;
-  scoutConfidence: ScoutConfidence;
-  scoutReadiness: ScoutCompositeSignal;
-  // CSA answers — Section 1 (narrative)
-  q1_org_context: string;
-  q2_org_size: string;
-  q3_poc: string;
-  // Section 2 — Data Infrastructure
-  q4_collection_scope: CollectionScope;
-  q5_data_locations: string;
-  q6_system_integration: SystemIntegration;
-  q7_integration_familiarity: IntegrationFamiliarity;
-  q8_quality_confidence: QualityConfidence;
-  // Section 3 — Decision Culture
-  q9_current_decisions: string;
-  q10_wished_decisions: string;
-  q11_decision_empowerment: DecisionEmpowerment;
-  // Section 4 — Governance
-  q12_reporting_to: string;
-  q13_reporting_automation: ReportingAutomation;
-  // Section 5 — Tooling + Team Capacity
-  q14_tools: CsaTool[];
-  q15_staff_confidence: StaffConfidence;
-  q16_budget_speed: BudgetSpeed;
-  // Section 6 — Goals & readiness (narrative, risk-flagging only)
-  q17a_wish_list: string;
-  q17b_biggest_worry: string;
-  q18_past_blockers: string;
-  // maturity output
-  di_score: MaturityScore;
-  gov_score: MaturityScore;
-  tooling_score: MaturityScore;
-  dc_score: MaturityScore;
-  tc_score: MaturityScore;
-  points: number;
-  compositeLevel: CompositeLevel;
-  overrideApplied: boolean;
-  flaggedDimensions: FlaggedDimension[];
-  remediationOnly: boolean;
-  crossCheckFlag: string | null;
-  // generated documents
+/**
+ * An `architect_assessments` row as the SPA reads it: the generated row type, camelCased by
+ * `rowToDomain` (so `orgName`, `diScore`, `q1OrgContext`, ...), with the columns the table
+ * types loosely narrowed to their schema types by `architectAssessmentFromRow`. Derived, so
+ * it cannot drift from the table the way the old hand-written interface did.
+ */
+export type ArchitectAssessment = Omit<
+  CamelRow<Tables<'architect_assessments'>>,
+  | 'charter' | 'ninetyDayPlan' | 'flaggedDimensions' | 'q14Tools'
+  | 'diScore' | 'govScore' | 'toolingScore' | 'dcScore' | 'tcScore'
+  | 'createdAt' | 'updatedAt'
+> & {
   charter: ArchitectCharter;
   ninetyDayPlan: NinetyDayPlan;
-  // meta
-  createdBy: string;
+  flaggedDimensions: FlaggedDimension[];
+  q14Tools: CsaTool[];
+  diScore: MaturityScore;
+  govScore: MaturityScore;
+  toolingScore: MaturityScore;
+  dcScore: MaturityScore;
+  tcScore: MaturityScore;
   createdAt: WriteTimestamp;
   updatedAt: WriteTimestamp;
-}
+};

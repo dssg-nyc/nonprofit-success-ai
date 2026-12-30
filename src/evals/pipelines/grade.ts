@@ -29,6 +29,7 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writ
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
+import { z } from 'zod';
 import { PROVIDER_KEYS, defaultModel, hasModelKey, providerOf } from '../../model/gateway';
 import { addLogSink, type LogLine } from '../../observability/log';
 import { judgeBatchSize, judgeModel, judgesAvailable } from '../graders/judges/base';
@@ -37,7 +38,7 @@ import { METRICS, type MetricDefinition } from '../registry';
 import { resetScheduler } from '../scheduler';
 import { runManifestSchema, type GradedRow, type GraderResult, type MetricSummary, type RunManifest } from '../types';
 import { formatCalibration, loadCalibrationCases, runCalibration } from './calibration';
-import { experimentEntry, fixtureHashes, gitState, promptHashes, promptVersions, runId, versionDrift, versionLabel } from './experiments';
+import { PROMPT_HASH_SCHEME, experimentEntry, fixtureHashes, gitState, promptHashes, promptVersions, runId, versionDrift, versionLabel } from './experiments';
 import { summarizeLatency } from './latency';
 import { gradeMetric, loadFixtures } from './run';
 
@@ -110,19 +111,59 @@ export function modelSamples(env: NodeJS.ProcessEnv = process.env): number {
   return n;
 }
 
+/**
+ * The experiment log's lines as manifests. A line that is not JSON, or not a manifest, is
+ * skipped and counted rather than crashing the run: one bad line must not take down
+ * `eval:grade`. The caller reports the count. The log itself is never rewritten.
+ */
+export function parseExperimentLog(text: string): { entries: RunManifest[]; skipped: number } {
+  const entries: RunManifest[] = [];
+  let skipped = 0;
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      entries.push(runManifestSchema.parse(JSON.parse(line)));
+    } catch {
+      skipped += 1;
+    }
+  }
+  return { entries, skipped };
+}
+
 function readExperimentLog(): RunManifest[] {
   if (!existsSync(EXPERIMENT_LOG)) return [];
-  return readFileSync(EXPERIMENT_LOG, 'utf-8')
-    .split('\n')
-    .filter((line) => line.trim())
-    .map((line) => runManifestSchema.parse(JSON.parse(line)));
+  const { entries, skipped } = parseExperimentLog(readFileSync(EXPERIMENT_LOG, 'utf-8'));
+  if (skipped > 0) {
+    console.warn(`WARNING: skipped ${skipped} malformed line(s) in ${EXPERIMENT_LOG}; drift was checked against the rest.`);
+  }
+  return entries;
+}
+
+/** Metric names `targets.yaml` may carry: every registered metric's `targetsKey`. */
+function knownTargetKeys(): string[] {
+  return Object.values(METRICS).map((metric) => metric.targetsKey);
+}
+
+/**
+ * `targets.yaml` as validated thresholds: known metric names only, each a number in
+ * [0, 1]. A typo'd name, a string threshold or an out-of-range number throws, so a bad
+ * file fails the run loudly instead of silently disabling a gate.
+ */
+export function parseTargets(text: string, knownKeys: string[] = knownTargetKeys()): Record<string, number> {
+  const raw = parseYaml(text);
+  if (raw === null || raw === undefined) return {};
+  const shape = Object.fromEntries(knownKeys.map((key) => [key, z.number().min(0).max(1).optional()]));
+  const result = z.object(shape).strict().safeParse(raw);
+  if (!result.success) {
+    const problems = result.error.issues.map((issue) => `${issue.path.join('.') || '(file)'}: ${issue.message}`);
+    throw new Error(`targets.yaml is invalid: ${problems.join('; ')}`);
+  }
+  return Object.fromEntries(Object.entries(result.data).filter(([, value]) => value !== undefined)) as Record<string, number>;
 }
 
 function loadTargets(): Record<string, number> {
   if (!existsSync(TARGETS_PATH)) return {};
-  const raw = parseYaml(readFileSync(TARGETS_PATH, 'utf-8'));
-  if (!raw) return {};
-  return raw as Record<string, number>;
+  return parseTargets(readFileSync(TARGETS_PATH, 'utf-8'));
 }
 
 function warnNoTargetsActivated(): void {
@@ -339,6 +380,7 @@ async function runGrading(args: Args): Promise<void> {
     git: gitState(EVALS_ROOT),
     promptVersions: promptVersions(),
     promptHashes: promptHashes(resolve(EVALS_ROOT, '..')),
+    promptHashScheme: PROMPT_HASH_SCHEME,
     fixtures: fixtureHashes(resolve(EVALS_ROOT, 'fixtures')),
     flags: {
       judges: judgesRan,
@@ -346,6 +388,12 @@ async function runGrading(args: Args): Promise<void> {
       gate: args.gate,
       ...(args.only && { only: args.only }),
       ...(samples > 1 && { samples }),
+    },
+    model: {
+      agent: defaultModel(),
+      judge: judgeModel(),
+      // The gateway's effective level is private to it; record the override, else its default.
+      thinkingLevel: process.env.GATEWAY_THINKING_LEVEL || 'default',
     },
     drift: [],
   };
@@ -402,6 +450,7 @@ async function runGrading(args: Args): Promise<void> {
       `WARNING: prompt source changed without a version bump: ${manifest.drift.join(', ')}. ` +
         'Bump the PROMPT_VERSION so this run is not compared as the same prompt.',
     );
+    if (args.gate) failures.push(`prompt source changed without a version bump: ${manifest.drift.join(', ')}`);
   }
   console.log(`Run ${manifest.id}${manifest.label ? ` ("${manifest.label}")` : ''}: ${runDir}`);
   console.log(`Latest copied to ${REPORTS_OUTPUT_DIR}`);

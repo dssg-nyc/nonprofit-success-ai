@@ -38,8 +38,8 @@ export interface Engagement {
   stage: EngagementStage;
   status: EngagementStatus;
   notes?: string;
-  budget_amount?: number;
-  hackathon_project?: string;
+  budgetAmount?: number;
+  hackathonProject?: string;
   updatedAt: WriteTimestamp;
 }
 

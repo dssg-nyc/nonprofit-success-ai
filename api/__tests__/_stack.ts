@@ -90,17 +90,14 @@ export async function staffSession(s: Stack): Promise<{ userId: string; token: s
 }
 
 /**
- * A pending intake, filed the way the public form files it: an anonymous session calling
- * `submit_scout_intake()` (0007). Returns the session too, so a test can act as the
- * submitter. The routing result is the deterministic shape, so the row files as L3.
+ * A pending intake, filed the way `/api/route-intake` files it: the service role calling
+ * `submit_scout_intake()` (0007; service-role only since 0018, so a session cannot). Returns
+ * an anonymous session too, so a test can act as the submitter. The routing result is the
+ * deterministic shape, so the row files as L3.
  */
 export async function intake(s: Stack): Promise<{ intakeId: string; userId: string; token: string }> {
   const session = await anonymousSession(s);
-  const client = createClient<Database>(s.url, s.anonKey, {
-    global: { headers: { Authorization: `Bearer ${session.token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data, error } = await client.rpc('submit_scout_intake', {
+  const { data, error } = await s.service.rpc('submit_scout_intake', {
     p_intake: {
       org_name: `Integration Intake ${session.userId.slice(0, 8)}`,
       // Seeded stand-in ids (supabase/migrations/reference/salesforce/seed.sql): the row holds no contact.

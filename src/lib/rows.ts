@@ -61,17 +61,49 @@ export function toTimestampLike(iso: string | null | undefined): {seconds: numbe
   return Number.isNaN(ms) ? undefined : {seconds: ms / 1000};
 }
 
+// ---------------------------------------------------------------------------
+// Typed row mapping
+//
+// `CamelCase` mirrors `toCamel` at the type level, so the shape `rowToDomain` returns is
+// derived from the generated row type instead of being named by the caller. A caller can
+// no longer declare a field the row does not have (the old `rowToDomain<T>` cast let
+// `ArchitectAssessment` say `org_name` while the runtime object had `orgName`).
+// Column names are lowercase snake_case, which is all the regex in `toCamel` ever sees.
+// ---------------------------------------------------------------------------
+
+export type CamelCase<S extends string> = S extends `${infer H}_${infer C}${infer R}`
+  ? `${H}${Uppercase<C>}${CamelCase<R>}`
+  : S;
+
+/** A table row with every column key camelCased. Values are unchanged. */
+export type CamelRow<R> = {
+  [K in keyof R as K extends string ? CamelCase<K> : K]: R[K];
+};
+
+/** The `{ seconds }` shape `toTimestampLike` produces (`undefined` for a null or bad value). */
+export type ConvertedTimestamp = { seconds: number } | undefined;
+
+/** `CamelRow<R>` with the named timestamp fields converted. */
+export type DomainRow<R, F extends keyof CamelRow<R> = never> =
+  Omit<CamelRow<R>, F> & { [K in F]: ConvertedTimestamp };
+
 /**
  * `fromColumns` plus timestamp conversion for the named fields. Timestamps are converted by
  * an explicit field list rather than by sniffing values, so a genuine text column that
- * happens to hold a date-like string is never silently rewritten.
+ * happens to hold a date-like string is never silently rewritten. Name the fields by their
+ * camelCased key (`createdAt`); the type checks that each one is a column of the row.
  */
-export function rowToDomain<T>(row: unknown, timestampFields: readonly string[]): T {
+export function rowToDomain<R extends object, F extends keyof CamelRow<R> = never>(
+  row: R,
+  timestampFields: readonly F[],
+): DomainRow<R, F> {
   const mapped = fromColumns<Record<string, unknown>>(row);
   for (const field of timestampFields) {
     if (field in mapped) {
-      mapped[field] = toTimestampLike(mapped[field] as string | null);
+      mapped[field as string] = toTimestampLike(mapped[field as string] as string | null);
     }
   }
-  return mapped as T;
+  // The one cast: `mapped` was built key-for-key from `row` by the same rule `CamelCase`
+  // states, with the listed fields converted, so it is `DomainRow<R, F>` by construction.
+  return mapped as DomainRow<R, F>;
 }

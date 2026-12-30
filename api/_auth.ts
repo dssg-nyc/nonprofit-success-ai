@@ -11,7 +11,8 @@ import { supabasePublicConfig } from './_env.js';
  * token as its `Authorization` header, so every query and RPC runs as `authenticated`
  * with `auth.uid()` = the caller. RLS, the author triggers and `is_admin()` inside
  * SECURITY DEFINER functions all see the real actor. A handler never escalates to the
- * service role to write domain rows — that key exists only in the recorder.
+ * service role to write domain rows — that key exists only in the recorder and in
+ * `_intakeWriter.ts`, whose client calls just the two intake-filing functions.
  *
  * The token is verified by Supabase Auth (`auth.getUser(token)`), not decoded locally:
  * a decode-only check would accept a signed-out (revoked) session until it expired, and

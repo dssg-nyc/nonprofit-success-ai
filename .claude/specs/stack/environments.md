@@ -69,10 +69,11 @@ Production); `.env` is the git-ignored local file (`cp .env.example .env`).
 | `VITE_OFFICE_HOURS_BOOKING_URL` | client (public) | `src/components/learn/WorkshopsPanel.tsx` | Vercel, `.env` | Vercel project owner |
 | `VITE_WORKSHOPS_CALENDAR_EMBED_URL` | client (public) | `src/components/learn/WorkshopsPanel.tsx` | Vercel, `.env` | Vercel project owner |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | server (public values) | `api/_env.ts`; optional, win over the `VITE_` names when set | Vercel (optional), set by `make dev-api` / `make api-test` locally | Vercel project owner |
-| `SUPABASE_SERVICE_ROLE_KEY` | **server only, secret** | `src/observability/recorder.ts` (writes `agent_runs`), nowhere else | Vercel, `.env` | Vercel project owner; issued by the Supabase project owner |
+| `SUPABASE_SERVICE_ROLE_KEY` | **server only, secret** | `src/observability/recorder.ts` (writes `agent_runs`) and `api/_intakeWriter.ts` (files the public intake; without the key `route-intake` answers 503 `intake_unavailable`), nowhere else | Vercel, `.env` | Vercel project owner; issued by the Supabase project owner |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | **server only, secret** | `api/_env.ts`, `src/model/gateway.ts`; unset means every agent route uses its deterministic fallback | Vercel, `.env` | Vercel project owner; issued from the Google AI account |
 | `CRON_SECRET` | **server only, secret** | `api/keepalive.ts` (Vercel Cron sends it as the bearer) | Vercel (Production) | Vercel project owner |
 | `MODEL_CALLS_PER_HOUR` | server, not secret | `api/_budget.ts`; optional, has a default | Vercel (optional) | Vercel project owner |
+| `MODEL_BUDGET_FAIL_OPEN` | server, not secret | `api/_budget.ts`; `1` lets model calls through when the budget cannot be counted (logged `budget_fail_open`), ignored when `VERCEL_ENV=production`; unset, an uncountable budget is 503 `budget_unavailable` | `.env` (local only) | Ramsey |
 | `GATEWAY_MODEL`, `GATEWAY_THINKING_LEVEL`, `GATEWAY_PRICING` | server, not secret | `src/model/gateway.ts`, `src/model/pricing.ts`; optional overrides | Vercel or `.env` (optional) | Ramsey |
 | `LOG_LEVEL` | server, not secret | `src/observability/log.ts`; optional | Vercel or `.env` (optional) | Ramsey |
 

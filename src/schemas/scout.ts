@@ -107,6 +107,11 @@ export const scoutIntakeRequestSchema = z.object({
     .transform((s) => s.replace(/-/g, ""))
     .pipe(z.string().regex(/^\d{9}$/))
     .optional(),
+  /**
+   * Client-generated per form submit (design-system.md §8.1). A retried or doubled submit
+   * returns the intake already filed under the key, with no second Lead, model call or row.
+   */
+  idempotencyKey: z.string().min(8).max(200),
 });
 
 /** How the website read went, and what it read (`api/_website.ts`). */
