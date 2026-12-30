@@ -10,7 +10,7 @@ export interface WireStop {
 }
 
 /** The training week's circuit, for any journey: nodes spring in and the wire lights up to "you are here". */
-export default function StageWire({ stops, label }: { stops: readonly WireStop[]; label: string }) {
+export default function StageWire({ stops, label, named = false }: { stops: readonly WireStop[]; label: string; /** Short names that still fit under the nodes on a phone. */ named?: boolean }) {
   if (stops.length < 2) return null;
   const current = stops.findIndex((s) => s.state === 'current');
   const reached = current >= 0 ? current : stops.filter((s) => s.state === 'done').length - 1;
@@ -31,7 +31,7 @@ export default function StageWire({ stops, label }: { stops: readonly WireStop[]
                 }`}>
                   {s.state === 'done' ? <Check size={18} aria-hidden="true" /> : i + 1}
                 </span>
-                <span className={`text-xs font-bold text-center px-0.5 max-sm:sr-only ${s.state === 'current' ? 'text-dssg-orange' : 'text-slate-600'}`}>{s.label}</span>
+                <span className={`text-xs font-bold text-center px-0.5 ${named ? '' : 'max-sm:sr-only'} ${s.state === 'current' ? 'text-dssg-orange' : 'text-slate-600'}`}>{s.label}</span>
               </>
             );
             return (
