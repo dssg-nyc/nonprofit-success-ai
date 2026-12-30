@@ -3,10 +3,11 @@ import { openSection, trainingSections } from '../training';
 import { TRAINING_WEEKS } from '../trainingContent';
 import { EXTRA_LECTURES, HOMEWORK, READING_HEADINGS } from '../trainingHomework';
 import { tourStops } from '../trainingTour';
+import { WORKSHOPS } from '../trainingWorkshops';
 
 describe('workshop homework', () => {
   it('keeps the dates and page ranges staff set', () => {
-    expect(HOMEWORK.map((h) => [h.date, h.pages.from, h.pages.to])).toEqual([['2/14', 1, 14], ['2/21', 15, 29], ['2/28', 30, 41]]);
+    expect(HOMEWORK.map((h) => [WORKSHOPS[h.workshop - 1].sunday, h.pages.from, h.pages.to])).toEqual([['Sunday, Feb 14', 1, 14], ['Sunday, Feb 21', 15, 29], ['Sunday, Feb 28', 30, 41]]);
   });
   it('splits the lectures at 10, and gives the strategy workshop none', () => {
     const numbered = (i: number) => HOMEWORK[i].videos.filter((v) => v.label.startsWith('Lecture')).map((v) => v.label);
