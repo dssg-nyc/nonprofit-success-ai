@@ -130,7 +130,7 @@ UI → `model/`/`observability/`/agent `model.ts`, and `lib/` → agents/UI.)*
 - `docs/` — tracked, shared documentation: the PRD (pdf + html), the generated system-design
   record (html), `architect-design.md` (the superseded Architect source spec), the client-journey
   docs (`client-journey-vision.md`, `client-success-journey.md`), `learning-hub-open-questions.md`,
-  `salesforce-lead-fields.md` and `pii-inventory.md` (where personal data goes, and the three known gaps, #99). Build contracts live in `.claude/specs/`, not here.
+  `salesforce-lead-fields.md`, `pii-inventory.md` (where personal data goes, and the three known gaps, #99) and `operations.md` (restore drill, monitoring check, pausing the agents, incident steps; no hosted step proven yet, #137). Build contracts live in `.claude/specs/`, not here.
 - `.claude/docs/` — plans, research, archive. **Git-ignored**, so nothing here is visible
   to collaborators; anything that must be shared belongs under `docs/`.
 

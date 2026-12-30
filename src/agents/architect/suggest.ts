@@ -83,6 +83,17 @@ const PRIMARY_NEED_WISH: Record<ScoutIntake["primary_need"], string | null> = {
 const clean = (text: string | undefined | null): string => (text ?? "").trim();
 
 /**
+ * The role from "Name, Role", never the name (#137, PII gap 3): Q3 records who the point of
+ * contact is by role, and the person lives in Salesforce. With no comma there is no way to
+ * tell a name from a role, so nothing is suggested.
+ */
+function roleOnly(nameAndRole: string | undefined | null): string {
+  const text = clean(nameAndRole);
+  const comma = text.indexOf(",");
+  return comma === -1 ? "" : text.slice(comma + 1).trim();
+}
+
+/**
  * Suggest CSA answers from the intake. Returns one entry per field that has evidence,
  * in form order; fields with no evidence are absent, not empty.
  */
@@ -90,7 +101,7 @@ export function suggestCsaAnswers(intake: SuggestionInput): CsaSuggestion[] {
   const out: CsaSuggestion[] = [];
   const mission = clean(intake.mission);
   const scale = clean(intake.scale);
-  const poc = clean(intake.contact_name_role);
+  const poc = roleOnly(intake.contact_name_role);
   const systems = clean(intake.current_systems);
   const problem = clean(intake.problem_description);
 
