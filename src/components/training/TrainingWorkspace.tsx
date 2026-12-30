@@ -65,6 +65,17 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
   const [stop, setStop] = useState<number | null>(null);
   const offered = useRef(false);
   const ready = !!state;
+  // The browser's Back and Forward, and the menu, move the card along with the page.
+  const tourRole = state?.role;
+  useEffect(() => {
+    if (!tourRole) return;
+    setStop((at) => {
+      if (at === null) return at;
+      const here = tourStops(tourRole).findIndex((s) => s.section === (slug ?? 'home'));
+      return here < 0 ? at : here;
+    });
+  }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps -- follows the address only
+  const tourButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!ready || offered.current || slug) return;
     offered.current = true;
@@ -104,6 +115,8 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
   };
   const endTour = () => {
     setStop(null);
+    // The card is leaving, so the keyboard goes back to the button that restarts it.
+    tourButton.current?.focus({ preventScroll: true });
     try {
       localStorage.setItem(`${TOUR_SEEN}.${userId}`, '1');
     } catch {
@@ -126,7 +139,7 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
                 See the {role === 'fellow' ? 'Associate' : 'Fellow'} view
               </Link>
             )}
-            <button type="button" onClick={() => goStop(0)} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-dssg-orange text-xs font-bold text-dssg-orange whitespace-nowrap">
+            <button ref={tourButton} type="button" onClick={() => goStop(0)} className="inline-flex items-center gap-2 min-h-11 px-3 rounded-xl border border-dssg-orange text-xs font-bold text-dssg-orange whitespace-nowrap">
               <Compass size={16} aria-hidden="true" /> Take the tour
             </button>
             {section !== 'home' && <SoundToggle />}

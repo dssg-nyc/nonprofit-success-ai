@@ -35,7 +35,8 @@ export default function Tour({ stops, at, onGo, onEnd }: { stops: TourStop[]; at
         <p className="m-0 mt-2 text-sm text-slate-900 font-bold leading-relaxed">{stop.todo}</p>
       </motion.div>
       <div className="flex items-center justify-between gap-3 mt-4">
-        <button type="button" disabled={at === 0} onClick={() => onGo(at - 1)} className={`${SMALL} inline-flex items-center gap-2`}><ArrowLeft size={14} aria-hidden="true" /> Back</button>
+        {/* aria-disabled, not disabled: a disabled button drops the keyboard's focus, and Escape with it. */}
+        <button type="button" aria-disabled={at === 0} onClick={() => { if (at > 0) onGo(at - 1); }} className={`${SMALL} inline-flex items-center gap-2 ${at === 0 ? 'opacity-50' : ''}`}><ArrowLeft size={14} aria-hidden="true" /> Back</button>
         <button type="button" onClick={() => (last ? onEnd() : onGo(at + 1))} className={`${PRIMARY} inline-flex items-center gap-2 text-sm`}>
           {last ? 'Finish' : 'Next'} {!last && <ArrowRight size={14} aria-hidden="true" />}
         </button>

@@ -6,9 +6,8 @@ import { PageHead, Panel, PRIMARY } from './ui';
 const LINK = 'inline-flex items-center gap-2 min-h-11 text-sm font-bold underline';
 
 /** One player a workshop. Nothing loads from YouTube until someone presses play. */
-function Lectures({ videos }: { videos: Assignment['videos'] }) {
+function Lectures({ videos, playing, onPlay }: { videos: Assignment['videos']; playing: boolean; onPlay: () => void }) {
   const [at, setAt] = useState(0);
-  const [playing, setPlaying] = useState(false);
   const video = videos[at];
   return (
     <div className="space-y-3">
@@ -24,7 +23,7 @@ function Lectures({ videos }: { videos: Assignment['videos'] }) {
             allowFullScreen
           />
         ) : (
-          <button type="button" onClick={() => setPlaying(true)} className="relative w-full h-full" aria-label={`Play ${video.title}`}>
+          <button type="button" onClick={onPlay} className="relative w-full h-full" aria-label={`Play ${video.title}`}>
             <img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt="" loading="lazy" className="w-full h-full object-cover" />
             <span className="absolute inset-0 flex items-center justify-center">
               <span className="w-16 h-16 rounded-full bg-dssg-orange text-white flex items-center justify-center shadow-[0_0_24px_rgba(244,126,45,0.7)]"><Play size={28} aria-hidden="true" /></span>
@@ -40,7 +39,7 @@ function Lectures({ videos }: { videos: Assignment['videos'] }) {
               type="button"
               aria-pressed={i === at}
               title={v.title}
-              onClick={() => { setAt(i); setPlaying(true); }}
+              onClick={() => { setAt(i); onPlay(); }}
               className={`px-3 py-2 min-h-11 min-w-11 rounded-full border text-xs font-bold ${i === at ? 'bg-dssg-blue text-white border-dssg-blue' : 'bg-white text-slate-600 border-slate-200'}`}
             >
               {v.label.replace('Lecture ', '')}
@@ -53,6 +52,8 @@ function Lectures({ videos }: { videos: Assignment['videos'] }) {
 }
 
 export default function Homework() {
+  // One player at a time: starting one puts the other back to its picture.
+  const [active, setActive] = useState<number | null>(null);
   return (
     <>
       <PageHead label="Training" title="Homework">Three workshops. Read and watch before each one.</PageHead>
@@ -77,7 +78,7 @@ export default function Homework() {
           {h.watch && (
             <div className="rounded-xl border border-slate-200 p-4 space-y-3">
               <p className="m-0 flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-dssg-orange"><PlayCircle size={14} aria-hidden="true" /> Watch: {h.watch}</p>
-              <Lectures videos={h.videos} />
+              <Lectures videos={h.videos} playing={active === h.workshop} onPlay={() => setActive(h.workshop)} />
             </div>
           )}
         </Panel>
