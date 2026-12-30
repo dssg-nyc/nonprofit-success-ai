@@ -130,7 +130,7 @@ api/               ──┘        │                    │
 Nothing in the agent or shared layers imports from `app/` or `components/`, so `api/` can import agent logic without pulling in React.
 
 ```
-├── api/                      # Vercel Functions (11 routes) + _helpers; tests in __tests__/; see api/README.md
+├── api/                      # Vercel Functions (13 routes on 12 functions) + _helpers; tests in __tests__/; see api/README.md
 ├── src/
 │   ├── app/                  # App.tsx (router, auth state, role), main.tsx, index.css
 │   ├── components/           # Screens by feature: admin, architect, auth, business, client, dashboard, layout, learn

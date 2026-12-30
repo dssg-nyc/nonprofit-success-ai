@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Supabase auth and global fetch (ProPublica) are the only seams replaced. Upstream
@@ -15,8 +15,9 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({ auth: { getUser: async () => db.user } }),
 }));
 
-const { GET: search } = await import('../nonprofits/search');
-const { GET: detail } = await import('../nonprofits/[ein]');
+// One function serves both paths (#137), so both go through the same export.
+const { GET: search } = await import('../nonprofits/[ein]');
+const detail = search;
 const { nonprofitDetailResponseSchema, nonprofitSearchResponseSchema } = await import(
   '../../src/schemas'
 );
@@ -166,6 +167,28 @@ describe('GET /api/nonprofits/search', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('private, max-age=300');
     expect(await res.json()).toEqual({ results: [], total: 0, page: 2, numPages: 0 });
+  });
+});
+
+describe('one function for both paths (#137)', () => {
+  it('has no search.ts beside [ein].ts, so Vercel deploys one function', () => {
+    const dir = new URL('../nonprofits/', import.meta.url);
+    expect(readdirSync(dir).filter((name) => !name.startsWith('_'))).toEqual(['[ein].ts']);
+  });
+
+  it('keeps the deployment within the Hobby plan limit of twelve functions', () => {
+    const functions = readdirSync(new URL('../', import.meta.url), { recursive: true, encoding: 'utf8' })
+      .filter((path) => path.endsWith('.ts'))
+      .filter((path) => !path.split(/[\\/]/).some((part) => part.startsWith('_')));
+    expect(functions.length, functions.join(', ')).toBeLessThanOrEqual(12);
+  });
+
+  it('accepts the segment repeated as ?ein=, as Vercel passes a dynamic segment', async () => {
+    respondWith(fixture('org-moma'));
+    expect((await getDetail('131624100?ein=131624100')).status).toBe(200);
+    respondWith(fixture('search-harlem-ny'));
+    expect((await getSearch('?q=museum&ein=search')).status).toBe(200);
+    expect((await getSearch('?q=museum&ein=131624100')).status).toBe(400);
   });
 });
 
