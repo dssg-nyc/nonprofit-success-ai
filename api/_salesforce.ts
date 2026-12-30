@@ -189,3 +189,262 @@ export async function upsertLead(client: UserClient, fields: LeadFields): Promis
     return { ok: false, code: 'unavailable' };
   }
 }
+
+// ---------------------------------------------------------------------------
+// The REST API (#95). Everything above talks to the local stand-in and belongs to the
+// intake route that has no caller; everything below talks to the real org as the
+// integration user and is what the scheduled Lead poll (`scout-poll.ts`) uses.
+//
+// Auth is the OAuth client-credentials flow: a connected app whose "Run As" user is the
+// integration user. Three server-only env vars, never `VITE_`:
+//   SALESFORCE_LOGIN_URL      the org's My Domain, e.g. https://dssg--dev.sandbox.my.salesforce.com
+//   SALESFORCE_CLIENT_ID      the connected app's consumer key
+//   SALESFORCE_CLIENT_SECRET  its consumer secret
+//
+// The poll never selects a Lead's name, email or phone: Scout routes on the answers and
+// the contact's title, so no personal data reaches the model, the logs or a portal row.
+// ---------------------------------------------------------------------------
+
+const API_VERSION = 'v62.0';
+const REQUEST_TIMEOUT_MS = 8_000;
+
+export interface SalesforceConfig {
+  loginUrl: string;
+  clientId: string;
+  clientSecret: string;
+}
+
+/**
+ * Null when any of the three is missing, or when the login URL is not an https
+ * Salesforce host: the secret is posted there, so a mistyped URL must not receive it.
+ */
+export function salesforceConfig(): SalesforceConfig | null {
+  const loginUrl = (process.env.SALESFORCE_LOGIN_URL ?? '').trim().replace(/\/+$/, '');
+  const clientId = (process.env.SALESFORCE_CLIENT_ID ?? '').trim();
+  const clientSecret = (process.env.SALESFORCE_CLIENT_SECRET ?? '').trim();
+  if (!loginUrl || !clientId || !clientSecret) return null;
+  if (!isSalesforceUrl(loginUrl)) return null;
+  return { loginUrl, clientId, clientSecret };
+}
+
+function isSalesforceUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && /(^|\.)salesforce\.com$/i.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+const tokenSchema = z.object({ access_token: z.string().min(1), instance_url: z.string().min(1) });
+
+interface Session {
+  accessToken: string;
+  instanceUrl: string;
+}
+
+/** One token per warm function instance; dropped and fetched again on a 401. */
+let session: Session | null = null;
+
+/** For tests: forget the cached token. */
+export function resetSalesforceSession(): void {
+  session = null;
+}
+
+async function signIn(config: SalesforceConfig): Promise<SalesforceResult<Session>> {
+  try {
+    const reply = await fetch(`${config.loginUrl}/services/oauth2/token`, {
+      method: 'POST',
+      body: new URLSearchParams({
+        grant_type: 'client_credentials',
+        client_id: config.clientId,
+        client_secret: config.clientSecret,
+      }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    if (!reply.ok) {
+      log('error', 'route_failure', { step: 'salesforce_sign_in', code: 'refused', providerStatus: reply.status });
+      return { ok: false, code: 'unauthorized' };
+    }
+    const parsed = tokenSchema.safeParse(await reply.json());
+    if (!parsed.success || !isSalesforceUrl(parsed.data.instance_url)) {
+      log('error', 'route_failure', { step: 'salesforce_sign_in', code: 'bad_result' });
+      return { ok: false, code: 'bad_result' };
+    }
+    return {
+      ok: true,
+      value: { accessToken: parsed.data.access_token, instanceUrl: parsed.data.instance_url.replace(/\/+$/, '') },
+    };
+  } catch (err) {
+    log('error', 'route_failure', { step: 'salesforce_sign_in', code: 'threw', errorName: errorName(err) });
+    return { ok: false, code: 'unavailable' };
+  }
+}
+
+/**
+ * One REST call as the integration user. A 401 means the cached token expired: it is
+ * dropped and the call is made once more with a new one. The reply body is returned
+ * unparsed (null for 204); the caller checks its shape. Error bodies are never logged:
+ * Salesforce quotes field values in them.
+ */
+async function rest(step: string, path: string, init: { method?: string; body?: unknown } = {}): Promise<SalesforceResult<unknown>> {
+  const config = salesforceConfig();
+  if (!config) return { ok: false, code: 'not_configured' };
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (!session) {
+      const signedIn = await signIn(config);
+      if (!signedIn.ok) return signedIn;
+      session = signedIn.value;
+    }
+    try {
+      const reply = await fetch(`${session.instanceUrl}/services/data/${API_VERSION}${path}`, {
+        method: init.method ?? 'GET',
+        headers: {
+          authorization: `Bearer ${session.accessToken}`,
+          ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
+        },
+        ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (reply.status === 401 && attempt === 0) {
+        session = null;
+        continue;
+      }
+      if (!reply.ok) {
+        log('error', 'route_failure', { step, code: 'salesforce_refused', providerStatus: reply.status });
+        return { ok: false, code: reply.status === 401 ? 'unauthorized' : 'refused' };
+      }
+      return { ok: true, value: reply.status === 204 ? null : await reply.json() };
+    } catch (err) {
+      log('error', 'route_failure', { step, code: 'threw', errorName: errorName(err) });
+      return { ok: false, code: 'unavailable' };
+    }
+  }
+  return { ok: false, code: 'unauthorized' };
+}
+
+/** A website application as the poll reads it. No name, email or phone. */
+export interface ApplicationLead {
+  leadId: string;
+  orgName: string;
+  /** The contact's job title; empty when the Lead has none. */
+  contactTitle: string;
+  ein: string | null;
+  /** The multi-select's values as Salesforce stores them; not yet checked against the form's list. */
+  deliverables: string[];
+  projectRequirements: string;
+  timeline: string;
+  resources: string;
+  impact: string;
+  scale: string;
+}
+
+const text = z.string().nullish().transform((v) => (v ?? '').trim());
+
+const leadRowSchema = z.object({
+  Id: sfId('00Q'),
+  Company: text,
+  Title: text,
+  EIN__c: text,
+  Deliverables__c: text,
+  Project_Requirements__c: text,
+  Expected_Timeline__c: text,
+  References_Resources__c: text,
+  Community_Impact__c: text,
+  People_Served__c: text,
+});
+
+const queryReplySchema = z.object({ records: z.array(z.unknown()) });
+
+const UNROUTED_FIELDS = [
+  'Id',
+  'Company',
+  'Title',
+  'EIN__c',
+  'Deliverables__c',
+  'Project_Requirements__c',
+  'Expected_Timeline__c',
+  'References_Resources__c',
+  'Community_Impact__c',
+  'People_Served__c',
+];
+
+/**
+ * Open application Leads Scout has not routed, oldest first. "Application" is a Lead
+ * with deliverables chosen: the volunteer Web-to-Lead form does not set that field, and
+ * a long-text field cannot be filtered in SOQL. A Lead whose row does not parse is
+ * skipped and counted, not fatal: one odd record must not stop the queue behind it.
+ */
+export async function listUnroutedLeads(limit: number): Promise<SalesforceResult<{ leads: ApplicationLead[]; skipped: number }>> {
+  const count = Math.max(1, Math.min(50, Math.trunc(limit)));
+  const soql =
+    `SELECT ${UNROUTED_FIELDS.join(', ')} FROM Lead ` +
+    'WHERE IsConverted = false AND Deliverables__c != null AND Scout_Routed_At__c = null ' +
+    `ORDER BY CreatedDate ASC LIMIT ${count}`;
+  const reply = await rest('salesforce_list_unrouted_leads', `/query?q=${encodeURIComponent(soql)}`);
+  if (!reply.ok) return reply;
+  const parsed = queryReplySchema.safeParse(reply.value);
+  if (!parsed.success) {
+    log('error', 'route_failure', { step: 'salesforce_list_unrouted_leads', code: 'bad_result' });
+    return { ok: false, code: 'bad_result' };
+  }
+  const leads: ApplicationLead[] = [];
+  let skipped = 0;
+  for (const record of parsed.data.records) {
+    const row = leadRowSchema.safeParse(record);
+    if (!row.success) {
+      skipped += 1;
+      continue;
+    }
+    leads.push({
+      leadId: row.data.Id,
+      orgName: row.data.Company,
+      contactTitle: row.data.Title,
+      ein: row.data.EIN__c.replace(/\D/g, '') || null,
+      deliverables: row.data.Deliverables__c.split(';').map((d) => d.trim()).filter(Boolean),
+      projectRequirements: row.data.Project_Requirements__c,
+      timeline: row.data.Expected_Timeline__c,
+      resources: row.data.References_Resources__c,
+      impact: row.data.Community_Impact__c,
+      scale: row.data.People_Served__c,
+    });
+  }
+  return { ok: true, value: { leads, skipped } };
+}
+
+/** Scout's result as it is written to the Lead for staff to review in Salesforce. */
+export interface ScoutRouting {
+  /** The bucket, or null when Scout could not choose one. */
+  route: string | null;
+  confidence: string | null;
+  tier: 'L2' | 'L3';
+  routedAt: Date;
+  /** Scout's reasons and reviewer flags. Built from the answers, never from the contact's name. */
+  rationale: string;
+}
+
+/** The Lead fields the routing is written to (types in docs/salesforce-lead-fields.md). */
+export function scoutRoutingRecord(routing: ScoutRouting): Record<string, string> {
+  return {
+    Scout_Route__c: routing.route ?? 'Needs review',
+    Scout_Confidence__c: routing.confidence ?? 'None',
+    Scout_Tier__c: routing.tier,
+    Scout_Routed_At__c: routing.routedAt.toISOString(),
+    Scout_Rationale__c: routing.rationale.slice(0, 4000),
+  };
+}
+
+/**
+ * Write Scout's result to the Lead. Setting `Scout_Routed_At__c` is what takes the Lead
+ * out of `listUnroutedLeads()`, so a routing that could not be written is routed again
+ * on the next poll rather than lost.
+ */
+export async function writeScoutRouting(leadId: string, routing: ScoutRouting): Promise<SalesforceResult<null>> {
+  if (!sfId('00Q').safeParse(leadId).success) return { ok: false, code: 'bad_id' };
+  const reply = await rest('salesforce_write_scout_routing', `/sobjects/Lead/${leadId}`, {
+    method: 'PATCH',
+    body: scoutRoutingRecord(routing),
+  });
+  return reply.ok ? { ok: true, value: null } : reply;
+}

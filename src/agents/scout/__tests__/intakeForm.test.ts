@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DELIVERABLE_OPTIONS } from '../../../types';
-import { DELIVERABLE_NEED, needFromDeliverables, routingInputFromForm } from '../intakeForm';
+import { DELIVERABLE_NEED, needFromDeliverables, routingInputFromForm, routingInputFromLead } from '../intakeForm';
+import { routeScoutIntake, scoreReadiness } from '../routing';
 
 describe('needFromDeliverables (#84)', () => {
   it('maps every deliverable the form offers', () => {
@@ -50,5 +51,50 @@ describe('routingInputFromForm', () => {
       registry: null,
     });
     expect(routingInputFromForm({ ...form, deliverables: ['Dashboard'], scale: '400 a year' }).scale).toBe('400 a year');
+  });
+});
+
+describe('routingInputFromLead (#95)', () => {
+  const LEAD = {
+    contactTitle: ' Program Director ',
+    deliverables: ['Dashboard', 'Not On The Form'],
+    projectRequirements: 'We need a dashboard that shows learner progress across our three sites each month.',
+    timeline: 'By March 2027',
+    resources: 'Google Sheets',
+    impact: 'Adult learners in the Bronx',
+    scale: '',
+  };
+
+  it('maps the Lead like the form, dropping deliverables the form does not offer', () => {
+    expect(routingInputFromLead(LEAD, null)).toEqual({
+      scale: 'Adult learners in the Bronx',
+      primary_need: 'build_tool',
+      primary_need_other: undefined,
+      problem_description: LEAD.projectRequirements,
+      current_systems: 'Google Sheets',
+      contact_name_role: 'Named contact, Program Director',
+      timeline: 'By March 2027',
+      registry: null,
+    });
+  });
+
+  it('scores the contact as the form did for "Name, Title", with no name in the rationale', () => {
+    const fromLead = routingInputFromLead({ ...LEAD, contactTitle: 'Director' });
+    const fromForm = routingInputFromForm({
+      contact_name: 'Maria Lopez',
+      contact_title: 'Director',
+      project_requirements: LEAD.projectRequirements,
+      deliverables: ['Dashboard'],
+      timeline: LEAD.timeline,
+      resources: LEAD.resources,
+      impact: LEAD.impact,
+      scale: LEAD.scale,
+    });
+    expect(scoreReadiness(fromLead).poc_score).toBe(scoreReadiness(fromForm).poc_score);
+    expect(routeScoutIntake(fromLead).rationale).not.toContain('Maria');
+  });
+
+  it('a Lead with no title has no contact', () => {
+    expect(routingInputFromLead({ ...LEAD, contactTitle: ' ' }).contact_name_role).toBe('');
   });
 });

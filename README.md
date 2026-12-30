@@ -43,7 +43,7 @@ Check the tree before trusting this table; the platform lands one piece at a tim
 | Styling | Tailwind CSS 4 (via `@tailwindcss/vite`); design tokens in the `@theme` block of [src/app/index.css](src/app/index.css) |
 | Animation / icons | Motion, lucide-react |
 | Auth & database | Supabase: Postgres, Auth (email/password + Google), RLS, Realtime |
-| Server | Vercel Functions under [`api/`](api/); every route but `health` and `keepalive` requires a Supabase bearer token |
+| Server | Vercel Functions under [`api/`](api/); every route but `health`, `keepalive` and `scout-poll` (cron) requires a Supabase bearer token |
 | Agents | Vercel AI SDK (`ai` + `@ai-sdk/google`, Gemini) behind [`src/model/gateway.ts`](src/model/gateway.ts) |
 | Tests | Vitest (unit, and `api/` integration against the local stack), pgTAP for RLS, a heuristic and LLM-judge eval harness in [src/evals/](src/evals/README.md) |
 | Hosting | Vercel, https://nonprofit-success-ai-chi.vercel.app (deployed by `.github/workflows/cd.yml` after CI passes) |

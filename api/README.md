@@ -16,6 +16,7 @@ This file explains what the routes *do* and how to operate them.
 |---|---|---|---|---|
 | `GET /api/health` | — | no | — | 10s |
 | `GET /api/keepalive` | — | no | nothing (anon read) | 10s |
+| `GET /api/scout-poll` | Scout | yes, else heuristic | Scout's routing on the Salesforce Lead; one `agent_runs` row per model call; no portal row | 60s |
 | `POST /api/route-intake` | Scout | yes, with fallback | `submit_scout_intake_keyed()` (service role) | 30s |
 | `POST /api/architect-plan` | Architect | yes, with fallback | `submit_architect_draft()` | 30s |
 | `POST /api/envoy-draft` | Envoy | yes, with fallback | `submit_envoy_draft()` | 30s |
@@ -27,8 +28,9 @@ This file explains what the routes *do* and how to operate them.
 | `GET /api/nonprofits/search` | — | no (ProPublica) | nothing | 10s |
 | `GET /api/nonprofits/:ein` | — | no (ProPublica) | nothing | 10s |
 
-Every route except `health` and `keepalive` requires `Authorization: Bearer <supabase access token>`.
+Every route except `health`, `keepalive` and `scout-poll` requires `Authorization: Bearer <supabase access token>`.
 `keepalive` is the Vercel Cron keep-alive (`vercel.json`, Mon and Thu 09:00 UTC) and requires `Authorization: Bearer $CRON_SECRET`; it reads one `users` row as the anon role so the Supabase project does not pause.
+`scout-poll` is the other cron route (`vercel.json`, daily 13:00 UTC, same `CRON_SECRET` bearer): it lists website applications in Salesforce that Scout has not routed (`listUnroutedLeads()`), routes at most five a run and writes the result to the Lead (`writeScoutRouting()`), where staff review it (#95). It needs `SALESFORCE_LOGIN_URL`, `SALESFORCE_CLIENT_ID` and `SALESFORCE_CLIENT_SECRET` (503 `salesforce_not_configured` without them) and never reads a Lead's name, email or phone. Not yet run against a real org.
 Every response carries `x-request-id` (see Observability).
 
 ### What each route does

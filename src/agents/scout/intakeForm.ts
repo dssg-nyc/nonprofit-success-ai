@@ -1,3 +1,4 @@
+import { DELIVERABLE_OPTIONS } from "../../types/index.js";
 import type { Deliverable, PrimaryNeed, ScoutRegistry, ScoutRoutingInput } from "../../types/index.js";
 
 /**
@@ -77,5 +78,49 @@ export function routingInputFromForm(
     contact_name_role: `${form.contact_name.trim()}, ${form.contact_title.trim()}`,
     timeline: form.timeline,
     registry,
+  };
+}
+
+/** The answers of one website application, as read from its Salesforce Lead (#95). */
+export interface LeadAnswers {
+  /** The contact's job title. The contact's name is not read from the Lead at all. */
+  contactTitle: string;
+  /** The Lead's multi-select values; anything not on the form's list is dropped. */
+  deliverables: readonly string[];
+  projectRequirements: string;
+  timeline: string;
+  resources: string;
+  impact: string;
+  scale: string;
+}
+
+/** What stands where the contact's name used to, so the POC score still sees a named contact. */
+export const LEAD_CONTACT_LABEL = "Named contact";
+
+const KNOWN_DELIVERABLES: ReadonlySet<string> = new Set(DELIVERABLE_OPTIONS);
+
+/**
+ * The routing input for one Lead. Same mapping as the form, with one difference: the
+ * contact is "Named contact, Title". A Lead always has a person behind it (LastName is
+ * required), so the POC score reads the title exactly as it read "Name, Title", and the
+ * name never reaches the prompt, the rationale or a row.
+ */
+export function routingInputFromLead(lead: LeadAnswers, registry?: ScoutRegistry | null): ScoutRoutingInput {
+  const title = lead.contactTitle.trim();
+  return {
+    ...routingInputFromForm(
+      {
+        contact_name: LEAD_CONTACT_LABEL,
+        contact_title: title,
+        project_requirements: lead.projectRequirements,
+        deliverables: lead.deliverables.filter((d): d is Deliverable => KNOWN_DELIVERABLES.has(d)),
+        timeline: lead.timeline,
+        resources: lead.resources,
+        impact: lead.impact,
+        scale: lead.scale,
+      },
+      registry,
+    ),
+    contact_name_role: title ? `${LEAD_CONTACT_LABEL}, ${title}` : "",
   };
 }
