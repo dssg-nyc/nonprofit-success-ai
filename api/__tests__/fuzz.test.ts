@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { admitSignIn, volunteersEnabled, type LoginIntent } from '../../src/lib/loginIntent';
 import { assignmentFrom, certificateEffort, certificateFileName, certificateName, formatCountdown } from '../../src/lib/mission';
+import { tokenFromHash, trainingInviteUrl } from '../../src/lib/trainingInvite';
+import { DAYS, PARTS, REGIONS, ZONES, freeSlots, proposeSquads, type Person } from '../../src/lib/trainingMatch';
 import { inviteUrl, isInviteCode, teamError } from '../../src/lib/volunteerInvite';
 import { QUESTIONS, WEB_TO_LEAD, profileError, webToLeadEntries, type Answers } from '../../src/lib/volunteerProfile';
 import { SPRINT_HOURS, SPRINT_STAGES, sprintState } from '../../src/lib/volunteerSprint';
@@ -149,6 +151,55 @@ describe(`fuzz (seed ${SEED})`, () => {
       else expect(parsed.ok === false && parsed.error.length).toBeGreaterThan(0);
 
       expect(formatCountdown(pick([NaN, Infinity, -1, random() * 2e8]))).toMatch(/^\d{2,}:\d\d:\d\d$/);
+    }
+  });
+
+  it('squad matching keeps its promises for any mix of people', () => {
+    const at = new Date('2027-02-14T12:00:00Z');
+    const windows = DAYS.flatMap((d) => Object.keys(PARTS).map((part) => `${d}-${part}`));
+    const zones = [...ZONES.filter(() => random() < 0.1), 'America/New_York', 'Asia/Kathmandu', 'Pacific/Chatham', 'Not/AZone', null];
+    let seatedSomeone = false;
+    for (let i = 0; i < RUNS / 10; i++) {
+      const cap = 1 + Math.floor(random() * 6);
+      const people: Person[] = Array.from({ length: Math.floor(random() * 30) }, (_, n) => {
+        const role = random() < 0.25 ? 'fellow' : 'associate';
+        return {
+          id: `p${n}`,
+          role,
+          number: n,
+          status: pick(['pool', 'active', 'removed'] as const),
+          region: pick([...REGIONS.map((r) => r.id), null]),
+          time_zone: pick(zones),
+          windows: windows.filter(() => random() < 0.3).concat(random() < 0.1 ? [String(pick(HOSTILE))] : []),
+          squad_id: role === 'fellow' || random() < 0.2 ? `s${Math.floor(random() * 5)}` : null,
+        };
+      });
+      const { groups, unmatched } = proposeSquads(people, cap, at);
+      const waiting = people.filter((p) => p.role === 'associate' && p.status !== 'removed' && !p.squad_id).map((p) => p.id);
+      // Everyone waiting is either seated once or listed with a reason.
+      expect([...groups.flatMap((g) => g.associates), ...unmatched.map((u) => u.id)].sort()).toEqual(waiting.sort());
+      for (const g of groups) {
+        seatedSomeone = true;
+        const fellow = people.find((p) => p.id === g.fellow)!;
+        const already = people.filter((p) => p.role === 'associate' && p.status !== 'removed' && p.squad_id === fellow.squad_id);
+        expect(already.length + g.associates.length).toBeLessThanOrEqual(cap);
+        for (const id of [g.fellow, ...g.associates, ...already.map((p) => p.id)]) {
+          const p = people.find((x) => x.id === id)!;
+          const free = freeSlots(p.windows, p.time_zone, at);
+          for (let n = 0; n < 4; n++) expect(free.has((g.meets + n) % 672), `${id} at ${g.meets}`).toBe(true);
+        }
+      }
+    }
+    expect(seatedSomeone).toBe(true);
+  });
+
+  it('a training invite token survives the link and nothing else gets through', () => {
+    for (let i = 0; i < RUNS; i++) {
+      const token = Array.from({ length: 64 }, () => pick([...'0123456789abcdef'])).join('');
+      expect(tokenFromHash(new URL(trainingInviteUrl('https://x.test', token)).hash)).toBe(token);
+      const text = String(pick(HOSTILE));
+      expect(tokenFromHash(`#${text}`)).toBeNull();
+      expect(tokenFromHash(`#${token}${text || 'z'}`)).toBeNull();
     }
   });
 });
