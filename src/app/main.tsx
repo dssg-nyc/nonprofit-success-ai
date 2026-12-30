@@ -2,6 +2,8 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import './index.css';
 import './neon.css';
+// No side effects and no Supabase: safe to import statically (see the note on `App` below).
+import {claimReload} from '../lib/chunkReload';
 
 const root = document.getElementById('root')!;
 
@@ -18,16 +20,11 @@ const showFatal = (error: unknown) => {
   root.appendChild(pre);
 };
 
-// A screen's file can be gone after a new deploy. Reload once to pick up the new build;
-// the timestamp stops a reload loop if the file is missing for another reason.
+// A screen's file can be gone after a new deploy. Reload once to pick up the new build; the
+// claim stops a reload loop if the file is missing for another reason. When the claim is
+// refused the event is left alone, the import fails, and `RouteErrorBoundary` shows a message.
 window.addEventListener('vite:preloadError', (event) => {
-  try {
-    const key = 'dssg_reloaded_at';
-    if (Date.now() - Number(sessionStorage.getItem(key)) < 60_000) return;
-    sessionStorage.setItem(key, String(Date.now()));
-  } catch {
-    return;
-  }
+  if (!claimReload(() => window.sessionStorage, Date.now())) return;
   event.preventDefault();
   window.location.reload();
 });
