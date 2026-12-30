@@ -14,6 +14,9 @@ describe('training sections', () => {
       expect(openSection('associate', tool)).toBeNull();
     }
   });
+  it('gives both roles Get help, where the consent notice can be read again', () => {
+    for (const role of ['fellow', 'associate'] as const) expect(openSection(role, 'help')).toBe('help');
+  });
   it('opens home without a slug and refuses an unknown one', () => {
     expect(openSection('fellow', undefined)).toBe('home');
     expect(openSection('fellow', 'nope')).toBeNull();
