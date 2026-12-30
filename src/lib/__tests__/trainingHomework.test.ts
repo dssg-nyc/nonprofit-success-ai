@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { openSection, trainingSections } from '../training';
 import { TRAINING_WEEKS } from '../trainingContent';
-import { HOMEWORK, READING_HEADINGS } from '../trainingHomework';
+import { EXTRA_LECTURES, HOMEWORK, READING_HEADINGS } from '../trainingHomework';
 import { tourStops } from '../trainingTour';
 
 describe('workshop homework', () => {
   it('keeps the dates and page ranges staff set', () => {
-    expect(HOMEWORK.map((h) => [h.date, h.pages.from, h.pages.to])).toEqual([['2/15', 1, 14], ['2/22', 15, 29], ['3/1', 30, 41]]);
+    expect(HOMEWORK.map((h) => [h.date, h.pages.from, h.pages.to])).toEqual([['2/14', 1, 14], ['2/21', 15, 29], ['2/28', 30, 41]]);
   });
   it('splits the lectures at 10, and gives the strategy workshop none', () => {
     const numbered = (i: number) => HOMEWORK[i].videos.filter((v) => v.label.startsWith('Lecture')).map((v) => v.label);
@@ -31,5 +31,11 @@ describe('tour guide', () => {
       for (const s of stops) expect(openSection(role, s === 'home' ? undefined : s)).toBe(s);
     }
     expect(tourStops('associate').map((s) => s.section)).not.toContain('squad');
+  });
+
+  it('lists the 14 lectures of the Harvard course as extras, each once', () => {
+    expect(EXTRA_LECTURES).toHaveLength(14);
+    expect(new Set(EXTRA_LECTURES.map((v) => v.id)).size).toBe(14);
+    for (const v of EXTRA_LECTURES) expect(v.id).toMatch(/^[\w-]{11}$/);
   });
 });
