@@ -8,7 +8,8 @@ import { REGIONS, ZONES, firstHour, freeSlots, proposeSquads, slotLabel, type Gr
 import { NOT_LOADED, trainingError, type Attendance, type WeekRecord } from '../../lib/trainingState';
 import { Badge } from '../architect/ui';
 import { WeekGrid } from '../training/Profile';
-import TouchFx from '../training/TouchFx';
+import TouchFx from '../motion/TouchFx';
+import '../motion/lively.css';
 import { FIELD, Note, Panel, PickAndSave, PRIMARY, SELECT, SMALL, Stat, Switch } from '../training/ui';
 import '../mission/mission.css';
 import '../training/training.css';
@@ -360,9 +361,9 @@ export default function TrainingAdmin() {
       <button type="submit" disabled={busy || !label.trim()} className={PRIMARY}>Create</button>
     </form>
   );
-  if (!view) return <div className="training">{alert}{create}</div>;
+  if (!view) return <div className="lively training">{alert}{create}</div>;
   return (
-    <div className="training space-y-6">
+    <div className="lively training space-y-6">
       <TouchFx />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Switch label="Training admin" value={tab} onChange={setTab} options={[{ id: 'people', label: 'People' }, { id: 'squads', label: view.draft ? 'Squads (1 to approve)' : 'Squads' }, { id: 'week', label: `Week ${view.cohort.open_week}` }, { id: 'requests', label: `Requests (${view.help.length})` }]} />
