@@ -6,8 +6,10 @@ import { handler } from './_request.js';
 /**
  * Keeps a free-tier Supabase project from pausing after a week without activity. Vercel
  * Cron calls it twice a week (vercel.json). Unlike `health`, which probes Auth only, this
- * reads a row through PostgREST, so the database itself does work. The read runs as the
- * anon role, so RLS returns no rows and nothing is exposed.
+ * asks PostgREST for a row, so the database itself does work. The read runs as the anon
+ * role, which holds no grant on `users`: Postgres refuses it (42501) and nothing is exposed.
+ * That refusal is the database answering, so it counts as alive. Until 2026-12-30 it was
+ * treated as a failure and this route answered 503 on every call.
  *
  * It also reports whether any agent is over its error or fallback threshold (`agents`, from
  * `agent_alert_status()`, 0020; #137). That read uses the recorder's service-role client and
@@ -19,6 +21,15 @@ import { handler } from './_request.js';
  */
 
 const PROBE_TIMEOUT_MS = 5_000;
+const PERMISSION_DENIED = '42501';
+
+/** The database answered: a row set, or Postgres itself refusing the anon role. */
+async function databaseAnswered(res: Response): Promise<boolean> {
+  if (res.ok) return true;
+  if (res.status !== 401 && res.status !== 403) return false;
+  const body: unknown = await res.json().catch(() => null);
+  return typeof body === 'object' && body !== null && 'code' in body && body.code === PERMISSION_DENIED;
+}
 
 export const GET = handler('keepalive', async (request) => {
   const secret = process.env.CRON_SECRET?.trim();
@@ -35,7 +46,7 @@ export const GET = handler('keepalive', async (request) => {
       headers: { apikey: config.anonKey, authorization: `Bearer ${config.anonKey}` },
       signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
     });
-    if (!res.ok) return Response.json({ ok: false }, { status: 503 });
+    if (!(await databaseAnswered(res))) return Response.json({ ok: false }, { status: 503 });
     return Response.json({ ok: true, agents: await agentAlertStatus() });
   } catch {
     return Response.json({ ok: false }, { status: 503 });

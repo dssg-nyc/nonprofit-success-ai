@@ -66,6 +66,24 @@ describe('GET /api/keepalive', () => {
     expect(agentAlertStatus).not.toHaveBeenCalled();
   });
 
+  it('counts Postgres refusing the anon role as the database being alive', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({ code: '42501', message: 'permission denied for table users' }, { status: 401 }),
+    );
+    agentAlertStatus.mockResolvedValue({ status: 'ok', agents: [] });
+    const res = await get('Bearer cron-secret');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, agents: { status: 'ok', agents: [] } });
+  });
+
+  it('503 when the gateway refuses the key before the database is reached', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({ message: 'Invalid API key' }, { status: 401 }),
+    );
+    expect((await get('Bearer cron-secret')).status).toBe(503);
+    expect(agentAlertStatus).not.toHaveBeenCalled();
+  });
+
   it('503 when the database read fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('ECONNREFUSED'));
     const res = await get('Bearer cron-secret');
