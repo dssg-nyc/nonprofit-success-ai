@@ -43,7 +43,7 @@ export default function ReadinessQuests({
   };
 
   return (
-    <section className="bg-white border border-slate-200 rounded-2xl p-5" aria-label="Readiness quests">
+    <section className="t-card bg-white border border-slate-200 rounded-2xl p-5" aria-label="Readiness quests">
       <div className="flex items-center gap-3 mb-3">
         <ProgressRing done={done} total={total} />
         <div>
