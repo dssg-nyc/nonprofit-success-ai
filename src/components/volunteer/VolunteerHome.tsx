@@ -1,9 +1,13 @@
 import { useCallback, useState } from 'react';
+import { motion } from 'motion/react';
 import { SPRINT_HOURS, SPRINT_STAGES, TEAM_MAX } from '../../lib/volunteerSprint';
 import { missionEnabled } from '../../lib/loginIntent';
 import VolunteerMission from '../mission/VolunteerMission';
 import TeamPanel from './TeamPanel';
 import VolunteerProfile from './VolunteerProfile';
+import Lively, { Rise } from '../motion/Lively';
+import StageWire from '../motion/StageWire';
+import SoundToggle from '../client/SoundToggle';
 
 /**
  * The volunteer's home before an assignment exists (#108): what the sprint looks like and
@@ -37,8 +41,11 @@ export default function VolunteerHome() {
   );
 
   return (
+    <Lively>
     <div className="max-w-5xl mx-auto px-4 py-10 space-y-8">
+      <Rise>
       <section className="bento-card p-6 md:p-8">
+        <div className="flex justify-end -mb-6"><SoundToggle /></div>
         <p className="text-[10px] uppercase tracking-widest font-bold text-dssg-orange">
           {SPRINT_HOURS}-hour sprint
         </p>
@@ -48,6 +55,9 @@ export default function VolunteerHome() {
           {SPRINT_HOURS} hours. A Data Diplomat gives you the assignment.
         </p>
       </section>
+      </Rise>
+
+      <StageWire label="Your sprint, start to finish" stops={SPRINT_STAGES.map((s) => ({ id: s.name, label: s.name, state: 'ahead' }))} />
 
       <TeamPanel onJoined={onJoined} />
 
@@ -61,7 +71,7 @@ export default function VolunteerHome() {
         </h2>
         <ol className="mt-4 grid gap-3 md:grid-cols-5">
           {SPRINT_STAGES.map((stage, i) => (
-            <li key={stage.name} className="rounded-xl border border-slate-200 p-4">
+            <motion.li key={stage.name} initial={{ opacity: 0, y: 24, rotate: -2 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true }} whileHover={{ y: -6 }} transition={{ type: 'spring', stiffness: 260, damping: 18, delay: i * 0.08 }} className="t-card rounded-xl border border-slate-200 p-4">
               <p className="text-[10px] uppercase tracking-widest font-bold text-dssg-orange">
                 Hours {stage.fromHour} to {stage.toHour}
               </p>
@@ -69,10 +79,11 @@ export default function VolunteerHome() {
                 {i + 1}. {stage.name}
               </h3>
               <p className="text-xs text-slate-600 mt-2 leading-relaxed">{stage.goal}</p>
-            </li>
+            </motion.li>
           ))}
         </ol>
       </section>
     </div>
+    </Lively>
   );
 }
