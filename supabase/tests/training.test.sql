@@ -2,7 +2,7 @@
 
 \ir _shared/fixtures.psql
 
-select plan(56);
+select plan(60);
 
 update auth.users set email_confirmed_at = now() where not coalesce(is_anonymous, false);
 
@@ -54,21 +54,27 @@ select tests.keep('tfellow', issue_training_invite(tests.id('fellow')));
 select tests.keep('tbackup', issue_training_invite(tests.id('backup')));
 select tests.keep('tout', issue_training_invite(tests.id('out')));
 select tests.login_as(:bob_id);
-select throws_ok($$ select claim_training_invite(current_setting('tests.old')) $$, 'P0001', 'invite_not_found', 'a resent invite replaces the old link');
-select throws_ok($$ select claim_training_invite(current_setting('tests.tfellow')) $$, 'P0001', 'invite_other_email', 'an invite works only for its own email');
-select is(claim_training_invite(current_setting('tests.tbob')), 'associate', 'the invited Associate gets in');
-select is(claim_training_invite(current_setting('tests.tbob')), 'associate', 'opening the link again changes nothing');
+select throws_ok($$ select claim_training_invite(current_setting('tests.old'), '2026-12-30') $$, 'P0001', 'invite_not_found', 'a resent invite replaces the old link');
+select throws_ok($$ select claim_training_invite(current_setting('tests.tfellow'), '2026-12-30') $$, 'P0001', 'invite_other_email', 'an invite works only for its own email');
+select throws_ok($$ select claim_training_invite(current_setting('tests.tbob'), null) $$, 'P0001', 'consent_required', 'nobody joins without agreeing');
+select throws_ok($$ select claim_training_invite(current_setting('tests.tbob'), '2000-01-01') $$, 'P0001', 'consent_required', 'nor by agreeing to an old notice');
+select is(my_training_role(), null, 'and they are still not in');
+select is(claim_training_invite(current_setting('tests.tbob'), '2026-12-30'), 'associate', 'the invited Associate gets in');
+reset role;
+select is((select consent_version from training_enrollments where id = tests.id('bob') and consented_at is not null), '2026-12-30', 'their agreement is recorded');
+select tests.login_as(:bob_id);
+select is(claim_training_invite(current_setting('tests.tbob'), '2026-12-30'), 'associate', 'opening the link again changes nothing');
 select is(my_training() -> 'squad' -> 'members', 'null'::jsonb, 'an Associate gets no roster');
 select tests.login_as(:outsider_id);
-select throws_ok($$ select claim_training_invite(current_setting('tests.tbob')) $$, 'P0001', 'invite_used', 'a used invite admits nobody else');
-select claim_training_invite(current_setting('tests.tout'));
+select throws_ok($$ select claim_training_invite(current_setting('tests.tbob'), '2026-12-30') $$, 'P0001', 'invite_used', 'a used invite admits nobody else');
+select claim_training_invite(current_setting('tests.tout'), '2026-12-30');
 select tests.login_as(:rival_id);
-select claim_training_invite(current_setting('tests.tbackup'));
+select claim_training_invite(current_setting('tests.tbackup'), '2026-12-30');
 select tests.login_as(:alice_id);
-select is(claim_training_invite(current_setting('tests.tfellow')), 'fellow', 'the Fellow gets in, whatever the case of the email');
+select is(claim_training_invite(current_setting('tests.tfellow'), '2026-12-30'), 'fellow', 'the Fellow gets in, whatever the case of the email');
 select is(jsonb_array_length(my_training() -> 'squad' -> 'members'), 2, 'the Fellow sees their own squad');
 select tests.login_anonymous(:anon_user_id);
-select throws_ok($$ select claim_training_invite('x') $$, '42501', 'sign_in_required', 'an anonymous session cannot claim');
+select throws_ok($$ select claim_training_invite('x', '2026-12-30') $$, '42501', 'sign_in_required', 'an anonymous session cannot claim');
 
 -- Teaching waits for confirmed Sunday attendance.
 select tests.login_as(:alice_id);
@@ -118,7 +124,7 @@ select mark_training_workshop(tests.id('fellow'), 2, 'absent');
 select tests.login_as(:alice_id);
 select is(my_training_role(), 'ended', 'the absent Fellow is out');
 select throws_ok($$ select my_training() $$, '42501', 'no_training_access', 'and loses the roster at once');
-select throws_ok($$ select claim_training_invite(current_setting('tests.tfellow')) $$, 'P0001', 'invite_used', 'and the old invite does not let them back');
+select throws_ok($$ select claim_training_invite(current_setting('tests.tfellow'), '2026-12-30') $$, 'P0001', 'invite_used', 'and the old invite does not let them back');
 select tests.login_as(:bob_id);
 select is(my_training() -> 'squad' -> 'fellow_number', 'null'::jsonb, 'the squad waits for a new Fellow');
 select is((tests.week(1) -> 'quiz' ->> 'best')::int, 3, 'the Associate keeps their progress');
