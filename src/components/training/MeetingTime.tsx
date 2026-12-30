@@ -3,7 +3,7 @@ import { CalendarClock } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { sampleMeetingTimes } from '../../lib/trainingSample';
 import type { TrainingState } from '../../lib/trainingState';
-import { meetingMonday, openLessons, sessionMinutes, workshopOf } from '../../lib/trainingWorkshops';
+import { meetingMonday, openLessons, sessionMinutes, weekLabel, workshopOf } from '../../lib/trainingWorkshops';
 import { AvailabilityForm } from './Availability';
 import { useRun } from './useRun';
 import type { Run } from './useTraining';
@@ -29,6 +29,11 @@ export default function MeetingTime({ state, lesson, preview, run }: { state: Tr
   const lessons = openLessons(lesson, state.cohort.open_week);
   const planned = state.squad?.sessions.find((s) => s.week === lesson)?.starts_at;
   const monday = meetingMonday(lesson);
+  // A taught meeting keeps its time: the database will not move it.
+  const taught = (n: number) => !!state.weeks[n - 1].taught_at || !!state.squad?.sessions.find((s) => s.week === n)?.taught_at;
+  const movable = lessons.filter((n) => !taught(n));
+  const done = lessons.length > 0 && movable.length === 0;
+  const passed = !!planned && Date.parse(planned) < Date.now();
 
   const load = useCallback(async () => {
     if (preview) {
@@ -42,15 +47,17 @@ export default function MeetingTime({ state, lesson, preview, run }: { state: Tr
   useEffect(() => { void load(); }, [load]);
 
   const confirm = async (iso: string) => {
-    for (const week of lessons) {
+    for (const week of movable) {
       if (!(await go({ type: 'schedule', week, startsAt: iso })).ok) return;
     }
   };
 
   return (
     <Panel icon={<CalendarClock size={18} aria-hidden="true" />} title="Pick your squad's meeting time">
-      <p className="m-0 text-sm text-slate-700">{sessionMinutes(lesson)} minutes, {workshop.squadWeek}. {planned ? <strong className="text-emerald-700">Confirmed: {when(planned)}.</strong> : 'Not confirmed yet.'}</p>
-      {found && (
+      <p className="m-0 text-sm text-slate-700">{sessionMinutes(lesson)} minutes, {done ? workshop.squadWeek : weekLabel(monday)}. {done ? <strong className="text-emerald-700">Recorded as taught{planned ? `, set for ${when(planned)}` : ''}. The time can no longer change.</strong>
+          : !planned ? 'Not confirmed yet.' : passed ? `It was set for ${when(planned)}. Pick a new time if you did not meet.` : <strong className="text-emerald-700">Confirmed: {when(planned)}.</strong>}</p>
+      {!done && monday !== workshop.monday && <p className="m-0 text-sm text-slate-600">The planned week, {workshop.squadWeek}, has passed.</p>}
+      {!done && found && (
         <>
           <p className="m-0 text-sm text-slate-600">{found.marked} of {found.people} in your squad have marked when they are free.</p>
           {!found.fellow_marked && <p className="m-0 text-sm font-bold text-slate-900">Mark your own times below to get suggestions.</p>}
@@ -67,21 +74,23 @@ export default function MeetingTime({ state, lesson, preview, run }: { state: Tr
           </ul>
         </>
       )}
-      {failed && <p className="m-0 text-sm text-slate-600">Suggestions are not available right now. You can still set a time yourself.</p>}
+      {failed && !done && <p className="m-0 text-sm text-slate-600">Suggestions are not available right now. You can still set a time yourself.</p>}
       {lessons.length === 0 && <Note>You can confirm once staff open this lesson.</Note>}
       {error}
-      <details className="rounded-xl border border-slate-200 p-3">
-        <summary className="cursor-pointer text-sm font-bold text-dssg-blue">Set a different time</summary>
-        <form className="mt-3 flex flex-col sm:flex-row sm:items-end gap-3" onSubmit={(e) => { e.preventDefault(); void confirm(new Date(own).toISOString()); }}>
-          <label className="block text-sm font-bold text-dssg-blue flex-1">Day and time<input type="datetime-local" className={FIELD} value={own} onChange={(e) => setOwn(e.target.value)} /></label>
-          <button type="submit" disabled={!own || busy || lessons.length === 0} className={PRIMARY}>Set the time</button>
-        </form>
-      </details>
+      {!done && (
+        <details className="rounded-xl border border-slate-200 p-3">
+          <summary className="cursor-pointer text-sm font-bold text-dssg-blue">Set a different time</summary>
+          <form className="mt-3 flex flex-col sm:flex-row sm:items-end gap-3" onSubmit={(e) => { e.preventDefault(); void confirm(new Date(own).toISOString()); }}>
+            <label className="block text-sm font-bold text-dssg-blue flex-1">Day and time<input type="datetime-local" className={FIELD} value={own} onChange={(e) => setOwn(e.target.value)} /></label>
+            <button type="submit" disabled={!own || busy || lessons.length === 0} className={PRIMARY}>Set the time</button>
+          </form>
+        </details>
+      )}
       <details className="rounded-xl border border-slate-200 p-3" open={found?.fellow_marked === false}>
         <summary className="cursor-pointer text-sm font-bold text-dssg-blue">When you are free</summary>
         <div className="mt-3"><AvailabilityForm state={state} preview={preview} run={run} onSaved={() => void load()} /></div>
       </details>
-      <Note>Your squad sees the confirmed time in Training. Nothing is emailed, so tell them too.</Note>
+      {!done && <Note>Your squad sees the confirmed time in Training. Nothing is emailed, so tell them too.</Note>}
     </Panel>
   );
 }

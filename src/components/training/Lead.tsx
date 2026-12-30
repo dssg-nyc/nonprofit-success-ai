@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Circle, Eye, MessageSquare, Pause, Play } from 'lucide-react';
-import { openLessons, sessionMinutes, sessionParts, workshopOf } from '../../lib/trainingWorkshops';
+import { meetingMonday, openLessons, sessionMinutes, sessionParts, workshopOf } from '../../lib/trainingWorkshops';
 import { ExerciseCards } from './Exercises';
 import MeetingTime from './MeetingTime';
 import { videoItem, weekSteps, type Attendance, type SquadMember } from '../../lib/trainingState';
@@ -79,7 +79,7 @@ export function Teach({ state, week, number, preview, run, celebrate }: WeekProp
 
   const head = (
     <PageHead label={`Lesson ${number} · Teach`} title={`Teach ${week.title}`}>
-      You learned it on Sunday. Give your squad the same {minutes} minutes, {workshop.squadWeek}.
+      You learned it on Sunday. Give your squad the same {minutes} minutes{meetingMonday(number) === workshop.monday ? `, ${workshop.squadWeek}` : ''}.
     </PageHead>
   );
   const extras = (

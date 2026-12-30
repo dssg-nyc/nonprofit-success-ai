@@ -7,7 +7,7 @@ import {
 import { TRAINING_MENU, openSection, trainingPath, trainingSections, weekFromSearch, type TrainingSectionId } from '../../lib/training';
 import { TRAINING_WEEKS } from '../../lib/trainingContent';
 import type { TrainingRole } from '../../lib/trainingGate';
-import { BADGES } from '../../lib/trainingState';
+import { BADGES, focusWeek } from '../../lib/trainingState';
 import SoundToggle from '../client/SoundToggle';
 import { useCelebration } from '../client/useCelebration';
 import Home from './Home';
@@ -51,7 +51,7 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
   // A new section starts at its top. So does a section whose form was just replaced by its result:
   // the page gets shorter, and the reader would otherwise be left looking at the footer.
   const finished = state?.weeks.reduce((n, w) => n + (w.taught_at ? 1 : 0) + w.quiz.attempts, 0);
-  const place = state ? `${slug ?? ''}|${weekFromSearch(search, state.cohort.open_week)}|${finished}` : null;
+  const place = state ? `${slug ?? ''}|${new URLSearchParams(search).get('week') ?? ''}|${finished}` : null;
   const shown = useRef<string | null>(null);
   useEffect(() => {
     if (!place) return;
@@ -88,6 +88,12 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
     }
   }, [ready, slug, userId]);
 
+  // With no lesson in the address, a section opens on the learner's next one. It is settled on
+  // arrival, so finishing that lesson does not move the page from under them.
+  const visit = state ? `${slug ?? ''}|${state.cohort.open_week}` : null;
+  const [landed, setLanded] = useState<{ visit: string; week: number } | null>(null);
+  if (state && visit && landed?.visit !== visit) setLanded({ visit, week: focusWeek(state) });
+
   if (!state) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-10">
@@ -105,7 +111,7 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
   const section = openSection(role, slug);
   if (!section) return <Navigate to={trainingPath('home', search)} replace />;
 
-  const number = weekFromSearch(search, state.cohort.open_week);
+  const number = weekFromSearch(search, landed?.week ?? focusWeek(state));
   const week = TRAINING_WEEKS[number - 1];
   const view = section === 'network' || section === 'profile' ? section : 'workspace';
   const weekly = !NO_WEEK.has(section);
