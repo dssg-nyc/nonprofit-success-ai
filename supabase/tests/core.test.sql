@@ -996,6 +996,7 @@ select results_eq(
        ('submit_envoy_draft'),         -- 0004_drafts: explicit grant
        ('submit_training_quiz'),       -- 0017_training: explicit grant
        ('submit_training_work'),       -- 0017_training: explicit grant
+       ('training_squad_times'),       -- 0022_training_squad_times: explicit grant
        ('training_staff_view'),        -- 0017_training: explicit grant
        ('transition_engagement'),      -- 0005_lifecycle: explicit grant
        ('user_org_ids')                -- 0001_core: explicit grant

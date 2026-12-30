@@ -2,7 +2,7 @@
 
 \ir _shared/fixtures.psql
 
-select plan(60);
+select plan(68);
 
 update auth.users set email_confirmed_at = now() where not coalesce(is_anonymous, false);
 
@@ -177,6 +177,31 @@ update training_cohorts set squad_cap = 3 where id = tests.id('cohort');
 select tests.login_as(:admin_id);
 select tests.keep('extra', add_training_person(tests.id('cohort'), 'associate', 'extra@example.org', 'west', 'America/Denver', '{}')::text);
 select throws_ok($$ select move_training_associate(tests.id('extra'), tests.id('squad')) $$, 'P0001', 'squad_full', 'a full squad takes nobody');
+
+-- Meeting times (0022): counts for the Fellow's own squad, never anyone's own hours.
+reset role;
+update training_enrollments set time_zone = 'America/New_York', windows = '{tue-eve,thu-eve}' where id = tests.id('backup');
+update training_enrollments set time_zone = 'America/New_York', windows = '{thu-eve}' where id = tests.id('bob');
+update training_enrollments set time_zone = 'America/Los_Angeles', windows = '{thu-pm,thu-eve}' where id = tests.id('out');
+update training_enrollments set windows = '{}' where id = tests.id('vol');
+select tests.keep('monday', (date_trunc('week', now())::date + 56)::text);
+select tests.login_as(:bob_id);
+select throws_ok($$ select training_squad_times(2, current_setting('tests.monday')::date) $$, null, null, 'an Associate gets no suggestions');
+select tests.login_as(:rival_id);
+select throws_ok($$ select training_squad_times(2, current_setting('tests.monday')::date + 1) $$, 'P0001', 'invalid_week', 'the week starts on a Monday');
+select tests.keep('times', training_squad_times(2, current_setting('tests.monday')::date)::text);
+select is(current_setting('tests.times')::jsonb - 'times', '{"people": 3, "marked": 2, "fellow_marked": true}'::jsonb, 'only counts about the squad');
+select is(jsonb_array_length(current_setting('tests.times')::jsonb -> 'times'), 1, 'one day suits the Fellow and someone else');
+select is((current_setting('tests.times')::jsonb -> 'times' -> 0 ->> 'fit')::int, 2, 'both who marked times can make it, across time zones');
+select is(((current_setting('tests.times')::jsonb -> 'times' -> 0 ->> 'starts_at')::timestamptz at time zone 'America/New_York')::text,
+  (current_setting('tests.monday')::date + 3)::text || ' 18:00:00', 'Thursday at 6 PM in New York');
+reset role;
+update training_enrollments set windows = '{}' where id = tests.id('backup');
+select tests.login_as(:rival_id);
+select is(training_squad_times(2, current_setting('tests.monday')::date) -> 'times', '[]'::jsonb, 'no suggestion until the Fellow marks times');
+select tests.logout();
+select throws_ok($$ select training_squad_times(2, current_date) $$, '42501', null, 'signed-out callers cannot ask');
+reset role;
 
 select * from finish();
 rollback;
