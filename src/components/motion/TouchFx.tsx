@@ -6,17 +6,25 @@ import { playTouch } from '../client/sound';
  * the mouse, a click bursts and rings, and hovering or pressing anything clickable plays a
  * soft note (the journey's sound button mutes it). Decorative: it never takes a click, and
  * "reduce motion" turns the drawing off.
+ *
+ * `blaze` (the training section, #124) swaps the trailing code for an orange flame that drags
+ * behind the cursor: its head eases toward the pointer, so the tail stretches and lags, then fades.
+ * Clicks keep their burst and ring.
  */
 const GLYPHS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ0123456789';
 const COLORS = ['#ffd99b', '#ffb56c', '#f7894c', '#7cb8ff'];
+const EMBERS = ['#ffd99b', '#ffb56c', '#ff9c54', '#f7894c'];
 const CLICKABLE = 'a, button, [role="button"], input, select, summary, label';
 const CARDS = '.bento-card, .t-card';
 const MAX = 140;
+const BLAZE_LIFE = 0.6; // seconds a point of the flame stays lit
+const BLAZE_LAG = 9; // how fast the flame's head catches up with the pointer; lower drags longer
 
-interface Bit { x: number; y: number; vx: number; vy: number; age: number; life: number; char: string; color: string }
+interface Bit { x: number; y: number; vx: number; vy: number; age: number; life: number; char: string; color: string; dot?: boolean }
 interface Ring { x: number; y: number; age: number }
+interface Flame { x: number; y: number; age: number }
 
-export default function TouchFx() {
+export default function TouchFx({ blaze = false }: { blaze?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -26,6 +34,9 @@ export default function TouchFx() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let bits: Bit[] = [];
     let rings: Ring[] = [];
+    let flame: Flame[] = [];
+    let head = { x: 0, y: 0 };
+    let pointer = { x: 0, y: 0 };
     let frame = 0;
     let last = 0;
     let from = { x: 0, y: 0 };
@@ -52,7 +63,22 @@ export default function TouchFx() {
         b.vy += 90 * dt;
         ctx.globalAlpha = 0.85 * (1 - b.age / b.life);
         ctx.fillStyle = b.color;
-        ctx.fillText(b.char, b.x, b.y);
+        if (b.dot) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 1.5 + 2.5 * (1 - b.age / b.life), 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillText(b.char, b.x, b.y);
+        }
+      }
+      if (blaze) {
+        // The head eases toward the pointer, so the tail drags behind it and lags.
+        const follow = 1 - Math.exp(-BLAZE_LAG * dt);
+        head = { x: head.x + (pointer.x - head.x) * follow, y: head.y + (pointer.y - head.y) * follow };
+        const tip = flame[flame.length - 1];
+        if (!tip || Math.hypot(head.x - tip.x, head.y - tip.y) > 1.5) flame.push({ x: head.x, y: head.y, age: 0 });
+        flame = flame.filter((p) => (p.age += dt) < BLAZE_LIFE);
+        paintFlame();
       }
       rings = rings.filter((r) => (r.age += dt) < 0.5);
       for (const r of rings) {
@@ -65,7 +91,44 @@ export default function TouchFx() {
       }
       ctx.globalAlpha = 1;
       // Only runs while there is something to draw.
-      frame = bits.length || rings.length ? requestAnimationFrame(draw) : 0;
+      frame = bits.length || rings.length || flame.length ? requestAnimationFrame(draw) : 0;
+    };
+
+    // Three passes, oldest segment first: a soft glow, an orange core, and a hot yellow centre.
+    // Each segment thins and fades as it ages, so the flame tapers into the cursor's wake.
+    const paintFlame = () => {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let i = 1; i < flame.length; i += 1) {
+        const a = flame[i - 1];
+        const b = flame[i];
+        const k = Math.max(0, 1 - b.age / BLAZE_LIFE);
+        ctx.shadowColor = 'rgba(255, 110, 30, 0.9)';
+        ctx.shadowBlur = 22 * k;
+        ctx.strokeStyle = `rgba(255, 120, 40, ${(0.3 * k).toFixed(3)})`;
+        ctx.lineWidth = 2 + 22 * k;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+      for (let i = 1; i < flame.length; i += 1) {
+        const a = flame[i - 1];
+        const b = flame[i];
+        const k = Math.max(0, 1 - b.age / BLAZE_LIFE);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(255, 156, 84, ${(0.85 * k).toFixed(3)})`;
+        ctx.lineWidth = 1 + 9 * k;
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 217, 155, ${(0.9 * k).toFixed(3)})`;
+        ctx.lineWidth = 3 * k;
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = 'source-over';
     };
     const wake = () => {
       if (frame) return;
@@ -75,9 +138,12 @@ export default function TouchFx() {
     const drop = (x: number, y: number, speed: number, life: number) => {
       if (bits.length >= MAX) return;
       const angle = Math.random() * Math.PI * 2;
+      // The training section's clicks throw embers, not code, so nothing falling is left there.
       bits.push({
         x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life,
-        char: GLYPHS[(Math.random() * GLYPHS.length) | 0], color: COLORS[(Math.random() * COLORS.length) | 0],
+        char: GLYPHS[(Math.random() * GLYPHS.length) | 0],
+        color: blaze ? EMBERS[(Math.random() * EMBERS.length) | 0] : COLORS[(Math.random() * COLORS.length) | 0],
+        dot: blaze,
       });
     };
 
@@ -98,7 +164,15 @@ export default function TouchFx() {
           playTouch('hover', Math.round(over.getBoundingClientRect().top / 44));
         }
       }
-      if (reduced.matches || e.pointerType !== 'mouse' || Math.hypot(e.clientX - from.x, e.clientY - from.y) < 22) return;
+      if (reduced.matches || e.pointerType !== 'mouse') return;
+      if (blaze) {
+        pointer = { x: e.clientX, y: e.clientY };
+        // A fresh flame starts at the cursor instead of sliding in from the last place it was.
+        if (!flame.length) head = { ...pointer };
+        wake();
+        return;
+      }
+      if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 22) return;
       from = { x: e.clientX, y: e.clientY };
       drop(e.clientX + 6, e.clientY + 14, 14, 0.7);
       wake();
@@ -122,7 +196,7 @@ export default function TouchFx() {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerdown', press);
     };
-  }, []);
+  }, [blaze]);
 
   return <canvas ref={ref} className="touch-fx" aria-hidden="true" />;
 }
