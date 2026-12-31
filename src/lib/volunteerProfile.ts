@@ -24,7 +24,6 @@ export const WEB_TO_LEAD = {
     track: '00NiE0000016vMP',
     availability: '00NiE0000016vO1',
     status: '00NiE0000016vPd',
-    spectrum: '00NiE0000016vRF',
   },
 } as const;
 
@@ -53,7 +52,7 @@ export const QUESTIONS: readonly Question[] = [
     options: ['Software Development', 'Data Engineering', 'Cybersecurity', 'Cloud Architecture', 'UX/UI Design', 'Analytics & Data Science', 'AI / NLP', 'Workflow Automation', 'DevOps', 'Database', 'Web Design', 'Other'],
   },
   { id: 'experience', title: 'Years of professional experience', type: 'radio', options: ['0-1 year', '2-5 years', '5-8 years', '8+ years'] },
-  { id: 'spectrum', title: 'Where do you sit between business and engineering?', type: 'radio', optional: true, options: ['1 (mostly business)', '2', '3 (both equally)', '4', '5 (mostly engineering)'] },
+  { id: 'type', title: 'Which type best describes you?', type: 'radio', optional: true, options: ['Business & Innovation', 'AI Engineering', 'Researcher'] },
   { id: 'availability', title: 'How much time can you give in a typical week?', type: 'radio', options: ['Under 2 hours', '2-5 hours', '5-10 hours', '10+ hours'] },
   { id: 'interests', title: 'Which nonprofit areas interest you?', type: 'checkbox', optional: true, options: ['Education', 'Health & Food', 'Government', 'Urban Transportation', 'Environment'] },
   { id: 'associate', title: 'Are you interested in being a DSSG-NYC Data Diplomat Associate?', type: 'radio', optional: true, options: ['Yes', 'No'] },
@@ -117,12 +116,13 @@ export function webToLeadEntries(
   add('company', text(answers, 'employer') || 'Individual');
   add('title', text(answers, 'role'));
   add('city', text(answers, 'location'));
-  add('description', ['Joined a team by portal invite.', text(answers, 'note')].filter(Boolean).join('\n'));
+  // The type goes in the description, as on the website: Salesforce's older field only takes 1 to 5.
+  const type = text(answers, 'type');
+  add('description', ['Joined a team by portal invite.', type && `Volunteer type: ${type}`, text(answers, 'note')].filter(Boolean).join('\n'));
 
   const custom = (key: keyof typeof WEB_TO_LEAD.customFieldIds, value: unknown) =>
     ([] as string[]).concat((value as string | string[] | undefined) ?? []).forEach((item) => add(WEB_TO_LEAD.customFieldIds[key], item));
   (['expertise', 'experience', 'interests', 'associate', 'track', 'availability', 'status'] as const).forEach((key) => custom(key, answers[key]));
-  custom('spectrum', text(answers, 'spectrum').charAt(0));
   custom('github', text(answers, 'github').replace(/^@/, ''));
   custom('linkedin', normalizeLinkedIn(text(answers, 'linkedin')));
   custom('conduct', '1');
