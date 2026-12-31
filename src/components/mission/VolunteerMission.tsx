@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { Mission } from '../../lib/mission';
+import { refreshOnReturn } from '../../lib/refreshOnReturn';
 import MissionControl from './MissionControl';
 
 interface Row {
@@ -38,6 +39,10 @@ export default function VolunteerMission({ fallback }: { fallback: React.ReactNo
     });
     void load();
   }, [load]);
+
+  // A finished certificate cannot change, so stop asking once there is one.
+  const finished = !!row?.certificate_id;
+  useEffect(() => (finished ? undefined : refreshOnReturn(() => void load())), [finished, load]);
 
   if (!row || name === null) return <>{fallback}</>;
 
