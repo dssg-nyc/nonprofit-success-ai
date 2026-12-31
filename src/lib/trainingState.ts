@@ -244,6 +244,7 @@ const MESSAGES: Record<string, string> = {
   squad_full: 'That squad is full.',
   fellow_not_available: 'That Fellow already leads a squad or has not joined.',
   person_not_found: 'That person is no longer in this cohort.',
+  invalid_week: 'That week is not one of the four.',
 };
 
 export const NOT_LOADED = 'This page could not load the latest. Check your connection.';

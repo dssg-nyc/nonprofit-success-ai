@@ -250,6 +250,7 @@ function ThisWeek({ view, act, busy }: TabProps) {
   const reviews = fellows.filter((p) => rec(p).work?.status === 'submitted');
   const mark = (p: Row, state: Attendance) => act(supabase.rpc('mark_training_workshop', { p_enrollment: p.id, p_week: week, p_state: state }));
   const missing = kit.quiz.filter((q) => !view.quiz_ready.includes(q.id));
+  const stuck = here.filter((p) => rec(p).quiz.attempts > 0 && (rec(p).quiz.best ?? 0) < 3);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -294,6 +295,16 @@ function ThisWeek({ view, act, busy }: TabProps) {
         {kit.quiz.map((q) => (
           <div key={q.id} className="text-sm font-bold text-dssg-blue">{q.question}
             <PickAndSave label={q.question} className={FIELD} disabled={busy} value="" placeholder={view.quiz_ready.includes(q.id) ? 'Answer saved' : 'Pick the right answer'} options={q.options.map((o, i) => ({ id: String(i), label: o }))} onSave={(i) => act(supabase.rpc('set_training_quiz_key', { p_question: q.id, p_answer: Number(i) }))} />
+          </div>
+        ))}
+      </Panel>
+      <Panel title="Quiz attempts">
+        <p className="m-0 text-sm text-slate-600">Someone who has not yet got all three right on this week's quiz can have it reset, for example after using every attempt. Their work and session records stay.</p>
+        {stuck.length === 0 && <p className="m-0 text-sm text-slate-600">Nobody is stuck on this quiz.</p>}
+        {stuck.map((p) => (
+          <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm text-slate-900">
+            {nameOf(p)} · {rec(p).quiz.attempts} attempt{rec(p).quiz.attempts === 1 ? '' : 's'} used, best {rec(p).quiz.best ?? 0} of 3
+            <button type="button" disabled={busy} className={SMALL} onClick={() => void act(supabase.rpc('reset_training_quiz', { p_enrollment: p.id, p_week: week }))}>Reset this quiz</button>
           </div>
         ))}
       </Panel>

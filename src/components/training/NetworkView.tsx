@@ -233,7 +233,7 @@ export function NetworkTable() {
           </tbody>
         </table>
       </div>
-      <p className="m-0 text-xs text-slate-500">Sample numbers. You see names only inside your own squad.</p>
+      <p className="m-0 text-xs text-slate-500">Sample numbers for four made-up regions, not your cohort. You see names only inside your own squad.</p>
     </section>
   );
 }
