@@ -42,6 +42,11 @@ describe('POST /api/volunteer-lead', () => {
     });
   });
 
+  it('files the volunteer type in the description', async () => {
+    expect((await post({ ...good, answers: { ...answers, type: 'Researcher', note: 'Hello' } })).status).toBe(200);
+    expect(send.mock.calls[0][1].body.get('description')).toBe('Joined a team by portal invite.\nVolunteer type: Researcher\nHello');
+  });
+
   it('sends nothing without consent, a captcha answer, or a listed option', async () => {
     expect((await post({ ...good, answers: { ...answers, contactConsent: false } })).status).toBe(400);
     expect((await post({ ...good, captcha: { response: '', timestamp: 1 } })).status).toBe(400);
