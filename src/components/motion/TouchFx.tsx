@@ -97,7 +97,8 @@ export default function TouchFx({ blaze = false }: { blaze?: boolean }) {
     // Three passes, oldest segment first: a soft glow, an orange core, and a hot yellow centre.
     // Each segment thins and fades as it ages, so the flame tapers into the cursor's wake.
     const paintFlame = () => {
-      ctx.globalCompositeOperation = 'lighter';
+      // Normal blending, not 'lighter': additive orange over the cream page washed the background out.
+      ctx.globalCompositeOperation = 'source-over';
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       for (let i = 1; i < flame.length; i += 1) {
@@ -105,9 +106,9 @@ export default function TouchFx({ blaze = false }: { blaze?: boolean }) {
         const b = flame[i];
         const k = Math.max(0, 1 - b.age / BLAZE_LIFE);
         ctx.shadowColor = 'rgba(255, 110, 30, 0.9)';
-        ctx.shadowBlur = 22 * k;
-        ctx.strokeStyle = `rgba(255, 120, 40, ${(0.3 * k).toFixed(3)})`;
-        ctx.lineWidth = 2 + 22 * k;
+        ctx.shadowBlur = 10 * k;
+        ctx.strokeStyle = `rgba(255, 120, 40, ${(0.12 * k).toFixed(3)})`;
+        ctx.lineWidth = 2 + 12 * k;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -121,11 +122,11 @@ export default function TouchFx({ blaze = false }: { blaze?: boolean }) {
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = `rgba(255, 156, 84, ${(0.85 * k).toFixed(3)})`;
-        ctx.lineWidth = 1 + 9 * k;
+        ctx.strokeStyle = `rgba(255, 156, 84, ${(0.4 * k).toFixed(3)})`;
+        ctx.lineWidth = 1 + 4 * k;
         ctx.stroke();
-        ctx.strokeStyle = `rgba(255, 217, 155, ${(0.9 * k).toFixed(3)})`;
-        ctx.lineWidth = 3 * k;
+        ctx.strokeStyle = `rgba(255, 217, 155, ${(0.45 * k).toFixed(3)})`;
+        ctx.lineWidth = 1.5 * k;
         ctx.stroke();
       }
       ctx.globalCompositeOperation = 'source-over';
