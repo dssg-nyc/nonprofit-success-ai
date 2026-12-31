@@ -4,10 +4,10 @@ import TouchFx from './TouchFx';
 import './lively.css';
 
 /** Gives a journey screen the Data Diplomat journey's movement: pointer trail, lit cards. */
-export default function Lively({ children }: { children: ReactNode }) {
+export default function Lively({ children, blaze = false }: { children: ReactNode; blaze?: boolean }) {
   return (
     <MotionConfig reducedMotion="user">
-      <TouchFx />
+      <TouchFx blaze={blaze} />
       <div className="lively">{children}</div>
     </MotionConfig>
   );

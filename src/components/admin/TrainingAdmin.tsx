@@ -364,7 +364,7 @@ export default function TrainingAdmin() {
   if (!view) return <div className="lively training">{alert}{create}</div>;
   return (
     <div className="lively training space-y-6">
-      <TouchFx />
+      <TouchFx blaze />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Switch label="Training admin" value={tab} onChange={setTab} options={[{ id: 'people', label: 'People' }, { id: 'squads', label: view.draft ? 'Squads (1 to approve)' : 'Squads' }, { id: 'week', label: `Week ${view.cohort.open_week}` }, { id: 'requests', label: `Requests (${view.help.length})` }]} />
         {view.cohorts.length > 1

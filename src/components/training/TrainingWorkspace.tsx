@@ -127,7 +127,7 @@ export default function TrainingWorkspace({ preview, userId }: { preview: Traini
   const props: WeekProps = { state, week, record: state.weeks[number - 1], number, preview: !!preview, run, celebrate };
 
   return (
-    <Lively>
+    <Lively blaze>
       <div className={`lively training max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10${stop === null ? '' : ' pb-80 sm:pb-72'}`}>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 sm:mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
