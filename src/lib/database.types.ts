@@ -1813,6 +1813,7 @@ export type Database = {
       issue_training_invite: { Args: { p_enrollment: string }; Returns: string };
       remove_training_person: { Args: { p_enrollment: string }; Returns: undefined };
       reset_training_quiz: { Args: { p_enrollment: string; p_week: number }; Returns: undefined };
+      training_network: { Args: never; Returns: Json };
       mark_training_workshop: { Args: { p_enrollment: string; p_week: number; p_state: string }; Returns: undefined };
       save_training_match: { Args: { p_cohort: string; p_proposal: Json }; Returns: string };
       decide_training_match: { Args: { p_match: string; p_approve: boolean }; Returns: undefined };

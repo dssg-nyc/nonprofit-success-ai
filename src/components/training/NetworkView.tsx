@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { SAMPLE_HOME_REGION, SAMPLE_REGIONS } from '../../lib/trainingSample';
+import { SAMPLE_HOME_REGION, SAMPLE_REGIONS, type SampleRegion } from '../../lib/trainingSample';
+import { supabase } from '../../lib/supabase';
+import { liveRegions, type NetworkRow } from '../../lib/trainingNetwork';
 import type { TrainingRole } from '../../lib/trainingGate';
 import { CountUp, Switch } from './ui';
 
@@ -80,6 +82,8 @@ function Lines({ from, to }: { from: { x: number; y: number }; to: { x: number; 
 }
 
 interface Pick { picked: string; onPick: (id: string) => void }
+/** Where the regions come from: the cohort's real counts, or the sample when they cannot load. */
+interface Net { regions: readonly SampleRegion[]; home: string; live: boolean }
 
 /** Makes a region clickable, and usable from the keyboard. */
 const choose = (r: { id: string; name: string }, { picked, onPick }: Pick) => ({
@@ -92,9 +96,9 @@ const choose = (r: { id: string; name: string }, { picked, onPick }: Pick) => ({
   },
 });
 
-function MapPicture(pick: Pick) {
+function MapPicture({ regions, home: homeId, ...pick }: Pick & Net) {
   const points = OUTLINE.map(([lon, lat]) => project(lon, lat));
-  const home = SAMPLE_REGIONS.find((r) => r.id === SAMPLE_HOME_REGION)!;
+  const home = regions.find((r) => r.id === homeId) ?? regions[0];
   const hub = project(home.lon, home.lat);
   return (
     <>
@@ -102,8 +106,8 @@ function MapPicture(pick: Pick) {
         <pattern id="map-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.2" fill="#2B62B5" /></pattern>
       </defs>
       <motion.path d={`M${points.map((p) => `${p.x} ${p.y}`).join('L')}Z`} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.8, ease: 'easeInOut' }} fill="url(#map-dots)" stroke="#4C9BFF" strokeWidth={2.5} strokeLinejoin="round" style={{ filter: 'drop-shadow(0 0 8px rgba(76,155,255,0.6))' }} />
-      {SAMPLE_REGIONS.filter((r) => r !== home).map((r) => <Lines key={r.id} from={hub} to={project(r.lon, r.lat)} />)}
-      {SAMPLE_REGIONS.map((r) => {
+      {regions.filter((r) => r !== home).map((r) => <Lines key={r.id} from={hub} to={project(r.lon, r.lat)} />)}
+      {regions.map((r) => {
         const p = project(r.lon, r.lat);
         return (
           <g key={r.id} {...choose(r, pick)}>
@@ -121,17 +125,17 @@ function MapPicture(pick: Pick) {
   );
 }
 
-function GraphPicture({ role, ...pick }: { role: TrainingRole } & Pick) {
+function GraphPicture({ role, regions, home: homeId, ...pick }: { role: TrainingRole } & Pick & Net) {
   const hub = { x: 445, y: 280 };
   const spots: Record<string, { x: number; y: number }> = { northeast: { x: 690, y: 280 }, midwest: { x: 445, y: 95 }, west: { x: 170, y: 280 }, south: { x: 445, y: 465 } };
   const fellow = { x: 815, y: 280 };
   const squad = Array.from({ length: SQUAD_SIZE }, (_, i) => ({ id: i, ...around(fellow.x, fellow.y, 125, i, SQUAD_SIZE, -1.45, 2.9) }));
   return (
     <>
-      {SAMPLE_REGIONS.map((r) => <Lines key={r.id} from={hub} to={spots[r.id]} />)}
-      {SAMPLE_REGIONS.map((r) => {
+      {regions.map((r) => <Lines key={r.id} from={hub} to={spots[r.id]} />)}
+      {regions.map((r) => {
         const p = spots[r.id];
-        const mine = r.id === SAMPLE_HOME_REGION;
+        const mine = r.id === homeId;
         // Other people in the region hang off its sides, away from the hub.
         const vertical = r.id === 'midwest' || r.id === 'south';
         const kinds: [Kind, number][] = [['fellow', mine ? r.fellows - 1 : r.fellows], ['associate', mine ? r.associates - SQUAD_SIZE : r.associates], ['volunteer', r.volunteers]];
@@ -166,11 +170,34 @@ function GraphPicture({ role, ...pick }: { role: TrainingRole } & Pick) {
 
 const LEGEND: [Kind, string][] = [['chapter', 'Chapter region'], ['fellow', 'Fellow'], ['associate', 'Associate'], ['volunteer', 'Volunteer']];
 
+/**
+ * The cohort's real counts (migration 0023), or the sample while they load or if the database
+ * cannot answer yet. Volunteers are not part of training, so they are not shown for live counts.
+ */
+function useNetwork(): Net {
+  const [net, setNet] = useState<Net>({ regions: SAMPLE_REGIONS, home: SAMPLE_HOME_REGION, live: false });
+  useEffect(() => {
+    let alive = true;
+    void supabase.rpc('training_network').then(({ data, error }) => {
+      if (!alive || error || !data) return;
+      const body = data as unknown as { home: string | null; regions: NetworkRow[] };
+      const regions = liveRegions(body.regions ?? []);
+      if (regions.length === 0) return;
+      const home = regions.some((r) => r.id === body.home) ? body.home! : regions[0].id;
+      setNet({ regions, home, live: true });
+    });
+    return () => { alive = false; };
+  }, []);
+  return net;
+}
+
 export default function NetworkView({ role }: { role: TrainingRole }) {
   const [view, setView] = useState<'map' | 'graph'>('map');
+  const net = useNetwork();
   const [picked, setPicked] = useState(SAMPLE_HOME_REGION);
+  useEffect(() => { setPicked(net.home); }, [net.home]);
   const scroller = useRef<HTMLDivElement>(null);
-  const region = SAMPLE_REGIONS.find((r) => r.id === picked)!;
+  const region = net.regions.find((r) => r.id === picked) ?? net.regions[0];
   // On a phone the picture is wider than the screen and you are on its right side.
   useEffect(() => {
     if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
@@ -179,7 +206,7 @@ export default function NetworkView({ role }: { role: TrainingRole }) {
     <section aria-labelledby="network-heading" className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p className="m-0 text-xs font-bold uppercase tracking-widest text-dssg-orange">The network · sample</p>
+          <p className="m-0 text-xs font-bold uppercase tracking-widest text-dssg-orange">{`The network · ${net.live ? 'live counts' : 'sample'}`}</p>
           <h2 id="network-heading" className="m-0 text-xl font-display font-bold text-dssg-blue mt-1">Where you belong</h2>
         </div>
         <Switch label="Network view" value={view} onChange={setView} options={[{ id: 'map', label: 'Map' }, { id: 'graph', label: 'Network' }]} />
@@ -189,16 +216,16 @@ export default function NetworkView({ role }: { role: TrainingRole }) {
           <AnimatePresence mode="wait" initial={false}>
             <motion.svg key={view} initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.25 }}
               viewBox={`0 0 ${W} ${H}`} className="block w-full min-w-[600px]" role="group" aria-label={view === 'map' ? 'Sample map of four chapter regions. You are in the Northeast.' : 'Sample graph: Data Diplomats links to four regions, and the Northeast links to your squad.'}>
-              {view === 'map' ? <MapPicture picked={picked} onPick={setPicked} /> : <GraphPicture role={role} picked={picked} onPick={setPicked} />}
+              {view === 'map' ? <MapPicture picked={picked} onPick={setPicked} regions={net.regions} home={net.home} live={net.live} /> : <GraphPicture role={role} picked={picked} onPick={setPicked} regions={net.regions} home={net.home} live={net.live} />}
             </motion.svg>
           </AnimatePresence>
         </div>
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-5 py-4 border-t border-neon-dim" aria-live="polite">
           <motion.p key={picked} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="m-0 font-display font-bold text-white text-lg">{region.name}</motion.p>
-          <p className="m-0 text-sm text-neon-ink"><CountUp value={region.fellows} /> Fellows, <CountUp value={region.associates} /> Associates, <CountUp value={region.volunteers} /> volunteers</p>
+          <p className="m-0 text-sm text-neon-ink"><CountUp value={region.fellows} /> Fellows, <CountUp value={region.associates} /> Associates{net.live ? '' : <>, <CountUp value={region.volunteers} /> volunteers</>}</p>
         </div>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 px-5 py-4 border-t border-neon-dim">
-          {LEGEND.map(([kind, label]) => (
+          {LEGEND.filter(([kind]) => !(net.live && kind === 'volunteer')).map(([kind, label]) => (
             <li key={kind} className="flex items-center gap-2 font-pixel text-lg leading-none uppercase text-neon-ink">
               <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><Mark kind={kind} x={11} y={11} size={7} /></svg>
               {label}
@@ -212,6 +239,7 @@ export default function NetworkView({ role }: { role: TrainingRole }) {
 
 /** The same numbers as a table, for anyone who would rather read than look. */
 export function NetworkTable() {
+  const net = useNetwork();
   return (
     <section aria-labelledby="regions-heading" className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
       <h2 id="regions-heading" className="m-0 text-base font-bold text-dssg-blue">By region</h2>
@@ -224,16 +252,16 @@ export function NetworkTable() {
             </tr>
           </thead>
           <tbody>
-            {SAMPLE_REGIONS.map((r) => (
+            {net.regions.map((r) => (
               <tr key={r.id} className="border-t border-slate-100">
-                <td className="py-2 pr-3 text-slate-900">{r.name}{r.id === SAMPLE_HOME_REGION && <span className="ml-2 text-xs font-bold text-dssg-orange">You</span>}</td>
-                {[r.fellows, r.associates, r.volunteers].map((n, i) => <td key={i} className="py-2 pl-2 text-right tabular-nums">{n}</td>)}
+                <td className="py-2 pr-3 text-slate-900">{r.name}{r.id === net.home && <span className="ml-2 text-xs font-bold text-dssg-orange">You</span>}</td>
+                {[r.fellows, r.associates, net.live ? '—' : r.volunteers].map((n, i) => <td key={i} className="py-2 pl-2 text-right tabular-nums">{n}</td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="m-0 text-xs text-slate-500">Sample numbers for four made-up regions, not your cohort. You see names only inside your own squad.</p>
+      <p className="m-0 text-xs text-slate-500">{net.live ? 'Counts for your cohort by region. You see names only inside your own squad.' : 'Sample numbers for four made-up regions, not your cohort. You see names only inside your own squad.'}</p>
     </section>
   );
 }
