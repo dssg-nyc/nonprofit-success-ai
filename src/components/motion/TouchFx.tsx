@@ -61,11 +61,12 @@ export default function TouchFx({ blaze = false }: { blaze?: boolean }) {
         b.x += b.vx * dt;
         b.y += b.vy * dt;
         b.vy += 90 * dt;
-        ctx.globalAlpha = 0.85 * (1 - b.age / b.life);
+        // Embers are fainter and smaller than the code glyphs they replace on training pages.
+        ctx.globalAlpha = (b.dot ? 0.4 : 0.85) * (1 - b.age / b.life);
         ctx.fillStyle = b.color;
         if (b.dot) {
           ctx.beginPath();
-          ctx.arc(b.x, b.y, 1.5 + 2.5 * (1 - b.age / b.life), 0, Math.PI * 2);
+          ctx.arc(b.x, b.y, 1 + 1.5 * (1 - b.age / b.life), 0, Math.PI * 2);
           ctx.fill();
         } else {
           ctx.fillText(b.char, b.x, b.y);
