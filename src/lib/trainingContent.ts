@@ -54,7 +54,7 @@ export const TRAINING_WEEKS: readonly TrainingWeek[] = [
     ],
     practice: 'Tell your story to a partner. They name the choice and the value they heard, then say what you asked for. Refine it and tell it again.',
     artifact: {
-      title: 'Your revised 90-second story',
+      title: 'Your 90-second story',
       ask: 'Paste the script you ended with, and one piece of feedback you used.',
       checks: ['The choice is clear', 'A listener could repeat the value', 'The ask says what happens next'],
     },
