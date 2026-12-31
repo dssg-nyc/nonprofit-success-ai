@@ -248,14 +248,14 @@ export function NetworkTable() {
           <thead>
             <tr className="text-left text-xs text-slate-500">
               <th className="py-2 pr-3 font-bold">Region</th>
-              {['Fellows', 'Associates', 'Volunteers'].map((h) => <th key={h} className="py-2 pl-2 font-bold text-right">{h}</th>)}
+              {['Fellows', 'Associates', ...(net.live ? [] : ['Volunteers'])].map((h) => <th key={h} className="py-2 pl-2 font-bold text-right">{h}</th>)}
             </tr>
           </thead>
           <tbody>
             {net.regions.map((r) => (
               <tr key={r.id} className="border-t border-slate-100">
                 <td className="py-2 pr-3 text-slate-900">{r.name}{r.id === net.home && <span className="ml-2 text-xs font-bold text-dssg-orange">You</span>}</td>
-                {[r.fellows, r.associates, net.live ? '—' : r.volunteers].map((n, i) => <td key={i} className="py-2 pl-2 text-right tabular-nums">{n}</td>)}
+                {[r.fellows, r.associates, ...(net.live ? [] : [r.volunteers])].map((n, i) => <td key={i} className="py-2 pl-2 text-right tabular-nums">{n}</td>)}
               </tr>
             ))}
           </tbody>
