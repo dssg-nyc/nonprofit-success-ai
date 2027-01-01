@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CHECKPOINTS, briefingLines, formatCountdown, missionEnd, type Mission } from '../../lib/mission';
 import { SPRINT_HOURS, SPRINT_STAGES, sprintState } from '../../lib/volunteerSprint';
+import AcceptMission from './AcceptMission';
 import CertificateCard from './CertificateCard';
 import './mission.css';
 
@@ -65,10 +66,7 @@ export default function MissionControl({ mission, clockOffset = 0, defaultName, 
         {briefingLines(mission).map((line) => (
           <p key={line} className="mission-line">{line}</p>
         ))}
-        <button type="button" className="mission-btn mt-3" onClick={onAccept} disabled={busy}>
-          Accept the mission
-        </button>
-        <p className="text-xs mt-3">The {SPRINT_HOURS}-hour clock starts for your whole team when one of you accepts.</p>
+        <AcceptMission busy={busy} onAccept={onAccept} />
       </section>
     );
   }
