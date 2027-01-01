@@ -2,7 +2,7 @@
 
 \ir _shared/fixtures.psql
 
-select plan(9);
+select plan(12);
 
 select tests.login_as(:alice_id);
 select lives_ok(
@@ -35,6 +35,25 @@ select lives_ok(
 
 select tests.login_as(:admin_id);
 select is((select count(*)::int from feedback_responses), 2, 'staff read every response');
+
+-- Active learners answer as Data Diplomats; former ones do not (0024).
+reset role;
+insert into training_cohorts (id, label) values ('99999999-9999-4999-8999-999999999999', 'Feedback test');
+insert into training_enrollments (cohort_id, role, number, email_hash, user_id, status) values
+  ('99999999-9999-4999-8999-999999999999', 'associate', 1, 'x', :outsider_id, 'active'),
+  ('99999999-9999-4999-8999-999999999999', 'fellow', 1, 'y', :rival_id, 'removed');
+
+select tests.login_as(:outsider_id);
+select is(feedback_learners_ready(), true, 'the portal can tell learners may answer');
+select lives_ok(
+  $$ insert into feedback_responses (role, rating) values ('diplomat', 5) $$,
+  'an active learner answers as a Data Diplomat'
+);
+select tests.login_as(:rival_id);
+select throws_ok(
+  $$ insert into feedback_responses (role, rating) values ('diplomat', 5) $$,
+  '42501', null, 'a former learner cannot'
+);
 
 select tests.login_anonymous(:anon_user_id);
 select throws_ok(

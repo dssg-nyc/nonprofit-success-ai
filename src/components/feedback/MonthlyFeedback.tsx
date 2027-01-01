@@ -13,7 +13,7 @@ const FIELD = 'mt-1 w-full px-3 py-2 text-sm rounded-xl border border-slate-200'
  * (#108). Escape closes it without recording anything; "Skip this month" records a skip. It stays
  * hidden if anything about reading it fails, including a database without the table yet.
  */
-export default function MonthlyFeedback({ uid, role }: { uid: string; role: FeedbackRole }) {
+export default function MonthlyFeedback({ uid, role, learner }: { uid: string; role: FeedbackRole; learner: boolean }) {
   const [state, setState] = useState<'hidden' | 'asking' | 'sending' | 'thanks'>('hidden');
   const [rating, setRating] = useState(0);
   const [working, setWorking] = useState('');
@@ -35,6 +35,8 @@ export default function MonthlyFeedback({ uid, role }: { uid: string; role: Feed
     const month = feedbackMonth(new Date());
     if (shownThisMonth(uid, month)) return;
     const check = async () => {
+      // A database without 0024 would refuse a learner's answer, so do not ask for one.
+      if (learner && (await supabase.rpc('feedback_learners_ready')).error) return;
       // Filtered by user: staff can read everyone's rows.
       const { data, error } = await supabase
         .from('feedback_responses')
@@ -50,7 +52,7 @@ export default function MonthlyFeedback({ uid, role }: { uid: string; role: Feed
     return () => {
       active = false;
     };
-  }, [uid, quiet]);
+  }, [uid, quiet, learner]);
 
   if (!open) return null;
 

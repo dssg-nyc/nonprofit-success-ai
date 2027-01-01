@@ -964,6 +964,7 @@ select results_eq(
        ('decide_approval'),            -- 0018_hardening: explicit grant
        ('decide_training_match'),      -- 0017_training: explicit grant
        ('derive_engagement_outcome'),  -- 0004_drafts: explicit grant
+       ('feedback_learners_ready'),    -- 0024_feedback_learners: explicit grant
        ('has_learning_access'),        -- 0018_hardening: explicit grant
        ('is_admin'),                   -- 0001_core: explicit grant
        ('issue_training_invite'),      -- 0017_training: explicit grant

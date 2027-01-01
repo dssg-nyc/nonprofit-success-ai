@@ -19,7 +19,7 @@ import {
 } from "../lib/loginIntent";
 import { trainingEnabled, trainingPreviewRole, trainingRoleAfter } from "../lib/trainingGate";
 import { pendingTrainingInvite } from "../lib/trainingInvite";
-import { feedbackRole } from "../lib/feedback";
+import { feedbackRole, isLearner } from "../lib/feedback";
 import SiteHeader from "../components/layout/SiteHeader";
 import MarginRain from "../components/layout/MarginRain";
 import RevealOnScroll from "../components/layout/RevealOnScroll";
@@ -165,6 +165,7 @@ function Portal() {
   // Development and the test site only: sample data for a role, never a real one.
   const preview = pathname.startsWith("/training") ? trainingPreviewRole(search, isAdmin || undefined) : null;
   const learner = preview ?? (inTraining && !isAdmin ? trainingRole : null);
+  const feedbackAs = feedbackRole(role, isVolunteer, trainingRole);
 
   if (loading) {
     return (
@@ -216,10 +217,10 @@ function Portal() {
         onLogout={handleLogout}
       />
       <main className="flex-grow">
-        {/* The survey has no learner version yet (0015_feedback), and would file them as nonprofits. */}
-        {user && !learner && (
+        {/* Not for staff previews of the training path, or anyone we cannot label (#157). */}
+        {user && feedbackAs && !preview && (
           <Suspense fallback={null}>
-            <MonthlyFeedback key={user.uid} uid={user.uid} role={feedbackRole(isAdmin, isVolunteer)} />
+            <MonthlyFeedback key={user.uid} uid={user.uid} role={feedbackAs} learner={isLearner(role, trainingRole)} />
           </Suspense>
         )}
         {/* A screen that throws, or whose file is gone after a deploy, shows a message here
