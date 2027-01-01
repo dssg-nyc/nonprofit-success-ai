@@ -5,9 +5,21 @@
 
 export type FeedbackRole = 'volunteer' | 'nonprofit' | 'diplomat';
 
-export function feedbackRole(isAdmin: boolean, isVolunteer: boolean): FeedbackRole {
+/** True for an active Fellow or Associate who is not staff. */
+export function isLearner(role: string | null, training: string | null): boolean {
+  return role !== 'admin' && (training === 'fellow' || training === 'associate');
+}
+
+/**
+ * Who this person answers as, or null to not ask them: a former learner, or anyone whose role
+ * could not be read, must never be filed as a nonprofit (#157).
+ */
+export function feedbackRole(role: 'admin' | 'client' | null, isVolunteer: boolean, training: string | null): FeedbackRole | null {
+  if (isLearner(role, training)) return 'diplomat';
   if (isVolunteer) return 'volunteer';
-  return isAdmin ? 'diplomat' : 'nonprofit';
+  if (role === 'admin') return 'diplomat';
+  // 'ended' or 'unknown' from my_training_role, or no portal role at all.
+  return role === 'client' && !training ? 'nonprofit' : null;
 }
 
 /** First day of the current month in New York, the same value the database stamps. */
