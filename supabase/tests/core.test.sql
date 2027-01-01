@@ -982,6 +982,7 @@ select results_eq(
        ('release_idempotency_key'),    -- 0019_idempotency_claims: explicit grant
        ('remove_training_person'),     -- 0017_training: explicit grant
        ('request_ethics_review'),      -- 0018_hardening: explicit grant
+       ('reset_training_quiz'),        -- 0022_training_quiz_reset: explicit grant (staff check inside)
        ('resolve_training_help'),      -- 0017_training: explicit grant
        ('review_training_work'),       -- 0017_training: explicit grant
        ('save_training_match'),        -- 0017_training: explicit grant
@@ -996,6 +997,7 @@ select results_eq(
        ('submit_envoy_draft'),         -- 0004_drafts: explicit grant
        ('submit_training_quiz'),       -- 0017_training: explicit grant
        ('submit_training_work'),       -- 0017_training: explicit grant
+       ('training_network'),           -- 0023_training_network: explicit grant (own cohort only)
        ('training_staff_view'),        -- 0017_training: explicit grant
        ('transition_engagement'),      -- 0005_lifecycle: explicit grant
        ('user_org_ids')                -- 0001_core: explicit grant
