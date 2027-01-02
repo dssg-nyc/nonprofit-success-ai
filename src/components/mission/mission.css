@@ -24,3 +24,9 @@
 .mission-stamp { display: inline-block; font-family: Orbitron, sans-serif; font-weight: 800; color: #ff9c54; border: 3px solid #ff9c54; border-radius: 0.5rem;
   padding: 0.35rem 0.9rem; transform: rotate(-4deg); animation: mission-stamp 0.8s cubic-bezier(.2,1.6,.4,1) both; }
 @keyframes mission-stamp { from { opacity: 0; transform: rotate(-4deg) scale(2.6); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+.mission-stage { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; width: 100%; min-height: 44px; padding: 0.4rem 0.1rem;
+  border: 1px solid #2c5288; border-radius: 0.6rem; background: #0b254c; color: #d7e7fc; font-size: 0.75rem; cursor: pointer; }
+.mission-stage-name { font-weight: 700; white-space: nowrap; }
+.mission-stage-now { font-family: 'VT323', monospace; font-size: 0.95rem; text-transform: uppercase; color: #ff9c54; line-height: 1; }
+.mission-stage.is-cleared { border-color: #ff9c54; background: rgba(255,156,84,0.16); }
+.mission-stage[aria-pressed='true'] { outline: 2px solid #4c9bff; outline-offset: 1px; }

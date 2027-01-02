@@ -126,3 +126,11 @@ export function certificateFileName(volunteer: string): string {
   const slug = certificateName(volunteer).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
   return `dssg-certificate-${slug || 'volunteer'}.png`;
 }
+
+/** How many of each stage's checkpoints are ticked, in SPRINT_STAGES order. Ticks are keyed "stage-item". */
+export function stageProgress(done: Record<string, boolean>): { done: number; total: number }[] {
+  return CHECKPOINTS.map((items, stage) => ({
+    done: items.filter((_, i) => done[`${stage}-${i}`] === true).length,
+    total: items.length,
+  }));
+}
